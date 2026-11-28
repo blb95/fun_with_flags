@@ -1,0 +1,40 @@
+# Fun with Flags
+
+Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi e dimensione reale. Funziona anche offline e si installa sul telefono come un'app.
+
+*Interactive world map with the flags of 196 countries. Italian interface.*
+
+## Cosa si può fare
+
+- **Esplorare la mappa**: trascinare, ingrandire, scegliere un continente. Ogni bandiera sta nel suo paese, nelle proporzioni ufficiali; per i paesi troppo piccoli la bandiera compare di lato, con una linea che punta al paese.
+- **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere e una curiosità.
+- **Dati in tempo reale** (con connessione): meteo nella capitale e cambio della moneta locale con l'euro.
+- **Confrontare due paesi**, misurare la distanza tra due capitali e trascinare la **sagoma in dimensione reale** di un paese sopra un altro.
+- **Giorno e notte**: l'ombra della notte sulla mappa, aggiornata ogni minuto.
+- **Mappe a tema**: ora locale adesso, abitanti, densità, superficie, euro, lato di guida, mare e confini, lingue ufficiali.
+- **Filtri sulle bandiere**: per colore, simbolo (stella, mezzaluna, croce, sole, animale, Union Jack, triangolo) e disegno.
+- **Quiz "Dov'è?"** sulla mappa e modalità **Nascondi nomi** per mettersi alla prova.
+
+## Installarla sul telefono
+
+Apri il sito e usa:
+
+- **iPhone (Safari)**: tasto Condividi → *Aggiungi alla schermata Home*;
+- **Android (Chrome)**: menu ⋮ → *Installa app* oppure *Aggiungi a schermata Home*.
+
+Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi).
+
+## Come è fatta
+
+Sito statico, senza server né build: `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
+
+## Fonti dei dati
+
+- Confini: [Natural Earth](https://www.naturalearthdata.com) tramite [world-atlas](https://github.com/topojson/world-atlas) (pubblico dominio)
+- Bandiere: [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags) (Wikimedia Commons, pubblico dominio); proporzioni e anni di adozione da Wikipedia
+- Abitanti 2025: [Banca Mondiale](https://data.worldbank.org) tramite [datasets/population](https://github.com/datasets/population) (CC BY 4.0); Taiwan e Vaticano sono stime
+- Superficie, lingue, monete, confini, prefissi e domini: [world-countries](https://github.com/mledoze/countries)
+- Fusi orari: [countries-and-timezones](https://github.com/manuelmhtr/countries-and-timezones) e il database dei fusi orari del browser
+- Meteo: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0, uso non commerciale)
+- Cambi: tassi di riferimento della Banca Centrale Europea tramite [Frankfurter](https://frankfurter.dev)
+- Significati delle bandiere, gentilizi e curiosità: testi originali del progetto
