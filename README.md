@@ -1,5 +1,7 @@
 # Fun with Flags
 
+**👉 [Apri l'app: blb95.github.io/fun_with_flags](https://blb95.github.io/fun_with_flags/)**
+
 Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi e dimensione reale. Funziona anche offline e si installa sul telefono come un'app.
 
 *Interactive world map with the flags of 196 countries. Italian interface.*
