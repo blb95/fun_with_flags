@@ -133,7 +133,32 @@ dd small{color:var(--mute);display:block;font-size:13px}
 .cmph img{height:40px;width:auto;max-width:90px;box-shadow:0 0 0 1px rgba(0,0,0,.15);border-radius:2px}
 .cmph strong{font:800 17px/1.15 Archivo,sans-serif}
 .facts{margin:6px 0 4px;padding-left:18px;font-size:14px}.facts li{margin:3px 0}
+#bg.play{background:var(--hi);border-color:var(--hi);color:#fff}
+#game{position:fixed;inset:0;background:rgba(10,20,30,.38);display:none;z-index:6;align-items:center;justify-content:center;padding:16px}
+#game.on{display:flex}
+.gbox{background:light-dark(#fff,#161b21);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;padding:18px 20px 20px;position:relative;box-shadow:0 18px 50px -18px rgba(0,0,0,.6)}
+.gbox h2{font:800 24px/1.1 Archivo,sans-serif;margin:0 40px 4px 0}
+.gbox h3{font:800 18px/1.15 Archivo,sans-serif;margin:0 0 4px}
+.gcard{border:1px solid var(--soft);border-radius:14px;padding:14px;margin-top:12px}
+.gcard p{margin:0 0 10px;font-size:14.5px}
+.gback{border:0;background:none;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;padding:0;min-height:36px}
+.gbar{height:7px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 6px}.gbar i{display:block;height:100%;background:var(--ink)}
+.gstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:13.5px}
+.gflag{display:flex;align-items:center;justify-content:center;height:min(34vh,230px);margin:14px 0}
+.gflag img{max-height:100%;max-width:100%;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 6px 16px -8px rgba(0,0,0,.5);border-radius:4px}
+.gform{display:flex;gap:8px;flex-wrap:wrap}
+.gform input{flex:1 1 200px;font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:11px;border:1.5px solid var(--edge);background:transparent;color:var(--ink)}
+.gfb{margin-top:12px;padding:10px 12px;border-radius:11px;font-size:15px;display:none}
+.gfb.ok{display:block;background:var(--okf)}.gfb.bad{display:block;background:var(--badf)}.gfb.warn{display:block;background:var(--soft)}
+.gfb strong{font:800 18px Archivo,sans-serif}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.glist button{border:1px solid var(--soft);background:none;border-radius:10px;padding:8px;cursor:pointer;color:var(--ink);font:500 13px Inter,sans-serif;text-align:left}
+.glist img{height:44px;max-width:100%;display:block;margin-bottom:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.glist small{color:var(--mute);display:block}
 @media(max-width:600px){
+  #game{padding:0}
+  .gbox{width:100%;height:100%;max-height:none;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+  .gflag{height:min(26vh,170px)}
   #tools{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh}
   #legend{right:auto;left:10px;bottom:max(16px,env(safe-area-inset-bottom))}
   body.sheet #legend{display:none!important}
@@ -141,9 +166,11 @@ dd small{color:var(--mute);display:block;font-size:13px}
   .title{display:none}
   .lg{display:none}.sm{display:inline}
   .tools{gap:5px;padding:5px}
-  #reg{max-width:112px}
-  input[type=search]{width:calc(100vw - 236px)}
-  .pill{height:36px;padding:0 10px;font-size:13px}
+  #reg{max-width:104px}
+  .tools{flex-wrap:nowrap}
+  input[type=search]{width:auto;flex:1 1 60px;min-width:60px}
+  .pill{height:36px;padding:0 9px;font-size:13px}
+  #legend{bottom:max(16px,env(safe-area-inset-bottom))}
   .panel{left:0;right:0;bottom:0;width:auto;max-height:56vh;border-radius:18px 18px 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
   .panel::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--edge);margin:0 auto 8px;opacity:.6}
   body.sheet .zoom{display:none}
@@ -162,18 +189,18 @@ dd small{color:var(--mute);display:block;font-size:13px}
     <input type="search" id="q" list="names" placeholder="Cerca un paese…" aria-label="Cerca un paese">
     <datalist id="names"></datalist>
     <button type="button" class="pill" id="bx" aria-pressed="false" aria-controls="tools">Esplora</button>
+    <button type="button" class="pill play" id="bg" aria-controls="game">Gioca</button>
   </form>
 </header>
 <div class="zoom"><button id="zi" aria-label="Avvicina">+</button><button id="zo" aria-label="Allontana">−</button><button id="zr" class="r" aria-label="Rivedi tutta la zona scelta">Tutto</button></div>
 <div id="tip"></div>
 <div id="chips"></div>
+<div id="game" role="dialog" aria-label="Giochi"><div class="gbox"><button class="x" id="gx" aria-label="Chiudi">×</button><div id="gb"></div></div></div>
 <div id="legend" aria-live="polite"></div>
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
   <button class="x" id="tx" aria-label="Chiudi">×</button>
   <h3>Mostra</h3>
   <div class="prow"><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button><button type="button" class="pill" id="bh" aria-pressed="false">Nascondi nomi</button></div>
-  <h3>Gioca</h3>
-  <div class="prow"><button type="button" class="pill" id="bq" aria-pressed="false">Quiz: dov'è?</button></div>
   <h3>Colora la mappa per</h3>
   <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
   <div id="tleg"></div>
@@ -192,7 +219,7 @@ const CAP={"af":["Kabul"],"al":["Tirana"],"dz":["Algeri"],"ad":["Andorra la Vell
 const FL=c=>'flags/'+c+'.svg';
 const svg=d3.select('#map'),tip=document.getElementById('tip'),card=document.getElementById('card'),qp=document.getElementById('quiz');
 const MINW=15;
-let W,H,F,R,I,A,TZ,FC,FT,CL,G,PR,cur,base,showTerr=false,hideNames=false,reg='all',layoutTimer=null,prev=new Map(),Q=null,marks=[];
+let AL={},W,H,F,R,I,A,TZ,FC,FT,CL,G,PR,cur,base,showTerr=false,hideNames=false,reg='all',layoutTimer=null,prev=new Map(),Q=null,marks=[];
 let theme='',filt=new Set(),night=true,cmpA=null,ghost=null,line=null,origin='it',lastCard=null;
 try{origin=localStorage.getItem('mb-origin')||'it'}catch(e){}
 const openSec=new Set(['num']);
@@ -222,7 +249,7 @@ function fit(){
 }
 
 fetch('map.json').then(r=>r.json()).then(m=>{
-  W=m.W;H=m.H;F=m.f;R=m.R;I=m.I;A=m.A;TZ=m.TZ;FC=m.FC;FT=m.FT;CL=m.CL;G=m.G;PR=d3.geoNaturalEarth1().scale(m.P.s).translate(m.P.t);document.getElementById('msg').remove();
+  W=m.W;H=m.H;F=m.f;R=m.R;I=m.I;A=m.A;TZ=m.TZ;AL=m.AL||{};FC=m.FC;FT=m.FT;CL=m.CL;G=m.G;PR=d3.geoNaturalEarth1().scale(m.P.s).translate(m.P.t);document.getElementById('msg').remove();
   F.forEach(f=>{const a=ratio(f.c);f.fw=2*f.r*a/Math.sqrt(1+a*a);f.fh=f.fw/a});
   gC.selectAll('path').data(F.filter(f=>f.d)).join('path').attr('class',f=>'c'+(f.s?'':' t')).attr('d',f=>f.d).style('display',f=>f.g?'none':null)
     .on('pointermove',(e,f)=>showTip(e,f)).on('pointerleave',hideTip).on('click',(e,f)=>{hideTip();pick(f)});
@@ -428,7 +455,7 @@ document.getElementById('cb').addEventListener('click',e=>{const b=e.target.clos
 document.getElementById('cb').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;d.open?openSec.add(d.dataset.s):openSec.delete(d.dataset.s)},true);
 function closeCard(){card.classList.remove('on');document.body.classList.remove('sheet')}
 document.getElementById('cx').onclick=closeCard;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(Q)endQuiz();else if(cmpA){cmpA=null;renderChips()}else closeCard()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(gameEl.classList.contains('on'))closeGame();else if(Q)endQuiz();else if(cmpA){cmpA=null;renderChips()}else closeCard()}});
 
 // ---------- continenti ----------
 function setReg(r,quiet){
@@ -446,7 +473,7 @@ document.getElementById('q').addEventListener('change',go);
 function go(){const v=document.getElementById('q').value.trim().toLowerCase();if(!v||!F)return;
   const f=F.find(f=>!f.g&&f.s&&f.n.toLowerCase()===v)||F.find(f=>!f.g&&f.n.toLowerCase().startsWith(v));if(!f)return;
   if(Q)endQuiz();goTo(f.c||'');if(!f.c){openCard(f);zoomTo(f)}document.getElementById('q').blur()}
-function toggle(id,on){document.getElementById(id).setAttribute('aria-pressed',String(on))}
+function toggle(id,on){const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',String(on))}
 document.getElementById('bt').onclick=()=>{showTerr=!showTerr;toggle('bt',showTerr);update();layout()};
 document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(card.classList.contains('on')){closeCard()}};
 document.getElementById('zi').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.8);
@@ -604,6 +631,78 @@ document.getElementById('fres').addEventListener('click',e=>{if(e.target.id==='f
 document.getElementById('bx').onclick=()=>{const on=!tools.classList.contains('on');tools.classList.toggle('on',on);toggle('bx',on);if(on&&mobile())closeCard();document.body.classList.toggle('sheet',on&&mobile()||card.classList.contains('on'));renderLegend()};
 document.getElementById('tx').onclick=()=>{tools.classList.remove('on');toggle('bx',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'));renderLegend()};
 
+// ---------- Gioca: "Indovina la bandiera" e "Dov'è?" ----------
+const gameEl=document.getElementById('game'),gb=document.getElementById('gb');
+const ZONES=[['all','Mondo'],['eu','Europa'],['as','Asia'],['af','Africa'],['na','Nord e Centro America'],['sa','Sud America'],['oc','Oceania']];
+let GS;try{GS=JSON.parse(localStorage.getItem('fwf-gioco'))}catch(e){}
+if(!GS||!GS.rev)GS={zone:'all',run:null,rev:{}};
+const gsave=()=>{try{localStorage.setItem('fwf-gioco',JSON.stringify(GS))}catch(e){}};
+// risposte scritte: si ignorano accenti, articoli e piccoli errori di battitura
+const STOPW=new Set(['repubblica','di','del','della','dello','dei','degli','delle','de','la','il','lo','le','l','e','ed','d','st','saint','san','santa']);
+const gnorm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]+/g,' ').split(' ').filter(w=>w&&!STOPW.has(w)).join('');
+let GK=null;
+function gkeys(){if(GK)return GK;const m=new Map();for(const f of F)if(f.s&&f.c&&!f.g&&I[f.c]&&f.c!=='xk')m.set(f.c,[f.n,...((typeof AL!=='undefined'&&AL[f.c])||[])]);GK=[...m].map(([c,l])=>({c,k:[...new Set(l.map(gnorm))]}));return GK}
+const GAMB={congo:'Quale Congo? Repubblica del Congo (Brazzaville) o Repubblica Democratica del Congo (Kinshasa)?',corea:'Corea del Nord o Corea del Sud?'};
+function ed(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function judge(t,code){const x=gnorm(t);if(!x)return{r:'empty'};if(GAMB[x])return{r:'ambig',msg:GAMB[x]};
+  let best=99,bc=null,mine=99;for(const k of gkeys()){let d=99;for(const y of k.k)d=Math.min(d,ed(x,y));if(k.c===code)mine=d;if(d<best){best=d;bc=k.c}}
+  const L=Math.max(x.length,3),th=L<=4?1:L<=8?2:3;if(mine===0)return{r:'ok',exact:1};if(mine<=th&&mine<=best)return{r:'ok'};return{r:'bad',guess:best<=th?bc:null}}
+const gpool=z=>[...new Set(F.filter(f=>f.s&&f.c&&!f.g&&f.c!=='xk'&&(z==='all'||f.rg.includes(z))).map(f=>f.c))];
+const zname=z=>ZONES.find(x=>x[0]===z)[1];
+const revIn=z=>Object.keys(GS.rev).filter(c=>z==='all'||gpool(z).includes(c));
+function openGame(){gameEl.classList.add('on');closeCard();tools.classList.remove('on');toggle('bx',false);if(Q)endQuiz();gMenu()}
+function closeGame(){gameEl.classList.remove('on')}
+document.getElementById('bg').onclick=openGame;document.getElementById('gx').onclick=closeGame;
+gameEl.addEventListener('click',e=>{if(e.target===gameEl)closeGame()});
+function gMenu(){
+  const z=GS.zone,run=GS.run&&GS.run.mode==='all'&&GS.run.zone===z&&GS.run.i<GS.run.order.length?GS.run:null,nr=revIn(z).length;
+  gb.innerHTML=`<h2>Gioca</h2><p class="meta">Scegli la zona e un gioco.</p>
+  <select id="gz" aria-label="Zona">${ZONES.map(([k,t])=>`<option value="${k}"${k===z?' selected':''}>${t}</option>`).join('')}</select>
+  <div class="gcard"><h3>Indovina la bandiera</h3><p>Ti mostro una bandiera e scrivi di che paese è. Gli errori di battitura valgono. Quelle che sbagli finiscono in "Da ripassare".</p>
+  <div class="row" style="margin-top:0">${run?`<button class="btn" data-g="cont">Continua (${run.i}/${run.order.length})</button><button class="btn ghost" data-g="new">Nuovo giro</button>`:`<button class="btn" data-g="new">Inizia (${gpool(z).length} bandiere)</button>`}
+  <button class="btn ghost" data-g="rev"${nr?'':' disabled'}>Da ripassare (${nr})</button>${nr?'<button class="btn ghost" data-g="list">Vedi la lista</button>':''}</div></div>
+  <div class="gcard"><h3>Dov'è?</h3><p>Ti mostro una bandiera e la trovi sulla mappa. I paesi minuscoli diventano punti da toccare.</p>
+  <div class="row" style="margin-top:0"><button class="btn" id="bq" aria-pressed="false" data-g="where">Gioca sulla mappa</button></div></div>`;
+}
+function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.run={mode,zone:z,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
+let gDone=false;
+function gRun(){
+  const R_=GS.run,n=R_.order.length;gDone=false;
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2><div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutte'} · ${esc(zname(R_.zone))} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
+  if(R_.i>=n){const nr=revIn(R_.zone).length;
+    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>
+    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
+  const c=R_.order[R_.i],st=GS.rev[c];
+  gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera da indovinare" style="aspect-ratio:${ratio(c)}"></div>
+  <form class="gform" id="gf" autocomplete="off"><input id="ga" placeholder="Di che paese è?" aria-label="Nome del paese" autocapitalize="off" spellcheck="false"><button class="btn" id="gok">Conferma</button><button type="button" class="btn ghost" id="gskip">Non la so</button></form>
+  <div class="gfb" id="gfb" aria-live="polite"></div>${R_.mode==='rev'&&st?`<p class="meta" style="margin-top:8px">Ripasso: ${st.s}/2 risposte giuste di fila per toglierla dalla lista</p>`:''}`;
+  const inp=document.getElementById('ga');if(!mobile())inp.focus();
+  document.getElementById('gf').onsubmit=e=>{e.preventDefault();if(gDone){R_.i++;gsave();gRun();return}const j=judge(inp.value,c);
+    if(j.r==='empty')return;const fb=document.getElementById('gfb');if(j.r==='ambig'){fb.className='gfb warn';fb.textContent=j.msg;return}
+    gEnd(j.r==='ok',j.r==='ok'?(j.exact?`Giusto! <strong>${esc(nameOf(c))}</strong>`:`Giusto! Si scrive <strong>${esc(nameOf(c))}</strong>`):`No, è <strong>${esc(nameOf(c))}</strong>${j.guess?`<br><small>${esc(nameOf(j.guess))} è un altro paese.</small>`:''}`)};
+  document.getElementById('gskip').onclick=()=>gEnd(false,`È <strong>${esc(nameOf(c))}</strong>`);
+}
+function gEnd(ok,msg){
+  const R_=GS.run,c=R_.order[R_.i];gDone=true;
+  if(ok){R_.ok++;if(R_.mode==='rev'&&GS.rev[c]){GS.rev[c].s++;if(GS.rev[c].s>=2){delete GS.rev[c];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
+  else{R_.bad++;GS.rev[c]={s:0,m:((GS.rev[c]&&GS.rev[c].m)||0)+1}}
+  gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg;
+  document.getElementById('ga').disabled=true;document.getElementById('gskip').remove();
+  const b=document.getElementById('gok');b.textContent='Avanti';b.focus({preventScroll:true});
+  b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-g="map" data-c="${esc(c)}">Vedi sulla mappa</button>`);
+  const g=gb.querySelector('.gstat span:last-child');if(g)g.textContent=`giuste ${R_.ok} · sbagliate ${R_.bad}`;
+}
+function gList(){const z=GS.zone,l=revIn(z).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'it'));
+  gb.innerHTML=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Da ripassare</h2><p class="meta">${l.length} bandiere · ${esc(zname(z))}. Tocca una bandiera per vederla sulla mappa.</p>
+  <div class="glist">${l.map(c=>`<button data-g="map" data-c="${esc(c)}">${imgF(c,44)}<b>${esc(nameOf(c))}</b><small>sbagliata ${GS.rev[c].m} ${GS.rev[c].m===1?'volta':'volte'} · ${GS.rev[c].s}/2</small></button>`).join('')}</div>
+  <div class="row"><button class="btn" data-g="rev">Ripassale ora</button></div>`}
+gb.addEventListener('change',e=>{if(e.target.id==='gz'){GS.zone=e.target.value;gsave();gMenu()}});
+gb.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+  if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='list')gList();
+  else if(a==='map'){closeGame();goTo(b.dataset.c)}
+  else if(a==='where'){closeGame();if(reg!==GS.zone)setReg(GS.zone,true);setTimeout(()=>startQuiz(),reg!==GS.zone?0:0)}});
+
 // ---------- quiz "Dov'è?" ----------
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function poolCodes(){const s=new Set();for(const f of F)if(f.s&&f.c&&inReg(f))s.add(f.c);return[...s]}
@@ -640,9 +739,10 @@ function answer(f){
   const row=fb.nextElementSibling;row.innerHTML='<button class="btn" id="qa">Avanti</button>';
   document.getElementById('qa').onclick=()=>{Q.i++;askQ()};document.getElementById('qa').focus({preventScroll:true});
 }
-document.getElementById('bq').onclick=()=>{Q?endQuiz():startQuiz()};
+
 document.getElementById('qx').onclick=endQuiz;
 
+if(mobile())document.getElementById('q').placeholder='Cerca…';
 const ro=new ResizeObserver(()=>{if(F){fit();layout()}});ro.observe(document.body);
 }
 </script>

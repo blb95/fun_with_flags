@@ -15,7 +15,7 @@ Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, o
 - **Giorno e notte**: l'ombra della notte sulla mappa, aggiornata ogni minuto.
 - **Mappe a tema**: ora locale adesso, abitanti, densità, superficie, euro, lato di guida, mare e confini, lingue ufficiali.
 - **Filtri sulle bandiere**: per colore, simbolo (stella, mezzaluna, croce, sole, animale, Union Jack, triangolo) e disegno.
-- **Quiz "Dov'è?"** sulla mappa e modalità **Nascondi nomi** per mettersi alla prova.
+- **Gioca**: *Indovina la bandiera* (scrivi il nome del paese, gli errori di battitura valgono, quelle sbagliate finiscono in "Da ripassare") e *Dov'è?* (trova il paese sulla mappa), per tutto il mondo o per continente. C'è anche la modalità **Nascondi nomi** per mettersi alla prova esplorando.
 
 ## Installarla sul telefono
 
