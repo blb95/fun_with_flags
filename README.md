@@ -15,6 +15,7 @@ Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, o
 - **Giorno e notte**: l'ombra della notte sulla mappa, aggiornata ogni minuto.
 - **Mappe a tema**: ora locale adesso, abitanti, densità, superficie, euro, lato di guida, mare e confini, lingue ufficiali.
 - **Filtri sulle bandiere**: per colore, simbolo (stella, mezzaluna, croce, sole, animale, Union Jack, triangolo) e disegno.
+- **Globy, l'assistente**: un mappamondo animato a cui fare domande di geografia ("capitale del Perù", "i paesi più popolosi dell'Africa", "confronta Italia e Spagna", "bandiere con la mezzaluna"). Risponde con i dati dell'app e mostra i risultati sulla mappa. Le risposte rapide funzionano sempre, anche offline; dal pulsante *Modello* si può attivare l'assistente completo con **Qwen3** (0.6B o 1.7B) che gira interamente nel browser tramite [WebLLM](https://github.com/mlc-ai/web-llm) e WebGPU: niente server, le domande restano sul dispositivo.
 - **Gioca**: *Indovina la bandiera* (scrivi il nome del paese, gli errori di battitura valgono, quelle sbagliate finiscono in "Da ripassare") e *Dov'è?* (trova il paese sulla mappa), per tutto il mondo o per continente. C'è anche la modalità **Nascondi nomi** per mettersi alla prova esplorando.
 
 ## Installarla sul telefono
@@ -28,7 +29,7 @@ Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi).
 
 ## Come è fatta
 
-Sito statico, senza server né build: `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
+Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
 
 ## Fonti dei dati
 
@@ -40,3 +41,4 @@ Sito statico, senza server né build: `index.html` (HTML, CSS e JavaScript), `ma
 - Meteo: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0, uso non commerciale)
 - Cambi: tassi di riferimento della Banca Centrale Europea tramite [Frankfurter](https://frankfurter.dev)
 - Significati delle bandiere, gentilizi e curiosità: testi originali del progetto
+- Modello dell'assistente: [Qwen3](https://huggingface.co/Qwen) di Alibaba (Apache 2.0), pesi compilati da [MLC](https://huggingface.co/mlc-ai)

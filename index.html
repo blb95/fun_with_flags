@@ -155,7 +155,48 @@ dd small{color:var(--mute);display:block;font-size:13px}
 .glist button{border:1px solid var(--soft);background:none;border-radius:10px;padding:8px;cursor:pointer;color:var(--ink);font:500 13px Inter,sans-serif;text-align:left}
 .glist img{height:44px;max-width:100%;display:block;margin-bottom:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .glist small{color:var(--mute);display:block}
+svg.globy{overflow:visible}
+svg.globy .gbody{animation:gyfloat 3.2s ease-in-out infinite;transform-origin:100px 110px}
+svg.globy .gpup{transition:transform .35s ease}
+svg.globy .glid{transform-origin:100px 104px;transform:scaleY(0);animation:gyblink 4.6s infinite}
+svg.globy .gmo,svg.globy .gdots{opacity:0}
+svg.globy.think .gdots{opacity:1}svg.globy.think .gdots circle{animation:gydot 1.2s infinite}
+svg.globy.think .gdots circle:nth-child(2){animation-delay:.2s}svg.globy.think .gdots circle:nth-child(3){animation-delay:.4s}
+svg.globy.talk .gmo{animation:gytalk .32s infinite alternate}svg.globy.talk .gms{animation:gytalk2 .32s infinite alternate}
+svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:131px 30px}
+@keyframes gyfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes gyblink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+@keyframes gydot{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes gytalk{from{opacity:0}to{opacity:1}}@keyframes gytalk2{from{opacity:1}to{opacity:0}}
+@keyframes gyflag{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
+@media (prefers-reduced-motion:reduce){svg.globy *{animation:none!important;transition:none!important}}
+#bglo{position:fixed;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 160px);z-index:2;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:999px;border:0;background:var(--panel);color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.55)}
+#bglo svg{width:44px;height:44px}
+.c.hl{fill:light-dark(#ffd76a,#8a6d1c)}
+#chat{left:auto;right:12px;top:78px;bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 24px));max-height:none;padding:12px 14px;flex-direction:column;gap:8px;overflow:hidden}
+#chat.on{display:flex}
+.chead{display:flex;align-items:center;gap:10px;margin-right:34px}
+.chead #chav svg{width:56px;height:56px;display:block}
+.cti{flex:1;min-width:0}.cti h3{font:800 19px/1.1 Archivo,sans-serif;margin:0}
+.cm{color:var(--mute);font-size:12.5px;display:block;margin-top:4px}
+.cset{border:1px solid var(--soft);border-radius:12px;padding:10px 12px;overflow:auto;max-height:60%;font-size:14px}
+.cset h3{font:800 16px Archivo,sans-serif;margin:0 0 6px}
+.cmodel{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.cmodel input{margin-top:3px;width:18px;height:18px}
+.cmodel small{display:block;color:var(--mute);font-size:12.5px}
+.cwarn{background:var(--badf);border-radius:9px;padding:8px 10px;font-size:13.5px}
+.cok{font-weight:600;color:var(--ok);align-self:center}
+.cmsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px;overscroll-behavior:contain}
+.cmsgi{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45}
+.cmsgi.bot{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.cmsgi.me{background:var(--ink);color:var(--land);align-self:flex-end;border-bottom-right-radius:4px}
+.ccodes{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.ccodes .chip{background:var(--land);min-height:32px;font-size:13px}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:gydot 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+.csug{margin:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.csug .chip{white-space:nowrap;font-size:13px;min-height:34px}
+.cform{display:flex;gap:8px}.cform input{flex:1;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:11px;border:1.5px solid var(--edge);background:transparent;color:var(--ink)}
 @media(max-width:600px){
+  #bglo{padding:4px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 160px)}#bglo span{display:none}#bglo svg{width:48px;height:48px}
+  body.sheet #bglo{display:none}
+  #chat{left:0;right:0;top:auto;bottom:0;width:auto;height:72vh;border-radius:18px 18px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
   #game{padding:0}
   .gbox{width:100%;height:100%;max-height:none;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
   .gflag{height:min(26vh,170px)}
@@ -195,6 +236,14 @@ dd small{color:var(--mute);display:block;font-size:13px}
 <div class="zoom"><button id="zi" aria-label="Avvicina">+</button><button id="zo" aria-label="Allontana">−</button><button id="zr" class="r" aria-label="Rivedi tutta la zona scelta">Tutto</button></div>
 <div id="tip"></div>
 <div id="chips"></div>
+<button type="button" id="bglo" aria-label="Chiedi a Globy" aria-controls="chat"></button>
+<div id="chat" class="panel" role="dialog" aria-label="Globy, l'assistente di geografia">
+  <div class="chead"><div id="chav"></div><div class="cti"><h3>Globy</h3><span id="cmode" class="cm">Risposte rapide</span></div><button type="button" class="pill" id="cgear" aria-label="Scegli il modello">Modello</button><button class="x" id="chx" aria-label="Chiudi">×</button></div>
+  <div id="cset" class="cset" hidden></div>
+  <div id="cmsg" class="cmsgs" aria-live="polite"></div>
+  <div id="csug" class="chips csug"></div>
+  <form id="cform" class="cform" autocomplete="off"><input id="cin" placeholder="Chiedi a Globy…" aria-label="Domanda per Globy" enterkeyhint="send"><button class="btn">Invia</button></form>
+</div>
 <div id="game" role="dialog" aria-label="Giochi"><div class="gbox"><button class="x" id="gx" aria-label="Chiudi">×</button><div id="gb"></div></div></div>
 <div id="legend" aria-live="polite"></div>
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
@@ -455,7 +504,7 @@ document.getElementById('cb').addEventListener('click',e=>{const b=e.target.clos
 document.getElementById('cb').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;d.open?openSec.add(d.dataset.s):openSec.delete(d.dataset.s)},true);
 function closeCard(){card.classList.remove('on');document.body.classList.remove('sheet')}
 document.getElementById('cx').onclick=closeCard;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(gameEl.classList.contains('on'))closeGame();else if(Q)endQuiz();else if(cmpA){cmpA=null;renderChips()}else closeCard()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(gameEl.classList.contains('on'))closeGame();else if(chatEl.classList.contains('on'))closeChat();else if(Q)endQuiz();else if(cmpA){cmpA=null;renderChips()}else closeCard()}});
 
 // ---------- continenti ----------
 function setReg(r,quiet){
@@ -628,7 +677,7 @@ function syncChips(){document.querySelectorAll('#fchips [data-f]').forEach(b=>b.
   r.innerHTML=`<p class="meta" style="margin:6px 0 2px">${list.length?list.length+(list.length===1?' bandiera':' bandiere')+(reg!=='all'?' in questa zona':''):'Nessuna bandiera ha tutti questi elementi.'} · <button class="lnk" id="fclr">azzera</button></p><div class="fgrid">${list.map(c=>`<button data-go="${esc(c)}" title="${esc(nameOf(c))}">${imgF(c,24)}</button>`).join('')}</div>`}
 document.getElementById('fchips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;filt.has(k)?filt.delete(k):filt.add(k);if(theme){theme='';document.getElementById('th').value=''}syncChips();applyStyles()});
 document.getElementById('fres').addEventListener('click',e=>{if(e.target.id==='fclr'){filt.clear();syncChips();applyStyles();return}const b=e.target.closest('[data-go]');if(b){if(mobile())tools.classList.remove('on');goTo(b.dataset.go)}});
-document.getElementById('bx').onclick=()=>{const on=!tools.classList.contains('on');tools.classList.toggle('on',on);toggle('bx',on);if(on&&mobile())closeCard();document.body.classList.toggle('sheet',on&&mobile()||card.classList.contains('on'));renderLegend()};
+document.getElementById('bx').onclick=()=>{const on=!tools.classList.contains('on');if(on&&typeof closeChat==='function'&&chatEl.classList.contains('on'))closeChat();tools.classList.toggle('on',on);toggle('bx',on);if(on&&mobile())closeCard();document.body.classList.toggle('sheet',on&&mobile()||card.classList.contains('on'));renderLegend()};
 document.getElementById('tx').onclick=()=>{tools.classList.remove('on');toggle('bx',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'));renderLegend()};
 
 // ---------- Gioca: "Indovina la bandiera" e "Dov'è?" ----------
@@ -651,7 +700,7 @@ function judge(t,code){const x=gnorm(t);if(!x)return{r:'empty'};if(GAMB[x])retur
 const gpool=(z,t=GS.terr)=>[...new Set(F.filter(f=>f.c&&!f.g&&(t?true:f.s&&f.c!=='xk')&&(z==='all'||f.rg.includes(z))).map(f=>f.c))];
 const zname=z=>ZONES.find(x=>x[0]===z)[1];
 const revIn=z=>Object.keys(GS.rev).filter(c=>z==='all'||gpool(z).includes(c));
-function openGame(){gameEl.classList.add('on');closeCard();tools.classList.remove('on');toggle('bx',false);if(Q)endQuiz();gMenu()}
+function openGame(){gameEl.classList.add('on');if(chatEl.classList.contains('on'))closeChat();closeCard();tools.classList.remove('on');toggle('bx',false);if(Q)endQuiz();gMenu()}
 function closeGame(){gameEl.classList.remove('on')}
 document.getElementById('bg').onclick=openGame;document.getElementById('gx').onclick=closeGame;
 gameEl.addEventListener('click',e=>{if(e.target===gameEl)closeGame()});
@@ -704,6 +753,232 @@ gb.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)retur
   if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='list')gList();
   else if(a==='map'){closeGame();goTo(b.dataset.c)}
   else if(a==='where'){closeGame();if(reg!==GS.zone)setReg(GS.zone,true);if(GS.terr&&!showTerr){showTerr=true;toggle('bt',true)}startQuiz(gpool(GS.zone))}});
+
+// ---------- Globy: l'assistente ----------
+const GLOBY_SVG=(cls='')=>`<svg class="globy ${cls}" viewBox="0 0 200 200" aria-hidden="true"><g class="gbody">
+<path d="M124 52V18" stroke="#2C2C2A" stroke-width="5" stroke-linecap="round"/><g class="gflagp"><path d="M126 18h26l-5 7 5 7h-26z" fill="#E24B4A"/></g>
+<circle cx="100" cy="110" r="70" fill="#378ADD" stroke="#2C2C2A" stroke-width="6"/>
+<path d="M52 82c10-14 26-20 38-14 8 4 4 14 12 18 9 5 6 18-4 20-10 2-14 12-24 10-12-2-18-12-24-20-4-5-3-10 2-14z" fill="#639922"/>
+<path d="M128 140c8-8 22-10 30-2 6 6 2 16-6 20-10 5-20 4-26-2-4-5-3-12 2-16z" fill="#639922"/><path d="M142 66c6-4 14-2 18 4 3 5 0 10-6 10-6 1-12-1-14-5-1-4 0-7 2-9z" fill="#639922"/>
+<circle cx="60" cy="128" r="9" fill="#F09595" opacity=".8"/><circle cx="140" cy="128" r="9" fill="#F09595" opacity=".8"/>
+<ellipse cx="80" cy="104" rx="15" ry="18" fill="#fff" stroke="#2C2C2A" stroke-width="4"/><ellipse cx="120" cy="104" rx="15" ry="18" fill="#fff" stroke="#2C2C2A" stroke-width="4"/>
+<g class="gpup"><circle cx="82" cy="107" r="7" fill="#2C2C2A"/><circle cx="122" cy="107" r="7" fill="#2C2C2A"/><circle cx="85" cy="104" r="2.2" fill="#fff"/><circle cx="125" cy="104" r="2.2" fill="#fff"/></g>
+<g class="glid"><ellipse cx="80" cy="104" rx="16.5" ry="19.5" fill="#378ADD"/><ellipse cx="120" cy="104" rx="16.5" ry="19.5" fill="#378ADD"/><path d="M64 104h32M104 104h32" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/></g>
+<path class="gms" d="M88 136q12 10 24 0" fill="none" stroke="#2C2C2A" stroke-width="5" stroke-linecap="round"/><ellipse class="gmo" cx="100" cy="139" rx="9" ry="7" fill="#791F1F" stroke="#2C2C2A" stroke-width="4"/></g>
+<g class="gdots"><circle cx="160" cy="54" r="6" fill="#888780"/><circle cx="174" cy="40" r="7" fill="#888780"/><circle cx="188" cy="25" r="8" fill="#888780"/></g></svg>`;
+const chatEl=document.getElementById('chat'),cmsg=document.getElementById('cmsg'),cin=document.getElementById('cin');
+document.getElementById('bglo').innerHTML=GLOBY_SVG('idle')+'<span>Chiedi a Globy</span>';
+document.getElementById('chav').innerHTML=GLOBY_SVG('idle');
+function gState(s){document.querySelectorAll('svg.globy').forEach(g=>{g.classList.remove('idle','think','talk');g.classList.add(s)})}
+// ogni tanto Globy si guarda intorno; quando pensa guarda a destra e a sinistra
+setInterval(()=>{document.querySelectorAll('svg.globy').forEach(g=>{const p=g.querySelector('.gpup');if(!p)return;
+  if(g.classList.contains('think')){p.style.transform=`translate(${(Date.now()/520|0)%2?7:-7}px,-4px)`;return}
+  if(g.classList.contains('talk')){p.style.transform='translate(0,2px)';return}
+  const r=Math.random();p.style.transform=r<.12?'translate(-6px,0)':r<.24?'translate(6px,0)':'translate(0,0)'})},700);
+
+const GL={model:'Qwen3-0.6B',on:false};try{Object.assign(GL,JSON.parse(localStorage.getItem('fwf-globy'))||{})}catch(e){}
+const glSave=()=>{try{localStorage.setItem('fwf-globy',JSON.stringify(GL))}catch(e){}};
+const MODELS=[{id:'Qwen3-0.6B',label:'Qwen3 0.6B',note:'circa 0,5 GB da scaricare · più veloce, consigliato sui telefoni'},{id:'Qwen3-1.7B',label:'Qwen3 1.7B',note:'circa 1 GB da scaricare · più preciso, per computer e telefoni recenti'}];
+const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+let engine=null,engLoading=null,engErr='',engPct=0,lastCodes=[],busy=false,webllmMod=null;
+
+// --- riconoscimento dei paesi nel testo ---
+const tnorm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]+/g,' ').split(' ').filter(w=>w);
+let NV=null;
+function nameVariants(){if(NV)return NV;NV=[];const seen=new Set();
+  for(const f of F){if(!f.c||f.g||seen.has(f.c))continue;seen.add(f.c);for(const n of [f.n,...(AL[f.c]||[])]){const k=gnorm(n);if(k.length>=3&&!['america','man','usa','eau'].includes(k))NV.push({c:f.c,k,w:tnorm(n).filter(w=>!STOPW.has(w)).length||1})}}
+  NV.sort((a,b)=>b.k.length-a.k.length);return NV}
+const GEOW=new Set(['sud','nord','centro','centrale','america','americhe','europa','asia','africa','oceania','est','ovest','latina','meridionale','settentrionale','caraibi']);
+function findCountries(q){if(/\bUSA\b|\bU\.S\.A\b/.test(q))q=q.replace(/\bU\.?S\.?A\b/g,'Stati Uniti');const toks=tnorm(q).filter(w=>!STOPW.has(w)),found=[],used=new Set();
+  for(let n=4;n>=1;n--)for(let i=0;i+n<=toks.length;i++){if([...Array(n).keys()].some(j=>used.has(i+j)))continue;const k=toks.slice(i,i+n).join('');
+    let hit=nameVariants().find(v=>v.k===k);
+    if(!hit&&k.length>=6&&!toks.slice(i,i+n).every(w=>GEOW.has(w)))hit=nameVariants().find(v=>Math.abs(v.k.length-k.length)<=2&&ed(v.k,k)<=(k.length>=9?2:1));
+    if(hit&&!found.includes(hit.c)){found.push(hit.c);for(let j=0;j<n;j++)used.add(i+j)}}
+  // in ordine di apparizione nel testo
+  return found}
+const CONT={europa:'eu',europei:'eu',europeo:'eu',asia:'as',asiatici:'as',asiatico:'as',africa:'af',africani:'af',africano:'af',oceania:'oc',sudamerica:'sa',nordamerica:'na',caraibi:'na',caraibici:'na'};
+function findCont(q){const s=' '+tnorm(q).join(' ')+' ';if(/ america (del )?sud | sud america | sudamerica/.test(s))return'sa';if(/ america (del )?nord | nord america | centro america | america centrale /.test(s))return'na';for(const[k,v]of Object.entries(CONT))if(s.includes(' '+k+' '))return v;return null}
+const LANGS=['inglese','francese','spagnolo','arabo','portoghese','russo','tedesco','italiano','cinese','swahili','olandese','turco','persiano','hindi','malese','greco'];
+const COLORS={rosso:'rosso',rossa:'rosso',rosse:'rosso',arancione:'arancione',giallo:'giallo',gialla:'giallo',gialle:'giallo',verde:'verde',verdi:'verde',blu:'blu',azzurro:'blu',azzurra:'blu',bianco:'bianco',bianca:'bianco',bianche:'bianco',nero:'nero',nera:'nero',nere:'nero'};
+const SYMS={stella:'stella',stelle:'stella',mezzaluna:'mezzaluna',luna:'mezzaluna',croce:'croce',croci:'croce',sole:'sole',animale:'animale',animali:'animale',aquila:'animale',uccello:'animale',triangolo:'triangolo',union:'unionjack'};
+
+// --- fatti dai dati dell'app ---
+const popTxt=p=>fmtPop(p)+(p>=1e6?' di abitanti':' abitanti');
+const contName=c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.length?f.rg.map(z=>zname(z)).join(' e '):''};
+function facts(c,topic='tutto'){const i=I[c],cap=CAP[c];if(!i)return`${nameOf(c)}: territorio o regione, non uno Stato indipendente.`;
+  const L=[`Paese: ${nameOf(c)}`];const add=(k,v)=>{if(topic==='tutto'||topic===k)L.push(v)};
+  add('capitale',`Capitale: ${cap?cap[0]+(cap[1]?' ('+cap[1]+')':''):'—'}`);
+  add('abitanti',`Abitanti: ${fmtPop(i.p)} (2025${i.pn?', '+i.pn:''}), ${i.pr?i.pr+'° su 196':''}`);
+  add('superficie',`Superficie: ${fmtArea(i.a)}, ${i.ac||''}${i.ar?', '+i.ar+'° su 196':''}`);
+  add('densita',`Densità: ${fmtN(Math.round(i.de))} abitanti per km²`);
+  add('lingue',`Lingue ufficiali: ${i.l.join(', ')}`);
+  add('moneta',`Moneta: ${i.cu.map(x=>x[0]).join(', ')}`);
+  add('confini',`Confini: ${i.b.length?i.b.map(nameOf).join(', '):(i.isl?'nessun confine terrestre':'nessuno')}${i.ll?' (senza sbocco sul mare)':''}`);
+  add('bandiera',`Bandiera: ${i.fm} In uso dal ${i.y||'—'}, proporzioni ${i.pp}.`);
+  add('ora',TZ[c]?`Ora locale adesso (${capName(c)}): ${fmtT(TZ[c][0])}, ${diffTxt(TZ[c][0])}`:'');
+  add('guida',`Si guida a ${i.dr}`);
+  add('curiosita',`Curiosità: ${i.cq}`);
+  if(topic==='tutto'){L.push(`Continente: ${contName(c)}`,`Abitanti si chiamano: ${i.dm}`,`Prefisso ${i.idd}, dominio ${i.tld||'—'}`)}
+  return L.filter(Boolean).join('\n')}
+function ranking(prop,z,asc,n=5){const key={abitanti:'p',superficie:'a',densita:'de'}[prop]||'p';
+  const l=gpool(z||'all',false).filter(c=>I[c]).sort((a,b)=>asc?I[a][key]-I[b][key]:I[b][key]-I[a][key]).slice(0,Math.min(n||5,10));
+  const fmt=c=>key==='p'?fmtPop(I[c].p):key==='a'?fmtArea(I[c].a):fmtN(Math.round(I[c].de))+' ab./km²';
+  return{codes:l,text:l.map((c,k)=>`${k+1}. ${nameOf(c)}: ${fmt(c)}`).join('\n')}}
+function listBy(pred,z){return gpool(z||'all',false).filter(c=>I[c]&&pred(I[c],c)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'it'))}
+function highlight(codes){const s=new Set(codes);gC.selectAll('path').classed('hl',f=>s.has(f.c))}
+
+// --- risposte rapide (senza modello) ---
+function quick(q){const s=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>s.includes(x));
+  let cs=findCountries(q);const z=findCont(q);
+  if(!cs.length&&lastCodes.length&&/\b(sua|suo|suoi|sue|lì|li|quel paese|ci)\b|^ *e /i.test(q.toLowerCase()))cs=lastCodes.slice(0,1);
+  const R=(html,codes=[],act)=>({html,codes,act});
+  if(has(' ciao ',' salve ',' chi sei ',' cosa sai ',' cosa puoi ',' aiuto ')&&!cs.length)return R(`Ciao, sono Globy! So rispondere su paesi, capitali, abitanti, confini, lingue, monete, ore locali e bandiere. Prova con "capitale del Perù", "i paesi più popolosi dell'Africa" o "confronta Italia e Spagna".`);
+  if(cs.length>=2&&I[cs[0]]&&I[cs[1]]){const[a,b]=cs;
+    if(has('distanz','dista','lontan',' km ')){const d=CL[a]&&CL[b]?Math.round(km(CL[a],CL[b])):null;return d?R(`Tra ${esc(capName(a))} e ${esc(capName(b))} ci sono <b>${fmtN(d)} km</b> in linea d'aria. Te li ho tracciati sulla mappa.`,[a,b],()=>drawLine(a,b)):null}
+    return R(`Ecco il confronto tra ${esc(nameOf(a))} e ${esc(nameOf(b))}: te l'ho aperto nella scheda.`,[a,b],()=>{renderCompare(a,b)})}
+  if(cs.length===1){const c=cs[0],i=I[c],cap=CAP[c],n=esc(nameOf(c));if(!i)return R(`${n}: è un territorio, non uno Stato indipendente. Te lo mostro sulla mappa.`,[c],()=>goTo(c));
+    const show=()=>{const f=featOf(c);if(f){highlight([c]);zoomTo(f,true)}};
+    if(has('capital'))return R(`${n}: la capitale è <b>${esc(cap?cap[0]:'—')}</b>.${cap&&cap[1]?' '+esc(cap[1])+'.':''}`,[c],show);
+    if(has('abitant','popolaz','quante persone','quanti sono','popolos'))return R(`${n}: <b>${popTxt(i.p)}</b> (dato 2025${i.pn?', '+esc(i.pn):''}), ${i.pr}° su 196.`,[c],show);
+    if(has('superfic','estes','estension','quanto e grande','grande ',' km','area'))return R(`${n}: <b>${fmtArea(i.a)}</b>${i.ac?', '+esc(i.ac):''}, ${i.ar}° su 196 per estensione.`,[c],show);
+    if(has(' ora ',' ore ','orario','fuso'))return TZ[c]?R(`A ${esc(capName(c))} sono le <b>${fmtT(TZ[c][0])}</b>: ${esc(diffTxt(TZ[c][0]))}.${TZ[c].length>1?' '+esc(rangeTxt(c))+'.':''}`,[c],show):null;
+    if(has('lingu','si parla','parlano'))return R(`${n}: ${i.l.length>1?'le lingue ufficiali sono':'la lingua ufficiale è'} <b>${esc(i.l.join(', '))}</b>.`,[c],show);
+    if(has('monet','valut','soldi','pagano'))return R(`${n}: si paga in <b>${esc(i.cu.map(x=>x[0]+(x[1]?' ('+x[1]+')':'')).join(', '))}</b>.`,[c],show);
+    if(has('confin','vicin'))return R(i.b.length?`${n}: confina con ${i.b.length===1?'un paese':i.b.length+' paesi'}, <b>${esc(i.b.map(nameOf).join(', '))}</b>.`:`${n}: nessun confine terrestre.`,[c,...i.b],()=>{highlight([c,...i.b]);const f=featOf(c);if(f)zoomTo(f,true)});
+    if(has('bandier','colori','simbol','significa'))return R(`${esc(i.fm)} <span class="cm">In uso dal ${i.y||'—'}, ${/^\d/.test(i.pp)?'proporzioni '+esc(i.pp):esc(i.pp)}.</span>`,[c],show);
+    if(has('guida','guidano'))return R(`${n}: si guida a <b>${i.dr}</b>.`,[c],show);
+    if(has('prefiss'))return R(`${n}: il prefisso è <b>${esc(i.idd)}</b>.`,[c]);
+    if(has('dominio','internet'))return R(`${n}: il dominio internet è <b>${esc(i.tld||'—')}</b>.`,[c]);
+    if(has('curios','sapevi','interessant','dimmi qualcosa'))return R(esc(i.cq),[c],show);
+    if(has(' dove ','mostra','trova','fammi vedere','portami'))return R(`Eccolo! ${n} si trova in ${esc(contName(c))}: ti ho aperto la sua scheda.`,[c],()=>goTo(c));
+    if(tnorm(q).length<=3)return R(`<b>${n}</b>: capitale ${esc(cap?cap[0]:'—')}, ${popTxt(i.p)}, ${fmtArea(i.a)}. Ti ho aperto la sua scheda.`,[c],()=>goTo(c));
+    return null}
+  // domande senza paesi: classifiche ed elenchi
+  const big=has('piu popolos','piu abitanti','piu gente','piu grand','piu estes','piu piccol','meno abitanti','meno popolos','piu densament','piu affollat');
+  if(big){const prop=has('popol','abitant','gente')?'abitanti':has('densa','affollat')?'densita':'superficie',asc=has('piu piccol','meno ');
+    const r=ranking(prop,z,asc);const lab={superficie:asc?'I più piccoli':'I più grandi',abitanti:asc?'I meno popolosi':'I più popolosi',densita:asc?'I meno densamente popolati':'I più densamente popolati'}[prop];
+    return R(`${lab}${z?' in '+esc(zname(z)):' del mondo'}:<br>${r.text.split('\n').map(esc).join('<br>')}`,r.codes,()=>highlight(r.codes))}
+  if(has(' euro ')){const l=listBy(i=>i.cu.some(x=>/euro/.test(x[0])),z);return R(`Usano l'euro ${l.length} paesi${z?' in '+esc(zname(z)):''}. Te li ho colorati sulla mappa.`,l,()=>{if(z&&reg!==z)setReg(z,true);setTheme('euro')})}
+  if(has('sinistra')&&has('guid')){const l=listBy(i=>i.dr==='sinistra',z);return R(`Si guida a sinistra in ${l.length} paesi${z?' in '+esc(zname(z)):''}, soprattutto ex colonie britanniche e il Giappone. Te li ho colorati sulla mappa.`,l,()=>setTheme('guida'))}
+  if(has('senza sbocco','senza mare','non hanno sbocco','non hanno il mare')){const l=listBy(i=>i.ll,z);return R(`Sono ${l.length} i paesi senza sbocco sul mare${z?' in '+esc(zname(z)):''}: ${esc(l.map(nameOf).join(', '))}.`,l,()=>highlight(l))}
+  const lang=LANGS.find(L_=>s.includes(' '+L_+' '));
+  if(lang&&has('parla','lingu','ufficiale')){const l=listBy(i=>i.l.includes(lang),z);return R(`Il ${esc(lang)} è lingua ufficiale in ${l.length} paesi${z?' in '+esc(zname(z)):''}: ${esc(l.map(nameOf).join(', '))}.`,l,()=>highlight(l))}
+  if(has('bandier')){const ks=new Set();for(const w of tnorm(q)){if(COLORS[w])ks.add(COLORS[w]);if(SYMS[w])ks.add(SYMS[w])}
+    if(ks.size){const l=listBy((i,c)=>[...ks].every(k=>(FC[c]||[]).includes(k)||(FT[c]||[]).includes(k)),z);
+      return R(`Ho trovato ${l.length} bandiere con ${esc([...ks].map(k=>k==='unionjack'?'Union Jack':k).join(' e '))}${z?' in '+esc(zname(z)):''}. Te le mostro sulla mappa.`,l,()=>{if(theme)setTheme('');filt=new Set(ks);syncChips();applyStyles()})}}
+  return null}
+
+// --- assistente con Qwen3 (nel browser) ---
+const PLAN_SCHEMA=JSON.stringify({type:'object',properties:{
+  intento:{type:'string',enum:['info_paese','confronto','classifica','elenco','mostra','generale','fuori_tema']},
+  paesi:{type:'array',items:{type:'string'}},
+  argomento:{type:'string',enum:['tutto','capitale','abitanti','superficie','densita','lingue','moneta','confini','bandiera','ora','guida','curiosita','distanza']},
+  continente:{type:'string',enum:['nessuno','europa','asia','africa','nord_america','sud_america','oceania']},
+  ordine:{type:'string',enum:['decrescente','crescente']},
+  filtro:{type:'string'}},required:['intento','paesi','argomento','continente','ordine','filtro']});
+const PLAN_SYS=`Sei il pianificatore di Globy, assistente di geografia dell'app Fun with Flags. Leggi la domanda e rispondi SOLO con un JSON che descrive cosa cercare nei dati.
+- intento: info_paese (domanda su uno o più paesi), confronto (due paesi), classifica (i più/meno ...), elenco (paesi con una caratteristica), mostra (vedere un paese sulla mappa), generale (geografia senza paesi precisi), fuori_tema (non riguarda la geografia).
+- paesi: nomi dei paesi citati, in italiano. Se la domanda continua la precedente ("e la sua capitale?") usa il paese del contesto.
+- argomento: cosa si chiede.
+- continente: se citato.
+- filtro: per elenco, una tra "lingua:<lingua>", "euro", "guida:sinistra", "senza_sbocco", "insulare", "colore:<colore>", "simbolo:<stella|mezzaluna|croce|sole|animale>", altrimenti "".
+Esempi:
+"qual è la capitale del Kenya?" -> {"intento":"info_paese","paesi":["Kenya"],"argomento":"capitale","continente":"nessuno","ordine":"decrescente","filtro":""}
+"quali sono i paesi più grandi dell'Asia?" -> {"intento":"classifica","paesi":[],"argomento":"superficie","continente":"asia","ordine":"decrescente","filtro":""}
+"in quali paesi africani si parla portoghese?" -> {"intento":"elenco","paesi":[],"argomento":"tutto","continente":"africa","ordine":"decrescente","filtro":"lingua:portoghese"}
+"chi ha vinto i mondiali?" -> {"intento":"fuori_tema","paesi":[],"argomento":"tutto","continente":"nessuno","ordine":"decrescente","filtro":""}`;
+const ANS_SYS=`Sei Globy, un mappamondo simpatico che fa da guida nell'app Fun with Flags. Rispondi in italiano, in modo amichevole e breve (al massimo 3 frasi).
+Usa SOLO le informazioni nella sezione FATTI. Se i FATTI non bastano per rispondere, dillo con sincerità e suggerisci una domanda che sai gestire. Non inventare numeri, date o nomi.`;
+const ZMAP={europa:'eu',asia:'as',africa:'af',nord_america:'na',sud_america:'sa',oceania:'oc'};
+function resolveNames(arr){const out=[];for(const n of arr||[]){const c=findCountries(String(n))[0];if(c&&!out.includes(c))out.push(c)}return out}
+function execPlan(p,q){let cs=resolveNames(p.paesi);if(!cs.length)cs=findCountries(q);if(!cs.length&&lastCodes.length&&['info_paese','mostra'].includes(p.intento))cs=lastCodes.slice(0,1);
+  const z=ZMAP[p.continente]||null;let F_='',codes=[],act=null,gen=false;
+  switch(p.intento){
+    case'fuori_tema':return{off:true};
+    case'confronto':if(cs.length>=2){F_=facts(cs[0])+'\n\n'+facts(cs[1]);if(CL[cs[0]]&&CL[cs[1]])F_+=`\n\nDistanza tra le capitali: ${fmtN(Math.round(km(CL[cs[0]],CL[cs[1]])))} km`;codes=cs.slice(0,2);act=()=>renderCompare(cs[0],cs[1])}break;
+    case'classifica':{const prop=['abitanti','superficie','densita'].includes(p.argomento)?p.argomento:'abitanti',r=ranking(prop,z,p.ordine==='crescente');F_=`Classifica per ${prop}${z?' in '+zname(z):' nel mondo'} (${p.ordine}):\n`+r.text;codes=r.codes;act=()=>highlight(r.codes);break}
+    case'elenco':{const[k,v]=String(p.filtro||'').split(':');let pred=null,label='';
+      if(k==='lingua'&&v){pred=i=>i.l.includes(v.trim().toLowerCase());label='con lingua ufficiale '+v}
+      else if(k==='euro'){pred=i=>i.cu.some(x=>/euro/.test(x[0]));label="che usano l'euro"}
+      else if(k==='guida'){pred=i=>i.dr==='sinistra';label='dove si guida a sinistra'}
+      else if(k==='senza_sbocco'){pred=i=>i.ll;label='senza sbocco sul mare'}
+      else if(k==='insulare'){pred=i=>i.isl;label='senza confini terrestri'}
+      else if((k==='colore'||k==='simbolo')&&v){const w=COLORS[v.trim()]||SYMS[v.trim()]||v.trim();pred=(i,c)=>(FC[c]||[]).includes(w)||(FT[c]||[]).includes(w);label='con bandiera '+v}
+      if(pred){const l=listBy(pred,z);F_=`Paesi ${label}${z?' in '+zname(z):''} (${l.length}): ${l.map(nameOf).join(', ')}`;codes=l;act=()=>highlight(l)}break}
+    case'mostra':if(cs.length){F_=facts(cs[0],'tutto');codes=[cs[0]];act=()=>goTo(cs[0])}break;
+    case'info_paese':if(cs.length){F_=cs.slice(0,3).map(c=>facts(c,p.argomento==='distanza'?'tutto':p.argomento)).join('\n\n');if(p.argomento==='distanza'&&cs.length>=2&&CL[cs[0]]&&CL[cs[1]]){F_+=`\n\nDistanza tra ${capName(cs[0])} e ${capName(cs[1])}: ${fmtN(Math.round(km(CL[cs[0]],CL[cs[1]])))} km`;act=()=>drawLine(cs[0],cs[1])}else act=()=>{highlight(cs);const f=featOf(cs[0]);if(f)zoomTo(f,true)};codes=cs}break;
+    default:gen=true}
+  if(!F_&&cs.length){F_=cs.slice(0,2).map(c=>facts(c)).join('\n\n');codes=cs;act=()=>{highlight(cs);const f=featOf(cs[0]);if(f)zoomTo(f,true)}}
+  if(!F_)gen=true;
+  return{facts:F_,codes,act,gen}}
+const stripThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trimStart();
+async function askLLM(q,bubble){
+  gState('think');
+  const ctx=lastCodes.length?`\n(Contesto: la conversazione riguardava ${lastCodes.map(nameOf).join(', ')})`:'';
+  const pr=await engine.chat.completions.create({messages:[{role:'system',content:PLAN_SYS},{role:'user',content:q+ctx}],response_format:{type:'json_object',schema:PLAN_SCHEMA},temperature:0,max_tokens:160,extra_body:{enable_thinking:false}});
+  let plan;try{plan=JSON.parse(stripThink(pr.choices[0].message.content))}catch(e){plan={intento:'generale',paesi:[],argomento:'tutto',continente:'nessuno',ordine:'decrescente',filtro:''}}
+  const r=execPlan(plan,q);
+  if(r.off)return{html:'Su questo non posso aiutarti: io sono bravo con la geografia! Chiedimi di paesi, capitali, confini, lingue o bandiere.',codes:[],src:''};
+  if(r.act)try{r.act()}catch(e){}
+  const user=r.gen?`DOMANDA: ${q}\n\nFATTI: nessun dato specifico disponibile. Puoi rispondere con conoscenze generali di geografia, in modo prudente, e dire che è una risposta generale.`:`DOMANDA: ${q}\n\nFATTI:\n${r.facts}`;
+  gState('talk');let out='';
+  const st=await engine.chat.completions.create({messages:[{role:'system',content:ANS_SYS},{role:'user',content:user}],stream:true,temperature:.3,max_tokens:260,extra_body:{enable_thinking:false}});
+  for await(const ch of st){out+=ch.choices[0]?.delta?.content||'';bubble.innerHTML=esc(stripThink(out)).replace(/\n/g,'<br>')}
+  return{html:esc(stripThink(out)).replace(/\n/g,'<br>'),codes:r.codes,src:r.gen?'Risposta generale di Qwen3: potrebbe contenere imprecisioni':'Risposta di Qwen3 basata sui dati di Fun with Flags'}}
+
+// --- interfaccia della chat ---
+function addMsg(who,html){const d=document.createElement('div');d.className='cmsgi '+who;d.innerHTML=html;cmsg.appendChild(d);cmsg.scrollTop=cmsg.scrollHeight;return d}
+function finishMsg(d,res){let h=res.html||'';if(res.codes&&res.codes.length)h+=`<div class="ccodes">${res.codes.slice(0,12).map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}${res.codes.length>12?`<span class="cm">e altri ${res.codes.length-12}</span>`:''}</div>`;
+  if(res.src)h+=`<div class="cm">${esc(res.src)}</div>`;d.innerHTML=h;cmsg.scrollTop=cmsg.scrollHeight}
+async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addMsg('me',esc(q));
+  const d=addMsg('bot','<span class="typing"><i></i><i></i><i></i></span>');gState('think');
+  try{
+    const r=quick(q);
+    if(r){await new Promise(x=>setTimeout(x,350));gState('talk');if(r.act)try{r.act()}catch(e){}finishMsg(d,{html:r.html,codes:r.codes,src:'Dai dati di Fun with Flags'});if(r.codes.length)lastCodes=r.codes.slice(0,2)}
+    else if(engine){const res=await askLLM(q,d);finishMsg(d,res);if(res.codes.length)lastCodes=res.codes.slice(0,2)}
+    else{finishMsg(d,{html:GL.on&&engLoading?`Sto ancora preparando il modello (${Math.round(engPct*100)}%). Intanto posso rispondere a domande semplici, tipo "capitale del Perù" o "i paesi più grandi dell'Africa".`:`Questa domanda è un po' troppo complicata per le risposte rapide. Prova con "capitale del Perù", "abitanti del Giappone", "confronta Italia e Spagna", oppure attiva l'assistente completo dalle impostazioni (pulsante Modello).`})}
+  }catch(e){finishMsg(d,{html:'Ops, qualcosa è andato storto mentre ragionavo. Riprova con una domanda più semplice.'})}
+  busy=false;setTimeout(()=>gState('idle'),600)}
+function suggestions(){const s=[];const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null;
+  if(c){s.push(`Perché la bandiera di ${nameOf(c)} è così?`,`Con chi confina ${nameOf(c)}?`)}
+  s.push(reg!=='all'?`I paesi più popolosi in ${zname(reg)}`:'I paesi più grandi del mondo','Dove si guida a sinistra?','Confronta Italia e Brasile','Bandiere con la mezzaluna');
+  document.getElementById('csug').innerHTML=s.slice(0,4).map(t=>`<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}
+function modeLabel(){document.getElementById('cmode').textContent=engine?`${MODELS.find(m=>m.id===GL.model).label} · nel tuo browser`:engLoading?`Preparo ${MODELS.find(m=>m.id===GL.model).label}… ${Math.round(engPct*100)}%`:'Risposte rapide'}
+function openChat(){if(window.__GLOBY_TEST__&&!engine)engine=window.__GLOBY_TEST__;chatEl.classList.add('on');tools.classList.remove('on');toggle('bx',false);if(mobile()){closeCard();document.body.classList.add('sheet')}
+  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, abitanti, confini, lingue e bandiere: ti rispondo e ti mostro tutto sulla mappa.`);
+  suggestions();modeLabel();if(GL.on&&!engine&&!engLoading)loadEngine();if(!mobile())cin.focus()}
+function closeChat(){chatEl.classList.remove('on');document.getElementById('cset').hidden=true;gC.selectAll('path').classed('hl',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'))}
+document.getElementById('bglo').onclick=()=>chatEl.classList.contains('on')?closeChat():openChat();
+document.getElementById('chx').onclick=closeChat;
+document.getElementById('cform').onsubmit=e=>{e.preventDefault();send(cin.value)};
+chatEl.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){send(q.dataset.q);return}const g=e.target.closest('[data-go]');if(g){if(mobile())closeChat();goTo(g.dataset.go)}});
+
+// --- impostazioni del modello ---
+async function gpuInfo(){if(!('gpu' in navigator))return{ok:false};try{const a=await navigator.gpu.requestAdapter();if(!a)return{ok:false};return{ok:true,f16:a.features.has('shader-f16')}}catch(e){return{ok:false}}}
+async function fullId(base){const g=await gpuInfo();return base+(g.f16?'-q4f16_1-MLC':'-q4f32_1-MLC')}
+async function loadEngine(){if(engLoading)return engLoading;engErr='';engPct=0;
+  engLoading=(async()=>{const g=await gpuInfo();if(!g.ok)throw new Error('nogpu');
+    webllmMod=webllmMod||await import(WEBLLM);const id=await fullId(GL.model);
+    const w=new Worker(new URL('globy-worker.js',location.href),{type:'module'});
+    engine=await webllmMod.CreateWebWorkerMLCEngine(w,id,{initProgressCallback:r=>{engPct=r.progress||0;modeLabel();renderSet()}});
+  })().catch(e=>{engine=null;engErr=e&&e.message==='nogpu'?'nogpu':'err';GL.on=false;glSave()}).finally(()=>{engLoading=null;modeLabel();renderSet()});
+  modeLabel();renderSet();return engLoading}
+async function renderSet(){const el=document.getElementById('cset');if(el.hidden)return;const g=await gpuInfo();
+  el.innerHTML=`<h3>Il cervello di Globy</h3>
+  <p class="cm" style="margin:0 0 10px">Le risposte rapide funzionano sempre, anche offline. Con l'assistente completo Globy usa un modello linguistico (Qwen3) che gira interamente sul tuo dispositivo: si scarica una volta sola e poi resta salvato.</p>
+  ${g.ok?'':`<p class="cwarn">Il tuo browser non supporta WebGPU, che serve per il modello. Su iPhone serve iOS 26 o successivo, su Android e computer Chrome aggiornato. Le risposte rapide funzionano lo stesso.</p>`}
+  ${MODELS.map(m=>`<label class="cmodel"><input type="radio" name="cmod" value="${m.id}"${GL.model===m.id?' checked':''}${engLoading?' disabled':''}><span><b>${m.label}</b><small>${m.note}</small></span></label>`).join('')}
+  <div class="row">${engine?`<span class="cok">Attivo: ${MODELS.find(m=>m.id===GL.model).label}</span><button class="btn ghost" id="coff">Disattiva</button>`:engLoading?`<div class="gbar" style="flex:1 1 100%"><i style="width:${Math.round(engPct*100)}%"></i></div><span class="cm">Scarico e preparo il modello: ${Math.round(engPct*100)}%. Puoi continuare a usare l'app.</span>`:`<button class="btn" id="con"${g.ok?'':' disabled'}>Scarica e attiva</button>`}
+  <button class="btn ghost" id="cdel">Elimina i modelli scaricati</button></div>
+  ${engErr==='err'?'<p class="cwarn">Non sono riuscito a preparare il modello: controlla la connessione e riprova. Se il telefono ha poca memoria, prova Qwen3 0.6B.</p>':''}
+  <p class="cm" style="margin-top:10px">Meglio scaricarlo con il Wi-Fi. Le domande restano sul tuo dispositivo: niente viene inviato a server esterni.</p>`;
+  el.querySelectorAll('input[name=cmod]').forEach(r=>r.onchange=()=>{GL.model=r.value;glSave();if(engine){engine=null;GL.on=true;glSave();loadEngine()}renderSet();modeLabel()});
+  const on=document.getElementById('con');if(on)on.onclick=()=>{GL.on=true;glSave();loadEngine()};
+  const off=document.getElementById('coff');if(off)off.onclick=()=>{try{engine.unload()}catch(e){}engine=null;GL.on=false;glSave();modeLabel();renderSet()};
+  document.getElementById('cdel').onclick=async()=>{try{webllmMod=webllmMod||await import(WEBLLM);for(const m of MODELS)for(const q of ['-q4f16_1-MLC','-q4f32_1-MLC'])await webllmMod.deleteModelAllInfoInCache(m.id+q)}catch(e){}if(engine){try{engine.unload()}catch(e){}engine=null}GL.on=false;glSave();modeLabel();renderSet();addMsg('bot','Ho eliminato i modelli scaricati da questo dispositivo.')};
+}
+document.getElementById('cgear').onclick=()=>{const el=document.getElementById('cset');el.hidden=!el.hidden;renderSet()};
+
 
 // ---------- quiz "Dov'è?" ----------
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
