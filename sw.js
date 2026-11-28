@@ -7,5 +7,8 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return; // meteo, cambi e font passano dalla rete
+  // pagina, manifest e icone: prima la rete (così gli aggiornamenti arrivano subito), la copia salvata se si è offline
+  const fresh=e.request.mode==='navigate'||/(index\.html|manifest\.webmanifest|icons\/)/.test(u.pathname);
+  if(fresh){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(k=>k.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));return}
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));
 });
