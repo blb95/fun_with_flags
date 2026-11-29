@@ -2,21 +2,22 @@
 
 **👉 [Apri l'app: blb95.github.io/fun_with_flags](https://blb95.github.io/fun_with_flags/)**
 
-Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi e dimensione reale. Funziona anche offline e si installa sul telefono come un'app.
+Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi, dimensione reale e una mappa fisica con catene montuose e vette. Funziona anche offline e si installa sul telefono come un'app.
 
 *Interactive world map with the flags of 196 countries. Italian interface.*
 
 ## Cosa si può fare
 
 - **Esplorare la mappa**: trascinare, ingrandire, scegliere un continente. Ogni bandiera sta nel suo paese, nelle proporzioni ufficiali; per i paesi troppo piccoli la bandiera compare di lato, con una linea che punta al paese.
-- **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere e una curiosità.
+- **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere, punto più alto e una curiosità.
 - **Dati in tempo reale** (con connessione): meteo nella capitale e cambio della moneta locale con l'euro.
 - **Confrontare due paesi**, misurare la distanza tra due capitali e trascinare la **sagoma in dimensione reale** di un paese sopra un altro.
+- **Mappa fisica** (Esplora → *Tipo di mappa*): rilievo con legenda delle altitudini, le principali catene montuose con il nome e oltre 600 vette segnate da triangoli. Ogni catena e ogni vetta ha la sua scheda (altitudine, catena, paesi, coordinate e, per le più famose, prima salita e curiosità). Raccolte pronte: i 14 ottomila, le Seven Summits e il punto più alto di ogni paese. Le bandiere sono spente di default e si riaccendono con un tasto; vette e catene si cercano anche dalla barra di ricerca.
 - **Giorno e notte**: l'ombra della notte sulla mappa, aggiornata ogni minuto.
 - **Mappe a tema**: ora locale adesso, abitanti, densità, superficie, euro, lato di guida, mare e confini, lingue ufficiali.
 - **Filtri sulle bandiere**: per colore, simbolo (stella, mezzaluna, croce, sole, animale, Union Jack, triangolo) e disegno.
 - **Globy, l'assistente**: un mappamondo animato a cui fare domande di geografia ("capitale del Perù", "i paesi più popolosi dell'Africa", "confronta Italia e Spagna", "bandiere con la mezzaluna"). Risponde con i dati dell'app e mostra i risultati sulla mappa. Le risposte rapide funzionano sempre, anche offline; dal pulsante *Modello* si può attivare l'assistente completo con **Qwen3** (0.6B o 1.7B) che gira interamente nel browser tramite [WebLLM](https://github.com/mlc-ai/web-llm) e WebGPU: niente server, le domande restano sul dispositivo.
-- **Gioca**: *Indovina la bandiera* (scrivi il nome del paese, gli errori di battitura valgono, quelle sbagliate finiscono in "Da ripassare") e *Dov'è?* (trova il paese sulla mappa), per tutto il mondo o per continente. C'è anche la modalità **Nascondi nomi** per mettersi alla prova esplorando.
+- **Gioca**: *Indovina la bandiera* (scrivi il nome del paese, gli errori di battitura valgono, quelle sbagliate finiscono in "Da ripassare") e *Dov'è?* (trova il paese sulla mappa), per tutto il mondo o per continente, volendo anche con i territori. C'è anche la modalità **Nascondi nomi** per mettersi alla prova esplorando.
 
 ## Installarla sul telefono
 
@@ -25,15 +26,16 @@ Apri il sito e usa:
 - **iPhone (Safari)**: tasto Condividi → *Aggiungi alla schermata Home*;
 - **Android (Chrome)**: menu ⋮ → *Installa app* oppure *Aggiungi a schermata Home*.
 
-Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi).
+Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi). La mappa fisica si scarica la prima volta che la apri e poi resta disponibile offline.
 
 ## Come è fatta
 
-Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
+Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), `phys/` (rilievo, catene e vette della mappa fisica), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
 
 ## Fonti dei dati
 
 - Confini: [Natural Earth](https://www.naturalearthdata.com) tramite [world-atlas](https://github.com/topojson/world-atlas) (pubblico dominio)
+- Mappa fisica: rilievo, catene montuose e vette da [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio), con alcune quote corrette e vette aggiunte; punti più alti dei paesi da Wikipedia; prime salite e curiosità: testi originali del progetto
 - Bandiere: [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags) (Wikimedia Commons, pubblico dominio); proporzioni e anni di adozione da Wikipedia
 - Abitanti 2025: [Banca Mondiale](https://data.worldbank.org) tramite [datasets/population](https://github.com/datasets/population) (CC BY 4.0); Taiwan e Vaticano sono stime
 - Superficie, lingue, monete, confini, prefissi e domini: [world-countries](https://github.com/mledoze/countries)

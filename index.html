@@ -32,6 +32,28 @@ body{background:var(--sea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-
 .c:hover,.c.on{fill:light-dark(#fff1c9,#4a4226)}
 .c.ok{fill:var(--okf)}.c.bad{fill:var(--badf)}
 .fl{pointer-events:none}
+.relief{pointer-events:none}
+body.phys .c{fill:transparent;stroke:rgba(70,55,40,.45)}
+body.phys .c.t{fill:transparent}
+body.phys .c:hover,body.phys .c.on{fill:rgba(255,241,201,.35)}
+body.phys .c.out{fill:var(--sea);opacity:.6}
+body.phys .night{opacity:.12}
+body.phys .fl{opacity:.85}
+.rng path{fill:rgba(120,70,30,.07);stroke:rgba(120,70,30,.55);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.rng path.on{fill:rgba(200,90,30,.18);stroke:#b5541c;stroke-width:2}
+.rlab text{font:italic 600 13px Inter,sans-serif;fill:#5b3a1e;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px;stroke-linejoin:round;letter-spacing:.06em;cursor:pointer}
+.pkm path{fill:#7a4a24;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
+.pkm.star path{fill:#c0392b}
+.pkm{cursor:pointer}.pkm:hover path{fill:var(--hi)}
+.pkm .hitp{fill:transparent}
+.pkm text{font:600 12px Inter,sans-serif;fill:#2b1d12;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.ch .mtn{width:58px;height:44px;flex:none}
+.plist{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:46vh;overflow:auto}
+.plist button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;font:inherit;padding:7px 10px;border-radius:9px;border:1px solid var(--edge);background:var(--land);color:var(--ink);cursor:pointer}
+.plist button:hover{border-color:var(--ink)}
+.plist small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.leg .tri{display:inline-block;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c0392b;margin-right:6px;vertical-align:-1px}
+.leg .tri.b{border-bottom-color:#7a4a24}
 .fl rect{fill:none;stroke:rgba(0,0,0,.3);stroke-width:1}
 .co line{stroke:var(--line);stroke-width:1.2;opacity:.75}
 .co circle.a{fill:var(--line)}
@@ -248,6 +270,16 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 <div id="legend" aria-live="polite"></div>
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
   <button class="x" id="tx" aria-label="Chiudi">×</button>
+  <h3>Tipo di mappa</h3>
+  <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
+  <p class="meta" id="physmsg" hidden></p>
+  <div id="physopt" hidden>
+    <p class="meta">Rilievi, catene montuose e vette. Tocca un triangolo per la scheda della montagna.</p>
+    <div class="prow"><button type="button" class="pill" id="bpf" aria-pressed="false">Bandiere</button></div>
+    <p class="meta" style="margin:8px 0 2px">Vette da mostrare</p>
+    <div class="chips" id="pset"><button class="chip on" data-set="">Tutte</button><button class="chip" data-set="o8">I 14 ottomila</button><button class="chip" data-set="s7">Seven Summits</button><button class="chip" data-set="hp">Punto più alto di ogni paese</button></div>
+    <div id="plist"></div>
+  </div>
   <h3>Mostra</h3>
   <div class="prow"><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button><button type="button" class="pill" id="bh" aria-pressed="false">Nascondi nomi</button></div>
   <h3>Colora la mappa per</h3>
@@ -313,7 +345,7 @@ fetch('map.json').then(r=>r.json()).then(m=>{
 
 function inReg(f){if(reg==='all')return!f.g;if(!f.rg.includes(reg))return false;return reg==='oc'?!f.hg:!f.g}
 function match(c){if(!c||!FC[c])return false;for(const k of filt){if(!(FC[c].includes(k)||(FT[c]||[]).includes(k)))return false}return true}
-function active(f){return f.c&&(f.s||showTerr)&&inReg(f)&&!theme&&(!filt.size||match(f.c))}
+function active(f){return(!phys||physFlags)&&f.c&&(f.s||showTerr)&&inReg(f)&&!theme&&(!filt.size||match(f.c))}
 function isOut(f){if(f.g)return false;if(reg!=='all'&&!f.rg.includes(reg))return true;if(filt.size&&!match(f.c))return true;return false}
 function applyStyles(){
   if(!F)return;
@@ -475,6 +507,7 @@ function renderCard(f){
     <dt>Abitanti</dt><dd><span class="num">${fmtPop(i.p)}</span>${i.pn?` (${esc(i.pn)})`:''}<small>${i.pr?i.pr+'°'+of196+' · ':''}dato 2025</small></dd>
     <dt>Superficie</dt><dd><span class="num">${fmtArea(i.a)}</span>${i.ac?`<small>${esc(i.ac)}</small>`:''}<small>${i.ar?i.ar+'°'+of196+' per estensione':''}</small></dd>
     ${CL[c]&&CL[origin]&&c!==origin?`<dt>Da ${esc(capName(origin))}</dt><dd><span class="num">${fmtN(Math.round(km(CL[origin],CL[c])))} km</span><small>tra le capitali, in linea d'aria · <button class="lnk" data-act="orig">misura da ${esc(capName(c))}</button></small></dd>`:''}${c===origin?`<dt>Partenza</dt><dd><small>Le distanze vengono misurate da ${esc(capName(c))}</small></dd>`:''}
+    ${i.hp?`<dt>Punto più alto</dt><dd>${esc(i.hp.n)} <span class="num">${fmtN(i.hp.e)} m</span>${i.hp.p?`<small><button class="lnk" data-hp="${esc(i.hp.p)}">vedi sulla mappa fisica</button></small>`:''}</dd>`:''}
     <dt>Densità</dt><dd><span class="num">${fmtN(Math.round(i.de))} ab./km²</span>${c==='it'?'':`<small>in Italia: ${fmtN(Math.round(I.it.de))} ab./km²</small>`}</dd></dl>`);
   h+=sec('vita','Lingue, moneta e altro',`<dl>
     <dt>Lingue</dt><dd>${esc(i.l.slice(0,5).join(', '))}${i.l.length>5?` <small>e altre ${i.l.length-5}</small>`:''}</dd>
@@ -520,11 +553,13 @@ document.getElementById('reg').addEventListener('change',e=>setReg(e.target.valu
 document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();go()});
 document.getElementById('q').addEventListener('change',go);
 function go(){const v=document.getElementById('q').value.trim().toLowerCase();if(!v||!F)return;
+  if(PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const p=PH.peaks.find(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v),r=!p&&PH.ranges.find(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v);
+    if(p||r){if(Q)endQuiz();p?openPeak(p):openRange(r);document.getElementById('q').blur();return}}
   const f=F.find(f=>!f.g&&f.s&&f.n.toLowerCase()===v)||F.find(f=>!f.g&&f.n.toLowerCase().startsWith(v));if(!f)return;
   if(Q)endQuiz();goTo(f.c||'');if(!f.c){openCard(f);zoomTo(f)}document.getElementById('q').blur()}
 function toggle(id,on){const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',String(on))}
 document.getElementById('bt').onclick=()=>{showTerr=!showTerr;toggle('bt',showTerr);update();layout()};
-document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(card.classList.contains('on')){closeCard()}};
+document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(phys)layoutPeaks();if(card.classList.contains('on')){closeCard()}};
 document.getElementById('zi').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.8);
 document.getElementById('zo').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.8);
 document.getElementById('zr').onclick=()=>svg.transition().duration(600).call(zoom.transform,fit());
@@ -1016,6 +1051,104 @@ function answer(f){
   const row=fb.nextElementSibling;row.innerHTML='<button class="btn" id="qa">Avanti</button>';
   document.getElementById('qa').onclick=()=>{Q.i++;askQ()};document.getElementById('qa').focus({preventScroll:true});
 }
+
+// ---------- mappa fisica: rilievo, catene montuose e vette ----------
+let phys=false,physFlags=false,PH=null,PHL=null,physSet='',pkLayout=[];
+const gRel=root.insert('image',':first-child').attr('class','relief').attr('preserveAspectRatio','none').style('display','none');
+const gRng=root.insert('g','.night').attr('class','rng').style('display','none');
+const gRl=svg.insert('g','.mk').attr('class','rlab'),gPk=svg.insert('g','.mk').attr('class','pk');
+const fmtM=e=>fmtN(e)+' m';
+function loadPhys(){if(PHL)return PHL;PHL=fetch('phys/phys.json').then(r=>r.json()).then(d=>{PH=d;PH.byId=Object.fromEntries(d.peaks.map(p=>[p.id,p]));PH.rById=Object.fromEntries(d.ranges.map(r=>[r.id,r]));
+  gRel.attr('href',mobile()?'phys/relief-m.webp':'phys/relief.webp').attr('x',0).attr('y',0).attr('width',W).attr('height',H);
+  gRng.selectAll('path').data(d.ranges).join('path').attr('d',r=>r.d).on('click',(e,r)=>{if(Q)return;openRange(r)})
+    .on('pointermove',(e,r)=>{if(!hideNames&&e.pointerType!=='touch'){tip.innerHTML=`<span>${esc(r.n)}<small>catena montuosa</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}}).on('pointerleave',hideTip);
+  const dl=document.getElementById('names');dl.insertAdjacentHTML('beforeend',d.peaks.filter(p=>p.e>=3000||p.cq).map(p=>`<option value="${esc(p.n)}">`).join('')+d.ranges.map(r=>`<option value="${esc(r.n)}">`).join(''));
+  return d}).catch(()=>{PHL=null;throw new Error('phys')});return PHL}
+async function setPhys(on){
+  if(on){try{await loadPhys()}catch(e){alertTools('Non riesco a caricare la mappa fisica. Controlla la connessione e riprova.');return}}
+  phys=on;document.body.classList.toggle('phys',on);toggle('mp0',!on);toggle('mp1',on);
+  gRel.style('display',on?null:'none');gRng.style('display',on?null:'none');
+  if(on&&theme)setTheme('');
+  document.getElementById('physopt').hidden=!on;renderPhysList();applyStyles();renderLegend()}
+function alertTools(t){const el=document.getElementById('physmsg');if(el){el.textContent=t;el.hidden=false}}
+function pkVisible(p){if(p.off)return false;if(physSet==='o8'&&!p.o8)return false;if(physSet==='s7'&&!p.s7)return false;if(physSet==='hp'&&!p.hp)return false;
+  if(reg!=='all'&&!(p.cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(reg)}))return false;return true}
+function layoutPeaks(){
+  gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q)return;
+  const[cw,ch]=size(),pad=30,inV=(x,y)=>x>-pad&&x<cw+pad&&y>-pad&&y<ch+pad;
+  // catene: nome sulle più grandi visibili, senza sovrapposizioni
+  const lab=[];
+  for(const r of PH.ranges.slice().sort((a,b)=>(a.sr-b.sr)||((b.b[2]-b.b[0])-(a.b[2]-a.b[0])))){
+    if(hideNames)break;const w=(r.b[2]-r.b[0])*cur.k,[x,y]=cur.apply([r.x,r.y]);if(w<60||!inV(x,y))continue;
+    const fs=Math.max(11,Math.min(15,10+w/90)),tw=r.n.length*fs*.55,box=[x-tw/2,y-fs,x+tw/2,y+4];
+    if(lab.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;lab.push(box);
+    gRl.append('text').property('__box',box).attr('x',x).attr('y',y).attr('font-size',fs).attr('text-anchor','middle').text(r.n).datum(r).on('click',(e,d)=>openRange(d))}
+  // vette: le più alte per prime, distanza minima tra i triangoli
+  const all=physSet!=='',zk=cur.k/base.k,md=Math.max(14,34-9*Math.log2(zk)),kept=[],rank=p=>p.e+(p.o8||p.s7||p.cq?3000:0);
+  for(const p of PH.peaks.filter(pkVisible).sort((a,b)=>rank(b)-rank(a))){const[x,y]=cur.apply([p.x,p.y]);if(!inV(x,y))continue;
+    if(!all&&kept.some(k=>Math.abs(k.sx-x)<md&&Math.abs(k.sy-y)<md))continue;kept.push({p,sx:x,sy:y});if(kept.length>400)break}
+  pkLayout=kept;
+  const g=gPk.selectAll('g').data(kept).join('g').attr('class',d=>'pkm'+(d.p.o8||d.p.s7||d.p.hp?' star':''));
+  g.append('path');g.append('circle').attr('class','hitp').attr('r',12);
+  g.on('click',(e,d)=>{e.stopPropagation();if(Q)return;openPeak(d.p)}).on('pointermove',(e,d)=>{if(hideNames||e.pointerType==='touch')return;tip.innerHTML=`<span>${esc(d.p.n)}<small>${fmtM(d.p.e)}</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}).on('pointerleave',hideTip);
+  // etichette solo dove c'è spazio
+  const boxes=[],maxL=Math.round(14+22*Math.log2(zk));let nl=0;
+  for(const d of kept){if(nl>=maxL)break;const t=`${d.p.n} ${fmtM(d.p.e)}`,tw=t.length*6.3,box=[d.sx+8,d.sy-12,d.sx+8+tw,d.sy+4];
+    if(boxes.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;boxes.push(box);d.lab=t;nl++}
+  // nomi delle catene dove restano liberi
+  gRl.selectAll('text').each(function(){const b=this.__box;if(boxes.some(x=>!(b[2]<x[0]||b[0]>x[2]||b[3]<x[1]||b[1]>x[3])))this.remove()});
+  placePeaks()}
+function placePeaks(){if(!phys||!PH)return;
+  gPk.selectAll('g').each(function(d){const[x,y]=cur.apply([d.p.x,d.p.y]),s=6+6*Math.min(1,d.p.e/8849);
+    const g=d3.select(this);g.select('path').attr('d',`M${x} ${y-s}L${x+s*.9} ${y+s*.6}L${x-s*.9} ${y+s*.6}Z`);g.select('circle').attr('cx',x).attr('cy',y);
+    let t=g.select('text');if(d.lab&&!hideNames){if(t.empty())t=g.append('text');t.attr('x',x+9).attr('y',y+4).text(d.lab)}else t.remove()})}
+const _upd=update;update=function(){_upd();if(phys&&PH){placePeaks();gRl.selectAll('text').each(function(r){const[x,y]=cur.apply([r.x,r.y]);this.setAttribute('x',x);this.setAttribute('y',y)})}};
+const _leg=renderLegend;renderLegend=function(){_leg();if(!phys||theme)return;const L=document.getElementById('legend'),sw=c=>`<i class="sw" style="background:${c}"></i>`;
+  L.innerHTML=`<b>Altitudine (indicativa)</b><div class="leg">${[['#7fb497','pianure'],['#d6cfb0','colline e altopiani'],['#c4a58a','montagne'],['#eceef3','alte quote e ghiacciai']].map(([c,t])=>`<span>${sw(c)}${t}</span>`).join('')}<span><i class="tri"></i>vetta celebre</span><span><i class="tri b"></i>altra vetta</span></div>`;
+  L.style.display=tools.classList.contains('on')?'none':'block'};
+const _th=setTheme;setTheme=function(v){if(v&&phys){phys=false;document.body.classList.remove('phys');toggle('mp0',true);toggle('mp1',false);gRel.style('display','none');gRng.style('display','none');document.getElementById('physopt').hidden=true}_th(v)};
+const _lay=layout;layout=function(){_lay();layoutPeaks()};
+function peakMark(p){marks=[{f:{x:p.x,y:p.y,r:2},cls:'ok'}];drawMarks();setTimeout(()=>{if(!Q){marks=[];drawMarks()}},2500)}
+function zoomPeak(p){const s=Math.max(base.k*(mobile()?9:14),cur.k);const[cw,ch]=size();const ph=mobile()?Math.min(ch*.56,card.offsetHeight||0):0;
+  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(cw/2,(ch-ph)/2+30).scale(s).translate(-p.x,-p.y));peakMark(p)}
+const tagHTML=p=>[p.o8?'<span class="badge">Uno dei 14 ottomila</span>':'',p.s7?'<span class="badge">Seven Summits</span>':'',p.hp?`<span class="badge">Punto più alto: ${esc(p.hp.map(nameOf).join(', '))}</span>`:''].join(' ');
+const MTN=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M2 46 24 8l10 16 6-8 22 30z" fill="#8a5a33"/><path d="M24 8l-6 10 6-3 4 4 3-4z" fill="#fff"/></svg>`;
+function openPeak(p){if(!phys)setPhys(true);lastCard={c:null,n:p.n,peak:p};
+  const r=p.r&&PH.rById[p.r];
+  let h=`<div class="ch">${MTN}<div><h2>${esc(p.n)}</h2><p class="cap"><b>${fmtM(p.e)}</b>${r?` · ${esc(r.n)}`:''}</p>${p.en&&p.en!==p.n?`<p class="nn">Nome internazionale: ${esc(p.en)}</p>`:''}</div></div>`;
+  const tg=tagHTML(p);if(tg)h+=`<div style="margin-top:8px">${tg}</div>`;
+  h+=`<dl style="margin-top:10px"><dt>Altitudine</dt><dd class="num">${fmtM(p.e)}</dd>
+  ${r?`<dt>Catena</dt><dd><button class="lnk" data-rng="${esc(r.id)}">${esc(r.n)}</button></dd>`:''}
+  ${p.sa?`<dt>Prima salita</dt><dd>${esc(p.sa)}</dd>`:''}
+  <dt>Coordinate</dt><dd class="num">${Math.abs(p.ll[1]).toFixed(2)}° ${p.ll[1]>=0?'N':'S'}, ${Math.abs(p.ll[0]).toFixed(2)}° ${p.ll[0]>=0?'E':'O'}</dd>
+  ${CL[origin]?`<dt>Da ${esc(capName(origin))}</dt><dd class="num">${fmtN(Math.round(km(CL[origin],p.ll)))} km</dd>`:''}</dl>`;
+  if(p.cc&&p.cc.length)h+=`<p class="meta" style="margin:4px 0 2px">${p.cc.length>1?'Si trova tra':'Si trova in'}:</p><div class="chips">${p.cc.map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}</div>`;
+  if(p.cq)h+=`<p class="txt">${esc(p.cq)}</p>`;
+  if(p.off)h+=`<p class="meta">Si trova in Antartide, fuori dalla nostra mappa.</p>`;
+  document.getElementById('cb').innerHTML=h;card.classList.add('on');qp.classList.remove('on');document.body.classList.add('sheet');if(mobile()){tools.classList.remove('on');if(typeof closeChat==='function'&&chatEl.classList.contains('on'))closeChat()}
+  if(!p.off)setTimeout(()=>zoomPeak(p),30)}
+function openRange(r){if(!phys)setPhys(true);lastCard={c:null,n:r.n,range:r};
+  const ps=PH.peaks.filter(p=>p.r===r.id).sort((a,b)=>b.e-a.e),top=ps[0];
+  let h=`<div class="ch">${MTN}<div><h2>${esc(r.n)}</h2><p class="cap">Catena montuosa${top?` · vetta più alta <b>${fmtM(top.e)}</b>`:''}</p>${r.en&&r.en!==r.n?`<p class="nn">Nome internazionale: ${esc(r.en)}</p>`:''}</div></div>`;
+  if(r.cc.length)h+=`<p class="meta" style="margin:10px 0 2px">Attraversa ${r.cc.length===1?'un paese':r.cc.length+' paesi'}:</p><div class="chips">${r.cc.map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}</div>`;
+  if(ps.length)h+=`<p class="meta" style="margin:8px 0 2px">${ps.length===1?'La vetta in mappa':'Le vette più alte in mappa'}:</p><div class="plist">${ps.slice(0,6).map(p=>`<button data-pk="${esc(p.id)}"><b>${esc(p.n)}</b><span class="num">${fmtM(p.e)}</span></button>`).join('')}</div>`;
+  document.getElementById('cb').innerHTML=h;card.classList.add('on');document.body.classList.add('sheet');if(mobile())tools.classList.remove('on');
+  gRng.selectAll('path').classed('on',d=>d===r);setTimeout(()=>gRng.selectAll('path').classed('on',false),2500);
+  const[cw,ch]=size(),[x0,y0,x1,y1]=r.b;let k=Math.min(cw/(x1-x0||1),ch/(y1-y0||1))*.6;k=Math.max(base.k,Math.min(k,base.k*40));
+  setTimeout(()=>svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(cw/2,(mobile()?ch*.4:ch/2)).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)),30)}
+document.getElementById('cb').addEventListener('click',e=>{const a=e.target.closest('[data-pk]');if(a){openPeak(PH.byId[a.dataset.pk]);return}
+  const r=e.target.closest('[data-rng]');if(r){openRange(PH.rById[r.dataset.rng]);return}
+  const hp=e.target.closest('[data-hp]');if(hp){loadPhys().then(()=>{if(!phys)setPhys(true);openPeak(PH.byId[hp.dataset.hp])})}});
+// pannello Esplora: tipo di mappa e raccolte di vette
+document.getElementById('mp0').onclick=()=>setPhys(false);document.getElementById('mp1').onclick=()=>setPhys(true);
+document.getElementById('bpf').onclick=()=>{physFlags=!physFlags;toggle('bpf',physFlags);applyStyles()};
+document.getElementById('pset').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;physSet=b.dataset.set;
+  document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x===b));renderPhysList();layoutPeaks()});
+function renderPhysList(){const el=document.getElementById('plist');if(!phys||!PH||!physSet){el.innerHTML='';return}
+  const l=PH.peaks.filter(p=>pkVisible(p)||(p.off&&((physSet==='s7'&&p.s7)||(physSet==='o8'&&p.o8)))).sort((a,b)=>b.e-a.e);
+  el.innerHTML=`<p class="meta" style="margin:6px 0 4px">${l.length} vette${physSet==='hp'?' (i paesi con un punto più alto in mappa)':''}. Tocca per aprire la scheda.</p><div class="plist">${l.map(p=>`<button data-pk2="${esc(p.id)}"><b>${esc(p.n)}</b><span class="num">${fmtM(p.e)}</span>${physSet==='hp'&&p.hp?`<small>${esc(p.hp.map(nameOf).join(', '))}</small>`:''}</button>`).join('')}</div>`}
+document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pk2]');if(b){if(mobile())tools.classList.remove('on');openPeak(PH.byId[b.dataset.pk2])}});
+
 
 document.getElementById('qx').onclick=endQuiz;
 
