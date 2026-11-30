@@ -33,6 +33,12 @@ body{background:var(--msea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans
 .c.ok{fill:#bfe8cf}.c.bad{fill:#f7c5cb}
 .fl{pointer-events:none}
 .relief{pointer-events:none}
+.mq{pointer-events:none}.mq line{stroke:#d7263d;stroke-width:2;stroke-dasharray:6 4}.mq circle.tap{fill:#d7263d;stroke:#fff;stroke-width:2}
+.mq path.ans{fill:#16804a;stroke:#fff;stroke-width:1.5}.mq text{font:700 13px Inter,sans-serif;fill:#14181d;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+body.mqon #map{cursor:crosshair}
+#quiz .q svg.mtn{width:64px;height:48px;flex:none}
+.mqres{display:flex;flex-direction:column;gap:4px;margin:8px 0;max-height:34vh;overflow:auto}
+.mqres button{display:flex;justify-content:space-between;gap:8px;font:inherit;text-align:left;padding:7px 10px;border-radius:9px;border:1px solid var(--edge);background:var(--land);color:var(--ink);cursor:pointer}
 .riv path{fill:none;stroke:#6f9fc8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .riv path.hit{stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:pointer}
 .riv path.on{stroke:#1f6fb5;stroke-width:3px!important}
@@ -779,7 +785,10 @@ function gMenu(){
   <div class="row" style="margin-top:0">${run?`<button class="btn" data-g="cont">Continua (${run.i}/${run.order.length})</button><button class="btn ghost" data-g="new">Nuovo giro</button>`:`<button class="btn" data-g="new">Inizia (${gpool(z).length} bandiere)</button>`}
   <button class="btn ghost" data-g="rev"${nr?'':' disabled'}>Da ripassare (${nr})</button>${nr?'<button class="btn ghost" data-g="list">Vedi la lista</button>':''}</div></div>
   <div class="gcard"><h3>Dov'è?</h3><p>Ti mostro una bandiera e la trovi sulla mappa. I paesi minuscoli diventano punti da toccare.</p>
-  <div class="row" style="margin-top:0"><button class="btn" id="bq" aria-pressed="false" data-g="where">Gioca sulla mappa</button></div></div>`;
+  <div class="row" style="margin-top:0"><button class="btn" id="bq" aria-pressed="false" data-g="where">Gioca sulla mappa</button></div></div>
+  <div class="gcard"><h3>Dov'è questa montagna?</h3><p>Ti dico il nome di una montagna e la trovi sulla mappa fisica. Più ci vai vicino, più punti fai: ${MQN} montagne per giro.</p>
+  <div class="chips">${MQSETS.map(([k,t])=>`<button class="chip${k===mqSet?' on':''}" data-g="mqs" data-s="${k}">${t}</button>`).join('')}</div>
+  <div class="row" style="margin-top:0"><button class="btn" data-g="mq">Gioca sulla mappa fisica</button></div></div>`;
 }
 function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.run={mode,zone:z,terr:GS.terr,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
 let gDone=false;
@@ -818,6 +827,8 @@ gb.addEventListener('change',e=>{if(e.target.id==='gz'){GS.zone=e.target.value;g
 gb.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
   if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='list')gList();
   else if(a==='map'){closeGame();goTo(b.dataset.c)}
+  else if(a==='mqs'){mqSet=b.dataset.s;try{localStorage.setItem('fwf-mq',mqSet)}catch(e){}gMenu()}
+  else if(a==='mq')startMQ(mqSet);
   else if(a==='where'){closeGame();if(reg!==GS.zone)setReg(GS.zone,true);if(GS.terr&&!showTerr){showTerr=true;toggle('bt',true)}startQuiz(gpool(GS.zone))}});
 
 // ---------- Globy: l'assistente ----------
@@ -898,7 +909,7 @@ function quick(q){const s=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>s.inc
   let cs=findCountries(q);const z=findCont(q);
   if(!cs.length&&lastCodes.length&&/\b(sua|suo|suoi|sue|lì|li|quel paese|ci)\b|^ *e /i.test(q.toLowerCase()))cs=lastCodes.slice(0,1);
   const R=(html,codes=[],act)=>({html,codes,act});
-  if(has(' ciao ',' salve ',' chi sei ',' cosa sai ',' cosa puoi ',' aiuto ')&&!cs.length)return R(`Ciao, sono Globy! So rispondere su paesi, capitali, abitanti, confini, lingue, monete, ore locali e bandiere. Prova con "capitale del Perù", "i paesi più popolosi dell'Africa" o "confronta Italia e Spagna".`);
+  if(has(' ciao ',' salve ',' chi sei ',' cosa sai ',' cosa puoi ',' aiuto ')&&!cs.length)return R(`Ciao, sono Globy! So rispondere su paesi, capitali, abitanti, confini, lingue, monete, ore locali e bandiere, e anche su montagne, fiumi, laghi, deserti, mari e città. Prova con "capitale del Perù", "i paesi più popolosi dell'Africa" o "confronta Italia e Spagna".`);
   if(cs.length>=2&&I[cs[0]]&&I[cs[1]]){const[a,b]=cs;
     if(has('distanz','dista','lontan',' km ')){const d=CL[a]&&CL[b]?Math.round(km(CL[a],CL[b])):null;return d?R(`Tra ${esc(capName(a))} e ${esc(capName(b))} ci sono <b>${fmtN(d)} km</b> in linea d'aria. Te li ho tracciati sulla mappa.`,[a,b],()=>drawLine(a,b)):null}
     return R(`Ecco il confronto tra ${esc(nameOf(a))} e ${esc(nameOf(b))}: te l'ho aperto nella scheda.`,[a,b],()=>{renderCompare(a,b)})}
@@ -999,7 +1010,8 @@ function finishMsg(d,res){let h=res.html||'';if(res.codes&&res.codes.length)h+=`
 async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addMsg('me',esc(q));
   const d=addMsg('bot','<span class="typing"><i></i><i></i><i></i></span>');gState('think');
   try{
-    const r=quick(q);
+    try{await loadPhys()}catch(e){}
+    const r=geoQuick(q)||quick(q);
     if(r){await new Promise(x=>setTimeout(x,350));gState('talk');if(r.act)try{r.act()}catch(e){}finishMsg(d,{html:r.html,codes:r.codes,src:'Dai dati di Fun with Flags'});if(r.codes.length)lastCodes=r.codes.slice(0,2)}
     else if(engine){const res=await askLLM(q,d);finishMsg(d,res);if(res.codes.length)lastCodes=res.codes.slice(0,2)}
     else{finishMsg(d,{html:GL.on&&engLoading?`Sto ancora preparando il modello (${Math.round(engPct*100)}%). Intanto posso rispondere a domande semplici, tipo "capitale del Perù" o "i paesi più grandi dell'Africa".`:`Questa domanda è un po' troppo complicata per le risposte rapide. Prova con "capitale del Perù", "abitanti del Giappone", "confronta Italia e Spagna", oppure attiva l'assistente completo dalle impostazioni (pulsante Modello).`})}
@@ -1007,11 +1019,11 @@ async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addM
   busy=false;setTimeout(()=>gState('idle'),600)}
 function suggestions(){const s=[];const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null;
   if(c){s.push(`Perché la bandiera di ${nameOf(c)} è così?`,`Con chi confina ${nameOf(c)}?`)}
-  s.push(reg!=='all'?`I paesi più popolosi in ${zname(reg)}`:'I paesi più grandi del mondo','Dove si guida a sinistra?','Confronta Italia e Brasile','Bandiere con la mezzaluna');
+  s.push(reg!=='all'?`I paesi più popolosi in ${zname(reg)}`:'I paesi più grandi del mondo',phys?'La montagna più alta d\'Africa':'Il fiume più lungo d\'Europa','Quanto è profondo il lago Bajkal?','Confronta Italia e Brasile','Bandiere con la mezzaluna');
   document.getElementById('csug').innerHTML=s.slice(0,4).map(t=>`<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}
 function modeLabel(){document.getElementById('cmode').textContent=engine?`${MODELS.find(m=>m.id===GL.model).label} · nel tuo browser`:engLoading?`Preparo ${MODELS.find(m=>m.id===GL.model).label}… ${Math.round(engPct*100)}%`:'Risposte rapide'}
 function openChat(){if(window.__GLOBY_TEST__&&!engine)engine=window.__GLOBY_TEST__;chatEl.classList.add('on');tools.classList.remove('on');toggle('bx',false);if(mobile()){closeCard();document.body.classList.add('sheet')}
-  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, abitanti, confini, lingue e bandiere: ti rispondo e ti mostro tutto sulla mappa.`);
+  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, bandiere, ma anche di montagne, fiumi, laghi, deserti e città: ti rispondo e ti mostro tutto sulla mappa.`);
   suggestions();modeLabel();if(GL.on&&!engine&&!engLoading)loadEngine();if(!mobile())cin.focus()}
 function closeChat(){chatEl.classList.remove('on');document.getElementById('cset').hidden=true;gC.selectAll('path').classed('hl',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'))}
 document.getElementById('bglo').onclick=()=>chatEl.classList.contains('on')?closeChat():openChat();
@@ -1128,7 +1140,7 @@ function alertTools(t){const el=document.getElementById('physmsg');if(el){el.tex
 function pkVisible(p){if(p.off)return false;if(physSet==='o8'&&!p.o8)return false;if(physSet==='s7'&&!p.s7)return false;if(physSet==='hp'&&!p.hp)return false;
   if(reg!=='all'&&!(p.cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(reg)}))return false;return true}
 function layoutPeaks(){updateTiles();
-  gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q||!L().mt)return;
+  gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q||MQ||!L().mt)return;
   const[cw,ch]=size(),pad=30,inV=(x,y)=>x>-pad&&x<cw+pad&&y>-pad&&y<ch+pad;
   // catene: nome sulle più grandi visibili, senza sovrapposizioni
   const lab=[];
@@ -1336,6 +1348,107 @@ function findGeo2(v){if(!G2)return null;const c=G2.capList.find(x=>x.n.toLowerCa
   const ds=G2.deserts.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v||('deserto '+x.n.toLowerCase())===v||x.n.toLowerCase()==='deserto '+v);if(ds)return()=>openDesert(ds);
   const s=G2.seas.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v);if(s)return()=>{openSea(s);setTimeout(()=>s.k==='ocean'?svg.transition().duration(750).call(zoom.transform,fit()):zoomToBox(s.b),30)};return null}
 syncLy();
+
+// ---------- gioco "Dov'è questa montagna?" ----------
+let MQ=null;const MQN=10;
+const gMq=svg.insert('g','.mk').attr('class','mq');
+const MQSETS=[['fam','Le più famose'],['o8','I 14 ottomila'],['hp','Punti più alti dei paesi']];
+let mqSet='fam';try{mqSet=localStorage.getItem('fwf-mq')||'fam'}catch(e){}
+function mqPool(set){return PH.peaks.filter(p=>!p.off&&(set==='o8'?p.o8:set==='hp'?p.hp&&p.e>=1000:(p.cq||p.o8||p.s7)))}
+async function startMQ(set){
+  try{await loadPhys()}catch(e){return}
+  if(Q)endQuiz();closeCard();closeGame();tools.classList.remove('on');toggle('bx',false);
+  if(!phys)await setPhys(true);if(reg!=='all')setReg('all',true);
+  const pool=shuffle(mqPool(set).slice()).slice(0,MQN);
+  MQ={set,pool,i:0,pts:0,res:[],done:false};document.body.classList.add('mqon');layout();askMQ()}
+function endMQ(){MQ=null;document.body.classList.remove('mqon');gMq.selectAll('*').remove();qp.classList.remove('on');document.body.classList.remove('sheet');layout()}
+function askMQ(){gMq.selectAll('*').remove();MQ.done=false;MQ.tap=null;
+  if(MQ.i>=MQ.pool.length){const n=MQ.pool.length,max=n*100;
+    document.getElementById('qb').innerHTML=`<h2>Giro finito</h2><div class="big">${MQ.pts}/${max}</div><p class="st">${MQ.pts>=max*.8?'Sei un vero alpinista!':MQ.pts>=max*.5?'Niente male, le montagne cominci a conoscerle.':'Le montagne sono tante: riprova e andrà meglio.'}</p>
+    <div class="mqres">${MQ.res.map(r=>`<button data-pk="${esc(r.p.id)}"><b>${esc(r.p.n)}</b><span class="num">${r.d==null?'—':fmtN(r.d)+' km'} · ${r.s} punti</span></button>`).join('')}</div>
+    <div class="row"><button class="btn" id="mqn">Nuovo giro</button><button class="btn ghost" id="mqx">Esci</button></div>`;
+    qp.classList.add('on');document.body.classList.add('sheet');
+    document.getElementById('mqn').onclick=()=>startMQ(MQ.set);document.getElementById('mqx').onclick=endMQ;
+    document.querySelector('#qb .mqres').onclick=e=>{const b=e.target.closest('[data-pk]');if(b){const p=PH.byId[b.dataset.pk];endMQ();openPeak(p)}};return}
+  const p=MQ.pool[MQ.i],r=p.r&&PH.rById[p.r];
+  document.getElementById('qb').innerHTML=`<div class="q">${MTN}<div><h2>Dov'è ${esc(p.n)}?</h2><p class="st">${fmtN(p.e)} m · ${MQ.i+1} di ${MQ.pool.length} · ${MQ.pts} punti</p></div></div>
+  <p class="fb" id="mqf">Tocca il punto della mappa dove pensi che sia. Più ci vai vicino, più punti fai (massimo 100).</p>
+  <div class="row"><button class="btn ghost" id="mqh">Un aiuto</button><button class="btn ghost" id="mqs">Non lo so</button></div>`;
+  qp.classList.add('on');document.body.classList.add('sheet');
+  document.getElementById('mqs').onclick=()=>mqAnswer(null);
+  document.getElementById('mqh').onclick=e=>{const c=p.cc&&p.cc[0];e.target.outerHTML=`<span class="meta">${r?`Catena: ${esc(r.n)}. `:''}${c?`Si trova in ${esc(p.cc.map(nameOf).join(' e '))}.`:''}</span>`;MQ.help=true};
+  MQ.help=false;svg.transition().duration(500).call(zoom.transform,fit())}
+function mqScore(d){return d<=100?100:Math.max(0,Math.round(100*Math.exp(-(d-100)/700)))}
+function mqAnswer(tap){if(!MQ||MQ.done)return;MQ.done=true;const p=MQ.pool[MQ.i];
+  let d=null,s=0;if(tap){d=Math.round(km(tap.ll,p.ll));s=mqScore(d);if(MQ.help)s=Math.round(s*.7)}
+  MQ.pts+=s;MQ.res.push({p,d,s});MQ.tap=tap;drawMq();
+  const st=document.querySelector('#qb .st');if(st)st.textContent=`${fmtN(p.e)} m · ${MQ.i+1} di ${MQ.pool.length} · ${MQ.pts} punti`;
+  const fb=document.getElementById('mqf');fb.className='fb '+(s>=70?'ok':'bad');
+  fb.innerHTML=(tap?(d<=100?`Perfetto! Eri a ${fmtN(d)} km.`:`Eri a <b>${fmtN(d)} km</b>.`)+` <b>${s} punti</b>${MQ.help?' (con l\'aiuto)':''}.`:`Nessun punto.`)+` ${esc(p.n)} si trova in ${esc((p.cc||[]).map(nameOf).join(' e ')||'—')}${p.r&&PH.rById[p.r]?`, nella catena ${esc(PH.rById[p.r].n)}`:''}.${p.cq?`<br><small>${esc(p.cq)}</small>`:''}`;
+  fb.nextElementSibling.innerHTML='<button class="btn" id="mqa">Avanti</button>';const a=document.getElementById('mqa');a.onclick=()=>{MQ.i++;askMQ()};a.focus({preventScroll:true});
+  // inquadra il punto giusto e quello toccato
+  let x0=p.x,x1=p.x,y0=p.y,y1=p.y;if(tap){x0=Math.min(x0,tap.x);x1=Math.max(x1,tap.x);y0=Math.min(y0,tap.y);y1=Math.max(y1,tap.y)}const m=Math.max(30,(x1-x0)*.25,(y1-y0)*.25);zoomToBox([x0-m,y0-m,x1+m,y1+m])}
+function drawMq(){gMq.selectAll('*').remove();if(!MQ||!MQ.done||!cur)return;const p=MQ.pool[MQ.i],[px,py]=cur.apply([p.x,p.y]);
+  if(MQ.tap){const[tx,ty]=cur.apply([MQ.tap.x,MQ.tap.y]);gMq.append('line').attr('x1',tx).attr('y1',ty).attr('x2',px).attr('y2',py);gMq.append('circle').attr('class','tap').attr('cx',tx).attr('cy',ty).attr('r',7)}
+  gMq.append('path').attr('class','ans').attr('d',`M${px} ${py-11}L${px+10} ${py+7}L${px-10} ${py+7}Z`);
+  gMq.append('text').attr('x',px+13).attr('y',py+5).text(`${p.n} ${fmtN(p.e)} m`)}
+// il tocco sulla mappa durante il gioco non apre schede: diventa la risposta
+svg.node().addEventListener('click',e=>{if(!MQ)return;e.stopPropagation();e.preventDefault();if(MQ.done)return;
+  const r=svg.node().getBoundingClientRect(),[x,y]=cur.invert([e.clientX-r.left,e.clientY-r.top]),ll=PR.invert([x,y]);if(!ll||isNaN(ll[0]))return;mqAnswer({x,y,ll})},true);
+const _upd3=update;update=function(){_upd3();if(MQ)drawMq()};
+document.getElementById('qx').addEventListener('click',e=>{if(MQ){e.stopImmediatePropagation();endMQ()}},true);
+
+// ---------- Globy: montagne, laghi, fiumi, deserti, mari e città ----------
+let GIX=null;
+const gnv=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(' ').filter(w=>w).join(' ');
+function geoIndex(){if(GIX||!G2)return GIX;const ix=[];const nv=gnv;
+  const add=(name,type,o)=>{const k=nv(name);if(k.length<3&&!/\d/.test(k))return;ix.push({k,type,o});
+    const st=k.replace(/^(monte|monti|lago|lago di|lago del|lago dei|fiume|deserto|deserto del|deserto di|deserto dei|mar|mare|mare di|mar di|oceano|golfo|golfo di|gora|mount|catena) /,'');if(st!==k&&st.length>=4)ix.push({k:st,type,o,short:1})};
+  if(PH){PH.peaks.filter(p=>p.cq||p.o8||p.s7||p.hp||p.e>=4000).forEach(p=>{add(p.n,'peak',p);if(p.en)add(p.en,'peak',p)});PH.ranges.forEach(r=>add(r.n,'range',r))}
+  G2.lakesN.forEach(l=>add(l.n,'lake',l));G2.rivers.filter(r=>r.len||r.sr<=4).forEach(r=>add(r.n,'river',r));G2.deserts.forEach(d=>add(d.n,'desert',d));
+  G2.seas.filter(s=>s.key||s.sr<=2).forEach(s=>add(s.n,'sea',s));G2.capList.forEach(c=>add(c.n,'city',c));G2.cityList.filter(c=>c.p>=5e5).forEach(c=>add(c.n,'city',c));
+  ix.sort((a,b)=>b.k.length-a.k.length);if(PH)GIX=ix;return ix}
+const TYPEW={peak:/\b(monte|montagna|vetta|cima|picco|ottomila|alto|alta|scalat|salit)/,lake:/\blag(o|hi)\b/,river:/\bfium|\bsfoci|\blung[oa]\b/,desert:/\bdesert/,sea:/\b(mare|mar|oceano|golfo|baia)\b/,city:/\b(citta|abitant|ore|ora)\b/,range:/\b(catena|catene|monti|cordigliera)\b/};
+function geoFind(q){const ix=geoIndex();if(!ix)return null;const ql=gnv(q),s=' '+ql+' ';
+  const hits=ix.filter(e=>s.includes(' '+e.k+' '));if(!hits.length)return null;
+  const typed=hits.find(h=>TYPEW[h.type]&&TYPEW[h.type].test(ql)&&!h.short)||hits.find(h=>TYPEW[h.type]&&TYPEW[h.type].test(ql));
+  const h=typed||hits[0];
+  // se la parola è anche il nome di un paese (Niger, Congo, Ciad…) e la domanda non dice "fiume", "lago"…, vince il paese
+  if(!typed&&findCountries(q).some(c=>tnorm(nameOf(c)).join(' ')===h.k))return null;
+  if(!typed&&h.type==='city'&&findCountries(q).length)return null;
+  return h}
+const listCC=cc=>{const n=(cc||[]).map(nameOf);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n.join('')};
+function inScope(cc,sc,o){if(!sc)return true;if(sc.c)return(cc||[]).includes(sc.c);const b=R[sc.z];if(o&&b){if(o.b){const ob=o.b,ix=Math.max(0,Math.min(ob[2],b[2])-Math.max(ob[0],b[0])),iy=Math.max(0,Math.min(ob[3],b[3])-Math.max(ob[1],b[1])),ar=Math.max(1e-6,(ob[2]-ob[0])*(ob[3]-ob[1]));if(ix*iy/ar<.5)return false}else if(!(o.x>=b[0]-10&&o.x<=b[2]+10&&o.y>=b[1]-10&&o.y<=b[3]+10))return false}return(cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(sc.z)})}
+function scopeTxt(sc){return!sc?'del mondo':sc.c?`in ${nameOf(sc.c)}`:`in ${zname(sc.z)}`}
+const inTra=cc=>(cc&&cc.length>1?'tra ':'in ')+listCC(cc);
+function geoQuick(q){if(!G2)return null;const ql=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>ql.includes(x));const R=(html,act,codes=[])=>({html,act,codes});
+  const cs=findCountries(q),z=findCont(q);let sc=cs.length?{c:cs[0]}:z?{z}:null;
+  const most=has(' piu ',' maggior');
+  // superlativi
+  if(most&&has(' alt')&&has('montagn','vetta','monte','cima','picco',' punto piu alto')){
+    const rg=geoFind(q);if(rg&&rg.type==='range'&&PH){const ps=PH.peaks.filter(p=>p.r===rg.o.id).sort((a,b)=>b.e-a.e);if(ps[0])return R(`Vetta più alta della catena ${esc(rg.o.n)}: <b>${esc(ps[0].n)}</b>, ${fmtN(ps[0].e)} m.`,()=>openPeak(ps[0]))}
+    if(!PH)return null;if(sc&&sc.c&&I[sc.c]&&I[sc.c].hp){const h=I[sc.c].hp,p=h.p&&PH.byId[h.p];return R(`Punto più alto ${scopeTxt(sc)}: <b>${esc(h.n)}</b>, ${fmtN(h.e)} m.`,p?()=>openPeak(p):null,[sc.c])}
+    const p=PH.peaks.filter(p=>inScope(p.cc,sc,p)).sort((a,b)=>b.e-a.e)[0];if(p)return R(`Montagna più alta ${scopeTxt(sc)}: <b>${esc(p.n)}</b>, ${fmtN(p.e)} m${p.cc&&p.cc.length?`, ${p.cc.length>1?'tra':'in'} ${esc(listCC(p.cc))}`:''}.`,()=>openPeak(p))}
+  if(most&&has(' lung')&&has('fium')){const r=G2.rivers.filter(r=>r.len&&inScope(r.cc,sc,r)).sort((a,b)=>b.len-a.len)[0];if(r)return R(`Fiume più lungo ${scopeTxt(sc)}: <b>${esc(r.n)}</b>, circa ${fmtN(r.len)} km.${!sc&&r.n==='Nilo'?' Il Rio delle Amazzoni però porta molta più acqua.':''}`,()=>openRiver(r))}
+  if(most&&has(' lag')&&has('profond')){const l=G2.lakesN.filter(l=>l.dp&&inScope(l.cc,sc,l)).sort((a,b)=>b.dp-a.dp)[0];if(l)return R(`Lago più profondo ${scopeTxt(sc)} tra quelli che conosco: <b>${esc(l.n)}</b>, ${fmtN(l.dp)} m.`,()=>openLake(l))}
+  if(most&&has(' lag')&&has('grand','estes','vast')){const l=G2.lakesN.filter(l=>l.a&&inScope(l.cc,sc,l)).sort((a,b)=>b.a-a.a)[0];if(l)return R(`Lago più grande ${scopeTxt(sc)} tra quelli che conosco: <b>${esc(l.n)}</b>, ${fmtN(l.a)} km².${!sc?' Se contiamo anche il mar Caspio, che in realtà è un lago, il primato è suo: circa 371.000 km².':''}`,()=>openLake(l))}
+  if(most&&has('desert')&&has('grand','estes','vast')){const pa=a=>parseFloat(String(a).replace(/\./g,'').replace(',','.'))*(/milion/.test(a)?1e6:1);const d=G2.deserts.filter(d=>d.a&&inScope(d.cc,sc,d)).sort((a,b)=>pa(b.a)-pa(a.a))[0];if(d)return R(`Deserto più grande ${scopeTxt(sc)}: <b>${esc(d.n)}</b>, circa ${esc(d.a)} km².${!sc?" Il deserto più grande in assoluto però è l'Antartide, che è un deserto freddo.":''}`,()=>openDesert(d))}
+  if(has('profond')&&has('punto','fossa','mare','oceano','mondo')&&!has(' lag')){const d=G2.deeps.slice().sort((a,b)=>b.dd-a.dd)[0];return R(`Il punto più profondo degli oceani è il <b>Challenger Deep</b>, nella Fossa delle Marianne: circa ${fmtN(d.dd)} m sotto il livello del mare. L'Everest ci starebbe dentro con oltre 2 km d'acqua sopra.`,()=>openDeep(d))}
+  if(has('ottomila')&&PH){const l=PH.peaks.filter(p=>p.o8).sort((a,b)=>b.e-a.e);return R(`Gli ottomila sono 14, tutti tra Himalaya e Karakorum: ${esc(l.map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}.`,()=>{if(!phys)setPhys(true);physSet='o8';document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set==='o8'));renderPhysList();layout();zoomToBox([PH.byId[l[0].id].x-60,PH.byId[l[0].id].y-40,PH.byId[l[0].id].x+60,PH.byId[l[0].id].y+40])})}
+  if(has('seven summit','sette vette','sette cime')&&PH){const l=PH.peaks.filter(p=>p.s7).sort((a,b)=>b.e-a.e);return R(`Le Seven Summits sono le vette più alte di ogni continente: ${esc(l.map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}.`,()=>{if(!phys)setPhys(true);physSet='s7';document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set==='s7'));renderPhysList();layout()})}
+  // un luogo preciso
+  const h=geoFind(q);if(!h)return null;const o=h.o;
+  switch(h.type){
+    case'peak':{const r=o.r&&PH.rById[o.r];return R(`<b>${esc(o.n)}</b>: ${fmtN(o.e)} m${r?`, catena ${esc(r.n)}`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.sa&&has('salit','scalat','prim')?` Prima salita: ${esc(o.sa)}.`:''}${o.cq?' '+esc(o.cq):''}`,()=>openPeak(o),o.cc||[])}
+    case'range':{const ps=PH.peaks.filter(p=>p.r===o.id).sort((a,b)=>b.e-a.e);return R(`<b>${esc(o.n)}</b>: catena montuosa${o.cc.length?` tra ${esc(listCC(o.cc))}`:''}.${ps[0]?` La vetta più alta è ${esc(ps[0].n)}, ${fmtN(ps[0].e)} m.`:''}`,()=>openRange(o),o.cc)}
+    case'lake':return R(`<b>${esc(o.n)}</b>: ${o.a?`${fmtN(o.a)} km²`:`circa ${fmtN(Math.round(o.ac/10)*10||o.ac)} km²`}${o.dp?`, profondo fino a ${fmtN(o.dp)} m`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openLake(o),o.cc||[])
+    case'river':return R(`<b>${esc(o.n)}</b>: ${o.len?`circa ${fmtN(o.len)} km`:'fiume'}${o.to?`, sfocia in ${esc(o.to)}`:''}${o.cc&&o.cc.length?`; attraversa ${esc(listCC(o.cc))}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openRiver(o),o.cc||[])
+    case'desert':return R(`<b>${esc(o.n)}</b>: deserto${o.ty?' '+esc(o.ty):''}${o.a?`, circa ${esc(o.a)} km²`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openDesert(o),o.cc||[])
+    case'sea':{const inf=o.key&&G2.seaInfo[o.key];return R(`<b>${esc(o.n)}</b>${inf&&inf.a?`: circa ${esc(inf.a)} km²`:''}${inf&&inf.dn?`, punto più profondo ${esc(inf.dn)}${inf.dd?` (${fmtN(inf.dd)} m)`:''}`:''}.${inf&&inf.cq?' '+esc(inf.cq):''}`,()=>{openSea(o);setTimeout(()=>o.k==='ocean'?svg.transition().duration(750).call(zoom.transform,fit()):zoomToBox(o.b),30)})}
+    case'city':{const pop=o.cap?G2.capPop[o.c]:o.p,tz=TZ[o.c];
+      if(has(' ora ',' ore ','orario')&&tz&&(o.cap||tz.length===1))return R(`A ${esc(o.n)} sono le <b>${fmtT(tz[0])}</b>: ${esc(diffTxt(tz[0]))}.`,()=>openCity(o),[o.c]);
+      return R(`<b>${esc(o.n)}</b>: ${o.cap?'capitale':'città'} ${o.cap?'di':'in'} ${esc(nameOf(o.c))}${pop?`, circa ${popTxt(pop)} nell'area urbana`:''}.`,()=>openCity(o),[o.c])}}
+  return null}
 
 document.getElementById('qx').onclick=endQuiz;
 
