@@ -33,6 +33,22 @@ body{background:var(--sea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-
 .c.ok{fill:var(--okf)}.c.bad{fill:var(--badf)}
 .fl{pointer-events:none}
 .relief{pointer-events:none}
+.sea path{fill:transparent;stroke:none;cursor:pointer}
+.sea path.on{fill:rgba(60,140,210,.18)}
+.lk path{fill:var(--sea);stroke:var(--edge);stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.lk path.nn{pointer-events:none}
+.lk path:hover,.lk path.on{fill:light-dark(#a9cbe6,#1d3a52)}
+body.phys .lk path{fill:rgba(90,150,200,.25);stroke:rgba(40,90,140,.5)}
+.wl text{font:italic 500 11.5px Inter,sans-serif;fill:light-dark(#2c5f8c,#9cc7ea);paint-order:stroke;stroke:light-dark(rgba(255,255,255,.7),rgba(10,20,30,.6));stroke-width:3px;stroke-linejoin:round;cursor:pointer}
+.wl text.oc{font:600 13px Inter,sans-serif;letter-spacing:.28em;fill:light-dark(#3d6f99,#8fb9dd);opacity:.85}
+.wl text.lkn{font-size:11px}
+.cy .ct path{fill:#fff;stroke:#2b3440;stroke-width:1.4}
+.cy .ct.cap path{fill:#d6342c;stroke:#fff;stroke-width:1.1}
+.cy .ct{cursor:pointer}.cy .ct:hover path{fill:var(--hi)}
+.cy text{font:600 12px Inter,sans-serif;fill:#1d232b;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.cy .ct:not(.cap) text{font-weight:500;font-size:11px}
+.cy .dp path{fill:#1c4f80;stroke:#fff;stroke-width:1.2}.cy .dp{cursor:pointer}
+.cy .hitp{fill:transparent}
 body.phys .c{fill:transparent;stroke:rgba(70,55,40,.45)}
 body.phys .c.t{fill:transparent}
 body.phys .c:hover,body.phys .c.on{fill:rgba(255,241,201,.35)}
@@ -281,7 +297,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
     <div id="plist"></div>
   </div>
   <h3>Mostra</h3>
-  <div class="prow"><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button><button type="button" class="pill" id="bh" aria-pressed="false">Nascondi nomi</button></div>
+  <div class="prow"><button type="button" class="pill" id="bcy" aria-pressed="true">Capitali e città</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button><button type="button" class="pill" id="bh" aria-pressed="false">Nascondi nomi</button></div>
   <h3>Colora la mappa per</h3>
   <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
   <div id="tleg"></div>
@@ -340,7 +356,7 @@ fetch('map.json').then(r=>r.json()).then(m=>{
   svg.call(zoom).on('dblclick.zoom',null);
   svg.call(zoom.transform,fit());
   buildTools();applyStyles();drawNight();setInterval(()=>{drawNight();if(theme==='ora'){applyStyles()}},60000);setInterval(tickClocks,1000);
-  layout();
+  layout();initGeo2();
 }).catch(()=>{document.getElementById('msg').textContent='Non riesco a caricare la mappa.'});
 
 function inReg(f){if(reg==='all')return!f.g;if(!f.rg.includes(reg))return false;return reg==='oc'?!f.hg:!f.g}
@@ -555,11 +571,13 @@ document.getElementById('q').addEventListener('change',go);
 function go(){const v=document.getElementById('q').value.trim().toLowerCase();if(!v||!F)return;
   if(PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const p=PH.peaks.find(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v),r=!p&&PH.ranges.find(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v);
     if(p||r){if(Q)endQuiz();p?openPeak(p):openRange(r);document.getElementById('q').blur();return}}
+  if(!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const g=findGeo2(v);if(g){if(Q)endQuiz();g();document.getElementById('q').blur();return}}
+  if(!PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){loadPhys().then(()=>{if(PH.peaks.some(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v)||PH.ranges.some(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v))go()}).catch(()=>{})}
   const f=F.find(f=>!f.g&&f.s&&f.n.toLowerCase()===v)||F.find(f=>!f.g&&f.n.toLowerCase().startsWith(v));if(!f)return;
   if(Q)endQuiz();goTo(f.c||'');if(!f.c){openCard(f);zoomTo(f)}document.getElementById('q').blur()}
 function toggle(id,on){const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',String(on))}
 document.getElementById('bt').onclick=()=>{showTerr=!showTerr;toggle('bt',showTerr);update();layout()};
-document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(phys)layoutPeaks();if(card.classList.contains('on')){closeCard()}};
+document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(phys)layoutPeaks();layoutGeo2();if(card.classList.contains('on')){closeCard()}};
 document.getElementById('zi').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.8);
 document.getElementById('zo').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.8);
 document.getElementById('zr').onclick=()=>svg.transition().duration(600).call(zoom.transform,fit());
@@ -1149,6 +1167,100 @@ function renderPhysList(){const el=document.getElementById('plist');if(!phys||!P
   el.innerHTML=`<p class="meta" style="margin:6px 0 4px">${l.length} vette${physSet==='hp'?' (i paesi con un punto più alto in mappa)':''}. Tocca per aprire la scheda.</p><div class="plist">${l.map(p=>`<button data-pk2="${esc(p.id)}"><b>${esc(p.n)}</b><span class="num">${fmtM(p.e)}</span>${physSet==='hp'&&p.hp?`<small>${esc(p.hp.map(nameOf).join(', '))}</small>`:''}</button>`).join('')}</div>`}
 document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pk2]');if(b){if(mobile())tools.classList.remove('on');openPeak(PH.byId[b.dataset.pk2])}});
 
+
+// ---------- capitali e città, laghi, oceani e mari ----------
+let G2=null,showCities=true;
+const gSea=root.insert('g',()=>gC.node()).attr('class','sea');
+const gLk=root.insert('g',()=>gRng.node()).attr('class','lk');
+const gWl=svg.insert('g','.fl').attr('class','wl');
+const gCy=svg.insert('g','.mk').attr('class','cy');
+const WAVE=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M2 20q8-8 15 0t15 0 15 0 15 0v26H2z" fill="#3f7fb5"/><path d="M2 30q8-8 15 0t15 0 15 0 15 0" stroke="#cfe6f7" stroke-width="3" fill="none"/></svg>`;
+const CITY=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M6 46V22h10V10h12v14h8V4h12v18h10v24z" fill="#5a6573"/><path d="M20 16h4v4h-4zm0 8h4v4h-4zm20-14h4v4h-4zm0 8h4v4h-4zm0 8h4v4h-4zM10 28h4v4h-4zm42 2h4v4h-4z" fill="#ffd66b"/></svg>`;
+const SEAK={ocean:'Oceano',sea:'Mare',bay:'Baia',gulf:'Golfo',strait:'Stretto',channel:'Canale',sound:'Braccio di mare'};
+const fmtKm2=a=>`${typeof a==='number'?fmtN(a):esc(a)} km²`;
+function initGeo2(){fetch('geo2.json').then(r=>r.json()).then(d=>{G2=d;
+  G2.lakesN=d.lakes.filter(l=>l.n);G2.capList=Object.keys(CL).filter(c=>CAP[c]&&F.some(f=>f.c===c&&!f.g)).map(c=>{const[x,y]=PR(CL[c]);return{c,n:CAP[c][0].replace(/ \(.*\)/,''),x,y,p:d.capPop[c]||0,cap:1}});
+  G2.cityList=d.cities.map(a=>({n:a[0],c:a[1],x:a[2],y:a[3],p:a[4],ll:[a[5],a[6]]}));
+  gSea.selectAll('path').data(d.seas).join('path').attr('d',s=>s.d).on('click',(e,s)=>{if(Q)return;openSea(s)});
+  gLk.selectAll('path').data(d.lakes).join('path').attr('d',l=>l.d).classed('nn',l=>!l.n).on('click',(e,l)=>{if(Q||!l.n)return;e.stopPropagation();openLake(l)})
+    .on('pointermove',(e,l)=>{if(!l.n||hideNames||e.pointerType==='touch')return;tipAt(e,`<span>${esc(l.n)}<small>lago</small></span>`)}).on('pointerleave',hideTip);
+  const seen=new Set(),opts=[];const add=n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);opts.push(n)}};
+  G2.lakesN.forEach(l=>add(l.n));d.seas.filter(s=>s.key||s.sr<=2).forEach(s=>add(s.n));G2.cityList.forEach(c=>add(c.n));G2.capList.forEach(c=>add(c.n));
+  document.getElementById('names').insertAdjacentHTML('beforeend',opts.map(n=>`<option value="${esc(n)}">`).join(''));
+  layout()}).catch(()=>{})}
+function tipAt(e,html){tip.innerHTML=html;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}
+const ovl=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+function layoutGeo2(){gWl.selectAll('*').remove();gCy.selectAll('*').remove();if(!G2||!cur||Q)return;
+  const[cw,ch]=size(),zk=cur.k/base.k,inV=(x,y,p=20)=>x>-p&&x<cw+p&&y>-p&&y<ch+p,boxes=[];
+  // nomi di oceani e mari
+  if(!hideNames){
+    const ss=G2.seas.filter(s=>s.k==='ocean'||(zk>=(s.sr<=1?1.7:s.sr<=2?3:5)&&s.rr*cur.k>=14)).sort((a,b)=>(a.k==='ocean'?0:1)-(b.k==='ocean'?0:1)||a.sr-b.sr||b.rr-a.rr);
+    for(const s of ss){const[x,y]=cur.apply([s.x,s.y]);if(!inV(x,y,0))continue;const oc=s.k==='ocean',t=oc?s.n.toUpperCase():s.n,fs=oc?13:11.5,tw=t.length*fs*(oc?.72:.55),box=[x-tw/2,y-fs,x+tw/2,y+4];
+      if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);gWl.append('text').attr('class',oc?'oc':'se').attr('x',x).attr('y',y).attr('text-anchor','middle').text(t).datum(s).on('click',(e,d)=>openSea(d))}
+    for(const l of G2.lakesN.slice().sort((a,b)=>b.rr-a.rr)){if(l.rr*cur.k<5&&!(l.cq&&zk>=3))continue;const[x,y]=cur.apply([l.x,l.y]);if(!inV(x,y,0))continue;
+      const tw=l.n.length*6,box=[x-tw/2,y-10,x+tw/2,y+3];if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);
+      gWl.append('text').attr('class','lkn').attr('x',x).attr('y',y).attr('text-anchor','middle').text(l.n).datum(l).on('click',(e,d)=>openLake(d))}}
+  // fosse oceaniche
+  const dg=gCy.selectAll('g.dp').data(G2.deeps.filter(d=>{const[x,y]=cur.apply([d.x,d.y]);return inV(x,y)})).join('g').attr('class','dp');
+  dg.append('path');dg.append('circle').attr('class','hitp').attr('r',12);dg.on('click',(e,d)=>{e.stopPropagation();openDeep(d)}).on('pointermove',(e,d)=>{if(e.pointerType!=='touch')tipAt(e,`<span>${esc(d.n)}<small>−${fmtN(d.dd)} m</small></span>`)}).on('pointerleave',hideTip);
+  // capitali e città
+  if(showCities){const minCap=(phys&&!physFlags)||theme?1.4:2;
+    let list=[];if(zk>=minCap)list=G2.capList.filter(c=>{const f=F.find(x=>x.c===c.c&&!x.g);return f&&(reg==='all'||f.rg.includes(reg))&&(f.s||showTerr)});
+    if(zk>=4)list=list.concat(G2.cityList.filter(c=>c.p>=(zk>=8?0:zk>=6?5e5:1e6)&&(reg==='all'||(F.find(x=>x.c===c.c&&!x.g)||{rg:[]}).rg.includes(reg))));
+    const kept=[];for(const c of list.sort((a,b)=>(b.cap||0)-(a.cap||0)||b.p-a.p)){const[x,y]=cur.apply([c.x,c.y]);if(!inV(x,y))continue;const md=c.cap?10:16;if(kept.some(k=>Math.abs(k.sx-x)<md&&Math.abs(k.sy-y)<md))continue;kept.push({c,sx:x,sy:y});if(kept.length>350)break}
+    const g=gCy.selectAll('g.ct').data(kept).join('g').attr('class',d=>'ct'+(d.c.cap?' cap':''));
+    g.append('path');g.append('circle').attr('class','hitp').attr('r',11);
+    g.on('click',(e,d)=>{e.stopPropagation();if(Q)return;openCity(d.c)}).on('pointermove',(e,d)=>{if(hideNames||e.pointerType==='touch')return;tipAt(e,`<span>${esc(d.c.n)}<small>${d.c.cap?'capitale · ':''}${esc(nameOf(d.c.c))}</small></span>`)}).on('pointerleave',hideTip);
+    if(!hideNames){const pb=(typeof pkLayout!=='undefined'?pkLayout:[]).map(p=>[p.sx-8,p.sy-10,p.sx+8,p.sy+8]);
+      for(const d of kept){const tw=d.c.n.length*(d.c.cap?6.8:6),box=[d.sx+7,d.sy-11,d.sx+7+tw,d.sy+3];if(boxes.some(b=>ovl(b,box))||pb.some(b=>ovl(b,box)))continue;boxes.push(box);d.lab=1}}}
+  placeGeo2()}
+function placeGeo2(){if(!G2||!cur)return;
+  gWl.selectAll('text').each(function(s){const[x,y]=cur.apply([s.x,s.y]);this.setAttribute('x',x);this.setAttribute('y',y)});
+  gCy.selectAll('g.dp').each(function(d){const[x,y]=cur.apply([d.x,d.y]);const g=d3.select(this);g.select('path').attr('d',`M${x-6} ${y-5}L${x+6} ${y-5}L${x} ${y+6}Z`);g.select('circle').attr('cx',x).attr('cy',y)});
+  gCy.selectAll('g.ct').each(function(d){const[x,y]=cur.apply([d.c.x,d.c.y]);const g=d3.select(this),r=d.c.cap?5.5:3.2;
+    g.select('path').attr('d',d.c.cap?star(x,y,r):`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`);g.select('circle').attr('cx',x).attr('cy',y);
+    let t=g.select('text');if(d.lab&&!hideNames){if(t.empty())t=g.append('text');t.attr('x',x+7).attr('y',y+4).text(d.c.n)}else t.remove()})}
+function star(x,y,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return p+'Z'}
+const _upd2=update;update=function(){_upd2();placeGeo2()};
+const _lay2=layout;layout=function(){_lay2();layoutGeo2()};
+function showCardHTML(h){document.getElementById('cb').innerHTML=h;card.classList.add('on');qp.classList.remove('on');document.body.classList.add('sheet');if(mobile()){tools.classList.remove('on');if(typeof closeChat==='function'&&chatEl.classList.contains('on'))closeChat()}}
+const chipsHTML=cc=>`<div class="chips">${cc.map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}</div>`;
+function flyTo(x,y,k){const[cw,ch]=size();svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(cw/2,mobile()?ch*.3:ch/2).scale(Math.max(base.k*k,cur.k)).translate(-x,-y))}
+function openCity(ct){lastCard={c:null,n:ct.n,city:ct};const pop=ct.cap?G2.capPop[ct.c]:ct.p,ll=ct.cap?CL[ct.c]:ct.ll;
+  let h=`<div class="ch">${CITY}<div><h2>${esc(ct.n)}</h2><p class="cap">${ct.cap?'Capitale':'Città'} · ${imgF(ct.c,14)} <b>${esc(nameOf(ct.c))}</b></p></div></div>`;
+  if(ct.cap&&CAP[ct.c]&&CAP[ct.c][1])h+=`<p class="meta" style="margin:6px 0 0">${esc(CAP[ct.c][1])}</p>`;
+  if(TZ[ct.c]&&(ct.cap||TZ[ct.c].length===1))h+=clockHTML(ct.c);
+  h+=`<dl style="margin-top:10px">${pop?`<dt>Abitanti</dt><dd><span class="num">${fmtPop(pop)}</span><small>area urbana, stima Natural Earth</small></dd>`:''}
+   <dt>Coordinate</dt><dd class="num">${Math.abs(ll[1]).toFixed(2)}° ${ll[1]>=0?'N':'S'}, ${Math.abs(ll[0]).toFixed(2)}° ${ll[0]>=0?'E':'O'}</dd>
+   ${CL[origin]&&!(ct.cap&&ct.c===origin)?`<dt>Da ${esc(capName(origin))}</dt><dd class="num">${fmtN(Math.round(km(CL[origin],ll)))} km</dd>`:''}</dl>`;
+  h+=`<div class="acts"><button class="pill" data-go="${esc(ct.c)}">Scheda del paese</button></div>`;
+  showCardHTML(h);flyTo(ct.x,ct.y,ct.cap?6:9)}
+function openLake(l){lastCard={c:null,n:l.n,lake:l};
+  let h=`<div class="ch">${WAVE}<div><h2>${esc(l.n)}</h2><p class="cap">Lago${l.a?` · <b>${fmtKm2(l.a)}</b>`:''}</p>${l.en&&!l.n.toLowerCase().includes(l.en.toLowerCase())?`<p class="nn">Nome internazionale: ${esc(l.en)}</p>`:''}</div></div>`;
+  h+=`<dl style="margin-top:10px"><dt>Superficie</dt><dd>${l.a?`<span class="num">${fmtKm2(l.a)}</span>`:`<span class="num">circa ${fmtKm2(Math.round(l.ac/10)*10||l.ac)}</span><small>calcolata dalla mappa</small>`}</dd>
+   ${l.dp?`<dt>Profondità massima</dt><dd class="num">${fmtN(l.dp)} m</dd>`:''}</dl>`;
+  if(l.cc&&l.cc.length)h+=`<p class="meta" style="margin:4px 0 2px">${l.cc.length>1?'Si trova tra':'Si trova in'}:</p>${chipsHTML(l.cc)}`;
+  if(l.cq)h+=`<p class="txt">${esc(l.cq)}</p>`;
+  showCardHTML(h);gLk.selectAll('path').classed('on',d=>d===l);setTimeout(()=>gLk.selectAll('path').classed('on',false),2500);
+  const[x0,y0,x1,y1]=l.b;const[cw,ch]=size();let k=Math.min(cw/(x1-x0||1),ch/(y1-y0||1))*.35;k=Math.max(base.k*1.5,Math.min(k,base.k*60));
+  setTimeout(()=>svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(mobile()?cw/2:cw*.6,mobile()?ch*.3:ch/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)),30)}
+function seaHTML(s,inf){const kt=inf?inf.k.charAt(0).toUpperCase()+inf.k.slice(1):SEAK[s.k]||'Mare';
+  let h=`<div class="ch">${WAVE}<div><h2>${esc(s.n)}</h2><p class="cap">${kt}${inf&&inf.a?` · circa <b>${fmtKm2(inf.a)}</b>`:''}</p>${s.en&&s.en.toLowerCase()!==s.n.toLowerCase()?`<p class="nn">Nome internazionale: ${esc(s.en)}</p>`:''}</div></div>`;
+  if(inf){h+=`<dl style="margin-top:10px">${inf.a?`<dt>Superficie</dt><dd class="num">circa ${fmtKm2(inf.a)}</dd>`:''}${inf.dn?`<dt>Punto più profondo</dt><dd>${esc(inf.dn)}${inf.dd?` · <span class="num">${fmtN(inf.dd)} m</span>`:''}</dd>`:''}</dl>`;if(inf.cq)h+=`<p class="txt">${esc(inf.cq)}</p>`}
+  return h}
+function openSea(s){lastCard={c:null,n:s.n,sea:s};const inf=s.key&&G2.seaInfo[s.key];showCardHTML(seaHTML(s,inf));
+  gSea.selectAll('path').classed('on',d=>d.key?d.key===s.key:d===s);setTimeout(()=>gSea.selectAll('path').classed('on',false),2500)}
+function openDeep(d){const s=G2.seas.find(x=>x.key===d.s)||{n:d.s,k:'ocean'},inf=G2.seaInfo[d.s];lastCard={c:null,n:d.n,deep:d};
+  let h=`<div class="ch">${WAVE}<div><h2>${esc(d.n)}</h2><p class="cap">Punto più profondo · <b>−${fmtN(d.dd)} m</b></p></div></div>
+  <dl style="margin-top:10px"><dt>Profondità</dt><dd><span class="num">${fmtN(d.dd)} m</span><small>l'Everest è alto 8.849 m</small></dd><dt>Si trova nel</dt><dd><button class="lnk" data-sea="${esc(d.s)}">${esc(s.n)}</button></dd>
+  <dt>Coordinate</dt><dd class="num">circa ${Math.abs(d.ll[1]).toFixed(1)}° ${d.ll[1]>=0?'N':'S'}, ${Math.abs(d.ll[0]).toFixed(1)}° ${d.ll[0]>=0?'E':'O'}</dd></dl>`;
+  showCardHTML(h);flyTo(d.x,d.y,4)}
+document.getElementById('cb').addEventListener('click',e=>{const b=e.target.closest('[data-sea]');if(b&&G2){const s=G2.seas.find(x=>x.key===b.dataset.sea);if(s)openSea(s)}});
+// ricerca
+function findGeo2(v){if(!G2)return null;const c=G2.capList.find(x=>x.n.toLowerCase()===v)||G2.cityList.find(x=>x.n.toLowerCase()===v);if(c)return()=>openCity(c);
+  const l=G2.lakesN.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v);if(l)return()=>openLake(l);
+  const s=G2.seas.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v);if(s)return()=>{openSea(s);setTimeout(()=>s.k==='ocean'?svg.transition().duration(750).call(zoom.transform,fit()):zoomToBox(s.b),30)};return null}
+document.getElementById('bcy').onclick=()=>{showCities=!showCities;toggle('bcy',showCities);layoutGeo2()};
 
 document.getElementById('qx').onclick=endQuiz;
 

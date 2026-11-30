@@ -2,13 +2,14 @@
 
 **👉 [Apri l'app: blb95.github.io/fun_with_flags](https://blb95.github.io/fun_with_flags/)**
 
-Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi, dimensione reale e una mappa fisica con catene montuose e vette. Funziona anche offline e si installa sul telefono come un'app.
+Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, ora locale e dati, quiz, mappe a tema, confronto tra paesi, dimensione reale, capitali e città, laghi, oceani e mari, e una mappa fisica con catene montuose e vette. Funziona anche offline e si installa sul telefono come un'app.
 
 *Interactive world map with the flags of 196 countries. Italian interface.*
 
 ## Cosa si può fare
 
 - **Esplorare la mappa**: trascinare, ingrandire, scegliere un continente. Ogni bandiera sta nel suo paese, nelle proporzioni ufficiali; per i paesi troppo piccoli la bandiera compare di lato, con una linea che punta al paese.
+- **Capitali e città** sulla mappa (stella rossa per le capitali, altre città con lo zoom), **laghi**, **oceani e mari** con il nome e le **fosse oceaniche più profonde**. Ognuno ha la sua scheda: abitanti e ora locale per le città, superficie, profondità, paesi e curiosità per laghi e mari. Si cercano tutti dalla barra di ricerca; le città si possono nascondere da Esplora.
 - **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere, punto più alto e una curiosità.
 - **Dati in tempo reale** (con connessione): meteo nella capitale e cambio della moneta locale con l'euro.
 - **Confrontare due paesi**, misurare la distanza tra due capitali e trascinare la **sagoma in dimensione reale** di un paese sopra un altro.
@@ -30,11 +31,12 @@ Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi). La 
 
 ## Come è fatta
 
-Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `flags/` (bandiere SVG), `phys/` (rilievo, catene e vette della mappa fisica), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
+Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `geo2.json` (città, laghi, mari e oceani), `flags/` (bandiere SVG), `phys/` (rilievo, catene e vette della mappa fisica), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
 
 ## Fonti dei dati
 
 - Confini: [Natural Earth](https://www.naturalearthdata.com) tramite [world-atlas](https://github.com/topojson/world-atlas) (pubblico dominio)
+- Città, laghi, oceani e mari: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio); abitanti delle città stimati da Natural Earth; superfici, profondità e curiosità dei principali laghi e mari: testi originali del progetto
 - Mappa fisica: rilievo, catene montuose e vette da [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio), con alcune quote corrette e vette aggiunte; punti più alti dei paesi da Wikipedia; prime salite e curiosità: testi originali del progetto
 - Bandiere: [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags) (Wikimedia Commons, pubblico dominio); proporzioni e anni di adozione da Wikipedia
 - Abitanti 2025: [Banca Mondiale](https://data.worldbank.org) tramite [datasets/population](https://github.com/datasets/population) (CC BY 4.0); Taiwan e Vaticano sono stime
