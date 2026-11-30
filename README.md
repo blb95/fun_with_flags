@@ -9,8 +9,8 @@ Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, o
 ## Cosa si può fare
 
 - **Esplorare la mappa**: trascinare, ingrandire, scegliere un continente. Ogni bandiera sta nel suo paese, nelle proporzioni ufficiali; per i paesi troppo piccoli la bandiera compare di lato, con una linea che punta al paese.
-- **Capitali e città** sulla mappa (stella rossa per le capitali, altre città con lo zoom), **laghi**, **oceani e mari** con il nome e le **fosse oceaniche più profonde**. Ognuno ha la sua scheda: abitanti e ora locale per le città, superficie, profondità, paesi e curiosità per laghi e mari. Si cercano tutti dalla barra di ricerca.
-- **Livelli** (Esplora): si sceglie cosa mostrare su ogni cartina (bandiere, capitali, altre città, nomi delle città, nomi di mari e laghi, montagne, giorno e notte, territori). Ogni cartina ricorda le sue scelte, e i dettagli compaiono man mano che si ingrandisce: dal mondo con bandiere e oceani fino alle singole città.
+- **Capitali e città** sulla mappa (stella rossa per le capitali, altre città con lo zoom), **laghi**, **fiumi**, **deserti**, **oceani e mari** con il nome e le **fosse oceaniche più profonde**. Ognuno ha la sua scheda: abitanti e ora locale per le città, superficie, profondità, paesi e curiosità per laghi e mari; lunghezza, foce e paesi attraversati per i fiumi; tipo, superficie e paesi per i deserti. Si cercano tutti dalla barra di ricerca.
+- **Livelli** (Esplora): si sceglie cosa mostrare su ogni cartina (bandiere, capitali, altre città, nomi delle città, nomi di mari e laghi, fiumi, deserti, montagne, giorno e notte, territori). Ogni cartina ricorda le sue scelte, e i dettagli compaiono man mano che si ingrandisce: dal mondo con bandiere e oceani fino alle singole città.
 - **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere, punto più alto e una curiosità.
 - **Dati in tempo reale** (con connessione): meteo nella capitale e cambio della moneta locale con l'euro.
 - **Confrontare due paesi**, misurare la distanza tra due capitali e trascinare la **sagoma in dimensione reale** di un paese sopra un altro.
@@ -37,7 +37,7 @@ Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, 
 ## Fonti dei dati
 
 - Confini: [Natural Earth](https://www.naturalearthdata.com) tramite [world-atlas](https://github.com/topojson/world-atlas) (pubblico dominio)
-- Città, laghi, oceani e mari: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio); abitanti delle città stimati da Natural Earth; superfici, profondità e curiosità dei principali laghi e mari: testi originali del progetto
+- Città, laghi, fiumi, deserti, oceani e mari: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio); abitanti delle città stimati da Natural Earth; superfici, lunghezze, profondità e curiosità dei principali laghi, fiumi, deserti e mari: testi originali del progetto
 - Mappa fisica: rilievo, catene montuose e vette da [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio), con alcune quote corrette e vette aggiunte; punti più alti dei paesi da Wikipedia; prime salite e curiosità: testi originali del progetto
 - Bandiere: [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags) (Wikimedia Commons, pubblico dominio); proporzioni e anni di adozione da Wikipedia
 - Abitanti 2025: [Banca Mondiale](https://data.worldbank.org) tramite [datasets/population](https://github.com/datasets/population) (CC BY 4.0); Taiwan e Vaticano sono stime

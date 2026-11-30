@@ -33,6 +33,13 @@ body{background:var(--msea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans
 .c.ok{fill:#bfe8cf}.c.bad{fill:#f7c5cb}
 .fl{pointer-events:none}
 .relief{pointer-events:none}
+.riv path{fill:none;stroke:#6f9fc8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.riv path.hit{stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:pointer}
+.riv path.on{stroke:#1f6fb5;stroke-width:3px!important}
+body.phys .riv path:not(.hit){stroke:#4f88bd}
+.wl text.rv{font:italic 500 10.5px Inter,sans-serif;fill:#2f6a9c}
+.wl text.ds{font:600 11px Inter,sans-serif;letter-spacing:.22em;fill:#9a6b3a;stroke:rgba(255,250,240,.75)}
+.dsh path{fill:rgba(220,160,80,.18);stroke:#b07a3c;stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lgrid .pill{width:100%;text-align:left}.lgrid [hidden]{display:none}
 .lyw{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:4px}
 #tools h3.sep{margin-top:18px;padding-top:12px;border-top:1px solid var(--edge)}
@@ -294,7 +301,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
   <p class="meta" id="physmsg" hidden></p>
   <h3>Livelli <span class="lyw" id="lyw">della cartina politica</span></h3>
-  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
+  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
   <p class="meta">Ogni cartina ricorda le sue scelte. Città e nomi compaiono man mano che ingrandisci.</p>
   <div id="physopt" hidden>
     <p class="meta" style="margin:8px 0 2px">Vette da mostrare</p>
@@ -1077,7 +1084,7 @@ function answer(f){
 }
 
 // ---------- mappa fisica: rilievo, catene montuose e vette ----------
-let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,mt:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,mt:true}};
+let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,riv:true,des:false,mt:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,riv:true,des:true,mt:true}};
 try{const sv=JSON.parse(localStorage.getItem('fwf-livelli')||'{}');for(const k of['pol','fis'])Object.assign(LAY[k],sv[k]||{})}catch(e){}
 const L=()=>LAY[phys?'fis':'pol'];
 function syncLy(){document.querySelectorAll('#lys [data-ly]').forEach(b=>{b.setAttribute('aria-pressed',String(!!L()[b.dataset.ly]));if(b.dataset.ly==='mt')b.hidden=!phys});document.getElementById('lyw').textContent=phys?'della cartina fisica':'della cartina politica'}
@@ -1201,6 +1208,8 @@ document.getElementById('plist').addEventListener('click',e=>{const b=e.target.c
 let G2=null;
 const gSea=root.insert('g',()=>gC.node()).attr('class','sea');
 const gLk=root.insert('g',()=>gRng.node()).attr('class','lk');
+const gRiv=root.insert('g',()=>gLk.node()).attr('class','riv'),gDsh=root.insert('g',()=>gRng.node()).attr('class','dsh');
+const rivW=r=>r.sr<=1?1.8:r.sr<=2?1.5:r.sr<=3?1.2:r.sr<=4?1:.8,rivZ=r=>r.sr<=2?1:r.sr<=3?2:r.sr<=4?3.5:5,desZ=d=>d.sr<=2?1.4:d.sr<=3?2.5:d.sr<=4?4:6;
 const gWl=svg.insert('g','.co').attr('class','wl');
 const gCy=svg.insert('g','.mk').attr('class','cy');
 const WAVE=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M2 20q8-8 15 0t15 0 15 0 15 0v26H2z" fill="#3f7fb5"/><path d="M2 30q8-8 15 0t15 0 15 0 15 0" stroke="#cfe6f7" stroke-width="3" fill="none"/></svg>`;
@@ -1209,30 +1218,44 @@ const SEAK={ocean:'Oceano',sea:'Mare',bay:'Baia',gulf:'Golfo',strait:'Stretto',c
 const fmtKm2=a=>`${typeof a==='number'?fmtN(a):esc(a)} km²`;
 function initGeo2(){fetch('geo2.json').then(r=>r.json()).then(d=>{G2=d;
   G2.lakesN=d.lakes.filter(l=>l.n);G2.capList=Object.keys(CL).filter(c=>CAP[c]&&F.some(f=>f.c===c&&!f.g)).map(c=>{const[x,y]=PR(CL[c]);return{c,n:CAP[c][0].replace(/ \(.*\)/,''),x,y,p:d.capPop[c]||0,cap:1}});
+  d.rivers=d.rivers||[];d.deserts=d.deserts||[];
+  const rg=gRiv.selectAll('g').data(d.rivers).join('g');rg.append('path').attr('d',r=>r.d).style('stroke-width',r=>rivW(r)+'px');
+  rg.append('path').attr('class','hit').attr('d',r=>r.d).on('click',(e,r)=>{if(Q)return;e.stopPropagation();openRiver(r)}).on('pointermove',(e,r)=>{if(hideNames||e.pointerType==='touch')return;tipAt(e,`<span>${esc(r.n)}<small>fiume</small></span>`)}).on('pointerleave',hideTip);
   G2.cityList=d.cities.map(a=>({n:a[0],c:a[1],x:a[2],y:a[3],p:a[4],ll:[a[5],a[6]]}));
   gSea.selectAll('path').data(d.seas).join('path').attr('d',s=>s.d).on('click',(e,s)=>{if(Q)return;openSea(s)});
   gLk.selectAll('path').data(d.lakes).join('path').attr('d',l=>l.d).classed('nn',l=>!l.n).on('click',(e,l)=>{if(Q||!l.n)return;e.stopPropagation();openLake(l)})
     .on('pointermove',(e,l)=>{if(!l.n||hideNames||e.pointerType==='touch')return;tipAt(e,`<span>${esc(l.n)}<small>lago</small></span>`)}).on('pointerleave',hideTip);
   const seen=new Set(),opts=[];const add=n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);opts.push(n)}};
-  G2.lakesN.forEach(l=>add(l.n));d.seas.filter(s=>s.key||s.sr<=2).forEach(s=>add(s.n));G2.cityList.forEach(c=>add(c.n));G2.capList.forEach(c=>add(c.n));
+  G2.lakesN.forEach(l=>add(l.n));d.rivers.forEach(r=>add(r.n));d.deserts.forEach(x=>add(x.n));d.seas.filter(s=>s.key||s.sr<=2).forEach(s=>add(s.n));G2.cityList.forEach(c=>add(c.n));G2.capList.forEach(c=>add(c.n));
   document.getElementById('names').insertAdjacentHTML('beforeend',opts.map(n=>`<option value="${esc(n)}">`).join(''));
   layout()}).catch(()=>{})}
 function tipAt(e,html){tip.innerHTML=html;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}
 const ovl=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
 function layoutGeo2(){gWl.selectAll('*').remove();gCy.selectAll('*').remove();if(!G2||!cur||Q)return;
   const[cw,ch]=size(),zk=cur.k/.62,inV=(x,y,p=20)=>x>-p&&x<cw+p&&y>-p&&y<ch+p,boxes=[];
+  // fiumi: i maggiori subito, gli altri ingrandendo
+  gRiv.style('display',L().riv?null:'none');gRiv.selectAll('g').style('display',r=>zk>=rivZ(r)?null:'none');
   // nomi di oceani e mari
   if(!hideNames&&L().wat){
-    if(phys&&typeof pkLayout!=='undefined')for(const p of pkLayout)boxes.push([p.sx-8,p.sy-10,p.sx+10+(p.lab?p.lab.length*6.3:0),p.sy+6]);
+    const pkb=phys&&typeof pkLayout!=='undefined'?pkLayout.map(p=>[p.sx-8,p.sy-10,p.sx+10+(p.lab?p.lab.length*6.3:0),p.sy+6,p]):[];let pkCh=false;
     gRl.selectAll('text').each(function(){if(this.__box)boxes.push(this.__box)});
     gF.selectAll(':scope>g').each(function(){if(this.style.display==='none')return;const r=this.firstElementChild;if(!r)return;const x=+r.getAttribute('x'),y=+r.getAttribute('y'),w=+r.getAttribute('width'),h=+r.getAttribute('height');if(w)boxes.push([x,y,x+w,y+h])});
     gCo.selectAll('g.n').each(function(n){if(this.getAttribute('display')==='none'||n.dot||!n.w)return;boxes.push([n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2])});
+    // i deserti hanno la precedenza sui nomi delle vette (le vette restano, perdono solo l'etichetta)
+    if(L().des)for(const ds of G2.deserts.slice().sort((a,b)=>a.sr-b.sr||b.rr-a.rr)){if(zk<desZ(ds)||ds.rr*cur.k<8)continue;const[x,y]=cur.apply([ds.x,ds.y]);if(!inV(x,y,0))continue;
+      const t=ds.n.toUpperCase(),tw=t.length*9,box=[x-tw/2,y-12,x+tw/2,y+4];if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);
+      for(const p of pkb)if(p[4].lab&&ovl(p,box)){p[4].lab=null;pkCh=true}
+      gWl.append('text').attr('class','ds').attr('x',x).attr('y',y).attr('text-anchor','middle').text(t).datum(ds).on('click',(e,d)=>openDesert(d))}
+    for(const p of pkb)boxes.push(p[4].lab?p.slice(0,4):[p[0],p[1],p[0]+18,p[3]]);if(pkCh&&typeof placePeaks==='function')placePeaks();
     const ss=G2.seas.filter(s=>s.k==='ocean'||(zk>=(s.ml<=2?1.2:s.ml<=3?2:s.ml<=4?3:4.5)&&s.rr*cur.k>=10)).sort((a,b)=>(a.k==='ocean'?0:1)-(b.k==='ocean'?0:1)||a.sr-b.sr||b.rr-a.rr);
     for(const s of ss){const[x,y]=cur.apply([s.x,s.y]);if(!inV(x,y,0))continue;const oc=s.k==='ocean',t=oc?s.n.toUpperCase():s.n,fs=oc?13:11.5,tw=t.length*fs*(oc?.72:.55),box=[x-tw/2,y-fs,x+tw/2,y+4];
       if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);gWl.append('text').attr('class',oc?'oc':'se').attr('x',x).attr('y',y).attr('text-anchor','middle').text(t).datum(s).on('click',(e,d)=>openSea(d))}
     for(const l of G2.lakesN.slice().sort((a,b)=>b.rr-a.rr)){if(l.rr*cur.k<5&&!(l.cq&&zk>=3))continue;const[x,y]=cur.apply([l.x,l.y]);if(!inV(x,y,0))continue;
       const tw=l.n.length*6,box=[x-tw/2,y-10,x+tw/2,y+3];if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);
-      gWl.append('text').attr('class','lkn').attr('x',x).attr('y',y).attr('text-anchor','middle').text(l.n).datum(l).on('click',(e,d)=>openLake(d))}}
+      gWl.append('text').attr('class','lkn').attr('x',x).attr('y',y).attr('text-anchor','middle').text(l.n).datum(l).on('click',(e,d)=>openLake(d))}
+    if(L().riv)for(const r of G2.rivers.slice().sort((a,b)=>a.sr-b.sr)){if(zk<rivZ(r)+1.5)continue;const[x,y]=cur.apply([r.x,r.y]);if(!inV(x,y,0))continue;
+      const tw=r.n.length*5.8,rad=r.a*Math.PI/180,hw=Math.abs(Math.cos(rad))*tw/2+6,hh=Math.abs(Math.sin(rad))*tw/2+6,box=[x-hw,y-hh,x+hw,y+hh];if(boxes.some(b=>ovl(b,box)))continue;boxes.push(box);
+      gWl.append('text').attr('class','rv').attr('x',x).attr('y',y).attr('dy',-3).attr('text-anchor','middle').attr('transform',`rotate(${r.a} ${x} ${y})`).text(r.n).datum(r).on('click',(e,d)=>openRiver(d))}}
   // fosse oceaniche
   const dg=gCy.selectAll('g.dp').data(G2.deeps.filter(d=>{if(!L().wat)return false;const[x,y]=cur.apply([d.x,d.y]);return inV(x,y)})).join('g').attr('class','dp');
   dg.append('path');dg.append('circle').attr('class','hitp').attr('r',12);dg.on('click',(e,d)=>{e.stopPropagation();openDeep(d)}).on('pointermove',(e,d)=>{if(e.pointerType!=='touch')tipAt(e,`<span>${esc(d.n)}<small>−${fmtN(d.dd)} m</small></span>`)}).on('pointerleave',hideTip);
@@ -1250,7 +1273,7 @@ function layoutGeo2(){gWl.selectAll('*').remove();gCy.selectAll('*').remove();if
       for(const d of kept){if(d.c.cap?zk<(flagOn?5:3.5):zk<11)continue;const tw=d.c.n.length*(d.c.cap?6.8:6),box=[d.sx+7,d.sy-11,d.sx+7+tw,d.sy+3];if(boxes.some(b=>ovl(b,box))||pb.some(b=>ovl(b,box)))continue;boxes.push(box);d.lab=1}}}
   placeGeo2()}
 function placeGeo2(){if(!G2||!cur)return;
-  gWl.selectAll('text').each(function(s){const[x,y]=cur.apply([s.x,s.y]);this.setAttribute('x',x);this.setAttribute('y',y)});
+  gWl.selectAll('text').each(function(s){const[x,y]=cur.apply([s.x,s.y]);this.setAttribute('x',x);this.setAttribute('y',y);if(s.a!=null&&this.classList.contains('rv'))this.setAttribute('transform',`rotate(${s.a} ${x} ${y})`)});
   gCy.selectAll('g.dp').each(function(d){const[x,y]=cur.apply([d.x,d.y]);const g=d3.select(this);g.select('path').attr('d',`M${x-6} ${y-5}L${x+6} ${y-5}L${x} ${y+6}Z`);g.select('circle').attr('cx',x).attr('cy',y)});
   gCy.selectAll('g.ct').each(function(d){const[x,y]=cur.apply([d.c.x,d.c.y]);const g=d3.select(this),r=d.c.cap?5.5:2.8;
     g.select('path').attr('d',d.c.cap?star(x,y,r):`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`);g.select('circle').attr('cx',x).attr('cy',y);
@@ -1291,9 +1314,26 @@ function openDeep(d){const s=G2.seas.find(x=>x.key===d.s)||{n:d.s,k:'ocean'},inf
   <dt>Coordinate</dt><dd class="num">circa ${Math.abs(d.ll[1]).toFixed(1)}° ${d.ll[1]>=0?'N':'S'}, ${Math.abs(d.ll[0]).toFixed(1)}° ${d.ll[0]>=0?'E':'O'}</dd></dl>`;
   showCardHTML(h);flyTo(d.x,d.y,4)}
 document.getElementById('cb').addEventListener('click',e=>{const b=e.target.closest('[data-sea]');if(b&&G2){const s=G2.seas.find(x=>x.key===b.dataset.sea);if(s)openSea(s)}});
+const DESERT=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><circle cx="48" cy="12" r="7" fill="#f2b632"/><path d="M2 46c10-14 20-14 30-6 8-10 20-10 30 0v6z" fill="#d9a560"/><path d="M2 46c12-8 22-8 34 0z" fill="#c48a45"/></svg>`;
+const RIVER=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M8 4c18 6-8 16 10 22s-6 14 16 20" stroke="#4f88bd" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+function openRiver(r){lastCard={c:null,n:r.n,river:r};
+  let h=`<div class="ch">${RIVER}<div><h2>${esc(r.n)}</h2><p class="cap">Fiume${r.len?` · circa <b>${fmtN(r.len)} km</b>`:''}</p>${r.en&&r.en.toLowerCase()!==r.n.toLowerCase()?`<p class="nn">Nome internazionale: ${esc(r.en)}</p>`:''}</div></div>`;
+  h+=`<dl style="margin-top:10px">${r.len?`<dt>Lunghezza</dt><dd class="num">circa ${fmtN(r.len)} km</dd>`:''}${r.to?`<dt>Sfocia in</dt><dd>${esc(r.to)}</dd>`:''}</dl>`;
+  if(r.cc&&r.cc.length)h+=`<p class="meta" style="margin:4px 0 2px">${r.cc.length>1?`Attraversa ${r.cc.length} paesi`:'Scorre in'}:</p>${chipsHTML(r.cc)}`;
+  if(r.cq)h+=`<p class="txt">${esc(r.cq)}</p>`;
+  if(!r.len)h+=`<p class="meta">Sulla mappa è disegnato il tratto principale.</p>`;
+  showCardHTML(h);gRiv.selectAll('path:not(.hit)').classed('on',d=>d===r);setTimeout(()=>gRiv.selectAll('path').classed('on',false),3000);setTimeout(()=>zoomToBox(r.b),30)}
+function openDesert(ds){lastCard={c:null,n:ds.n,desert:ds};
+  let h=`<div class="ch">${DESERT}<div><h2>${esc(ds.n)}</h2><p class="cap">Deserto${ds.ty?` ${esc(ds.ty)}`:''}${ds.a?` · circa <b>${fmtKm2(ds.a)}</b>`:''}</p>${ds.en&&ds.en.toLowerCase()!==ds.n.toLowerCase()?`<p class="nn">Nome internazionale: ${esc(ds.en)}</p>`:''}</div></div>`;
+  if(ds.a)h+=`<dl style="margin-top:10px"><dt>Superficie</dt><dd class="num">circa ${fmtKm2(ds.a)}</dd></dl>`;
+  if(ds.cc&&ds.cc.length)h+=`<p class="meta" style="margin:4px 0 2px">${ds.cc.length>1?'Si estende tra':'Si trova in'}:</p>${chipsHTML(ds.cc)}`;
+  if(ds.cq)h+=`<p class="txt">${esc(ds.cq)}</p>`;
+  showCardHTML(h);gDsh.selectAll('path').data([ds]).join('path').attr('d',d=>d.d);setTimeout(()=>gDsh.selectAll('path').remove(),3500);setTimeout(()=>zoomToBox(ds.b),30)}
 // ricerca
 function findGeo2(v){if(!G2)return null;const c=G2.capList.find(x=>x.n.toLowerCase()===v)||G2.cityList.find(x=>x.n.toLowerCase()===v);if(c)return()=>openCity(c);
   const l=G2.lakesN.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v);if(l)return()=>openLake(l);
+  const rv=G2.rivers.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v||('fiume '+x.n.toLowerCase())===v);if(rv)return()=>openRiver(rv);
+  const ds=G2.deserts.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v||('deserto '+x.n.toLowerCase())===v||x.n.toLowerCase()==='deserto '+v);if(ds)return()=>openDesert(ds);
   const s=G2.seas.find(x=>x.n.toLowerCase()===v||(x.en||'').toLowerCase()===v);if(s)return()=>{openSea(s);setTimeout(()=>s.k==='ocean'?svg.transition().duration(750).call(zoom.transform,fit()):zoomToBox(s.b),30)};return null}
 syncLy();
 
