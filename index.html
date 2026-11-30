@@ -33,6 +33,17 @@ body{background:var(--msea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans
 .c.ok{fill:#bfe8cf}.c.bad{fill:#f7c5cb}
 .fl{pointer-events:none}
 .relief{pointer-events:none}
+.cli{opacity:.55;pointer-events:none;mix-blend-mode:multiply}
+.adm path{fill:none;stroke:#a8957a;stroke-width:.7;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.8}
+.dsp path{fill:url(#hatch);stroke:#c0392b;stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;cursor:pointer}
+.dsp path.on{fill:rgba(192,57,43,.25)}
+.rk path{fill:#f2b632;stroke:#7a5a10;stroke-width:1.2}.rk{cursor:pointer}.rk .hitp{fill:transparent}
+.rk text{font:600 11.5px Inter,sans-serif;fill:#6b4a08;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.wl text.rg{font:500 10.5px Inter,sans-serif;font-style:normal;fill:#7a6a50;letter-spacing:.04em}
+.pf{pointer-events:none}.pf path{fill:none;stroke:#c0392b;stroke-width:2.5;stroke-dasharray:6 4}.pf circle{fill:#c0392b;stroke:#fff;stroke-width:2}.pf circle.a{fill:#16804a}
+.pfchart{width:100%;height:auto;margin-top:8px;background:var(--soft);border-radius:10px}.pfchart text{font:600 11px Inter,sans-serif;fill:var(--ink)}
+.acts.trip{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 16px;border-radius:12px;font:600 14px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.on{opacity:1}
 .tmrow{display:flex;align-items:center;gap:10px}.tmrow input{flex:1;accent-color:var(--hi)}.tmrow b{min-width:44px;text-align:right}
 .c.tmo{fill:#ddd8cc}
 .mq{pointer-events:none}.mq line{stroke:#d7263d;stroke-width:2;stroke-dasharray:6 4}.mq circle.tap{fill:#d7263d;stroke:#fff;stroke-width:2}
@@ -310,7 +321,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
   <p class="meta" id="physmsg" hidden></p>
   <h3>Livelli <span class="lyw" id="lyw">della cartina politica</span></h3>
-  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" data-ly="vol">Vulcani</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
+  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="adm">Regioni e stati</button><button type="button" class="pill" data-ly="dsp">Confini contesi</button><button type="button" class="pill" data-ly="rec">Record della natura</button><button type="button" class="pill" data-ly="cli">Fasce climatiche</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" data-ly="vol">Vulcani</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
   <p class="meta">Ogni cartina ricorda le sue scelte. Città e nomi compaiono man mano che ingrandisci.</p>
   <div id="physopt" hidden>
     <p class="meta" style="margin:8px 0 2px">Vette da mostrare</p>
@@ -319,12 +330,14 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   </div>
   <h3 class="sep">Strumenti e filtri</h3>
   <p class="sub">Colora la mappa per</p>
-  <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="o:ue">Organizzazione: Unione Europea</option><option value="o:nato">Organizzazione: NATO</option><option value="o:onu">Organizzazione: ONU</option><option value="o:cw">Organizzazione: Commonwealth</option><option value="o:ua">Organizzazione: Unione Africana</option><option value="o:asean">Organizzazione: ASEAN</option><option value="o:mercosur">Organizzazione: Mercosur</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
+  <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="pil">PIL per abitante</option><option value="vita">Aspettativa di vita</option><option value="gov">Forma di governo</option><option value="rel">Religione più diffusa</option><option value="viaggi">I miei viaggi</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="o:ue">Organizzazione: Unione Europea</option><option value="o:nato">Organizzazione: NATO</option><option value="o:onu">Organizzazione: ONU</option><option value="o:cw">Organizzazione: Commonwealth</option><option value="o:ua">Organizzazione: Unione Africana</option><option value="o:asean">Organizzazione: ASEAN</option><option value="o:mercosur">Organizzazione: Mercosur</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
   <div id="tleg"></div>
   <p class="sub">Filtra le bandiere</p>
   <p class="meta">Scegli uno o più elementi: restano le bandiere che li hanno tutti.</p>
   <div class="chips" id="fchips"></div>
   <div id="fres"></div>
+  <p class="sub">Strumenti</p>
+  <div class="prow"><button type="button" class="pill" id="bpro">Profilo altimetrico</button><button type="button" class="pill" id="bshare">Copia il link di questa vista</button></div>
   <p class="sub">Macchina del tempo delle bandiere</p>
   <div class="tmrow"><input type="range" id="tmr" min="1800" max="2026" step="1" value="2026" aria-label="Anno"><b id="tmv" class="num">oggi</b><button type="button" class="pill" id="tmp">Riproduci</button></div>
   <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno, gli altri paesi diventano grigi.</p>
@@ -541,7 +554,8 @@ function renderCard(f){
   if(cap&&cap[1])h+=`<p class="meta" style="margin:6px 0 0">${esc(cap[1])}</p>`;
   if(c&&TZ&&TZ[c])h+=clockHTML(c);
   if(i)h+='<div id="live"></div>';
-  if(i)h+=`<div class="acts"><button class="pill" data-act="cmp">Confronta</button>${G[c]?'<button class="pill" data-act="size">Dimensione reale</button>':''}${CL[c]&&CL[origin]&&c!==origin?`<button class="pill" data-act="dist">Distanza da ${esc(capName(origin))}</button>`:''}</div>`;
+  if(i)h+=tripHTML(c);
+  if(i)h+=`<div class="acts"><button class="pill" data-share="1">Condividi</button><button class="pill" data-act="cmp">Confronta</button>${G[c]?'<button class="pill" data-act="size">Dimensione reale</button>':''}${CL[c]&&CL[origin]&&c!==origin?`<button class="pill" data-act="dist">Distanza da ${esc(capName(origin))}</button>`:''}</div>`;
   if(!i){h+=`<p class="txt" style="margin-top:10px">${f.s?'':'Territorio o regione, non uno Stato indipendente.'}</p>`;document.getElementById('cb').innerHTML=h;return}
   const of196=c==='xk'?'':' su 196';
   h+=sec('num','In numeri',`<dl>
@@ -549,7 +563,10 @@ function renderCard(f){
     <dt>Superficie</dt><dd><span class="num">${fmtArea(i.a)}</span>${i.ac?`<small>${esc(i.ac)}</small>`:''}<small>${i.ar?i.ar+'°'+of196+' per estensione':''}</small></dd>
     ${CL[c]&&CL[origin]&&c!==origin?`<dt>Da ${esc(capName(origin))}</dt><dd><span class="num">${fmtN(Math.round(km(CL[origin],CL[c])))} km</span><small>tra le capitali, in linea d'aria · <button class="lnk" data-act="orig">misura da ${esc(capName(c))}</button></small></dd>`:''}${c===origin?`<dt>Partenza</dt><dd><small>Le distanze vengono misurate da ${esc(capName(c))}</small></dd>`:''}
     ${i.hp?`<dt>Punto più alto</dt><dd>${esc(i.hp.n)} <span class="num">${fmtN(i.hp.e)} m</span>${i.hp.p?`<small><button class="lnk" data-hp="${esc(i.hp.p)}">vedi sulla mappa fisica</button></small>`:''}</dd>`:''}
-    <dt>Densità</dt><dd><span class="num">${fmtN(Math.round(i.de))} ab./km²</span>${c==='it'?'':`<small>in Italia: ${fmtN(Math.round(I.it.de))} ab./km²</small>`}</dd></dl>`);
+    <dt>Densità</dt><dd><span class="num">${fmtN(Math.round(i.de))} ab./km²</span>${c==='it'?'':`<small>in Italia: ${fmtN(Math.round(I.it.de))} ab./km²</small>`}</dd>
+    ${i.pil?`<dt>PIL per abitante</dt><dd><span class="num">${fmtN(Math.round(i.pil/100)*100)} $</span><small>${i.pily}, Banca Mondiale</small></dd>`:''}
+    ${i.ev?`<dt>Aspettativa di vita</dt><dd><span class="num">${String(i.ev).replace('.',',')} anni</span><small>${i.evy}</small></dd>`:''}
+    <dt>Governo</dt><dd>${esc(i.gov)}</dd>${i.kg&&KGD[i.kg]?`<dt>Clima</dt><dd>${esc(KGD[i.kg])}<small>Köppen ${esc(i.kg)}, nella capitale</small></dd>`:''}</dl>`);
   h+=sec('vita','Lingue, moneta e altro',`<dl>
     <dt>Lingue</dt><dd>${esc(i.l.slice(0,5).join(', '))}${i.l.length>5?` <small>e altre ${i.l.length-5}</small>`:''}</dd>
     <dt>Moneta</dt><dd>${i.cu.map(([n,s])=>esc(n)+(s?` (${esc(s)})`:'')).join(', ')}</dd>
@@ -714,7 +731,7 @@ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.c
 const PAL=['#fdf0d5','#f9d29d','#f4a95c','#e57c3a','#c4532a','#8f3420'];
 const HOURS=[[0,6,'#1f2a56','notte (0–6)'],[6,9,'#f7b267','mattina presto (6–9)'],[9,17,'#ffe08a','giorno (9–17)'],[17,20,'#f4845f','tardo pomeriggio (17–20)'],[20,24,'#4d4382','sera (20–24)']];
 let BR=[];
-const TV={pop:i=>i.p,dens:i=>i.de,area:i=>i.a};
+const TV={pop:i=>i.p,dens:i=>i.de,area:i=>i.a,pil:i=>i.pil,vita:i=>i.ev};
 const hourOf=tz=>+new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(new Date());
 // organizzazioni internazionali (membri verificati a novembre 2026)
 const ORG={ue:{n:'Unione Europea',m:'at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se',note:'27 paesi. Il Regno Unito è uscito nel 2020.'},
@@ -730,7 +747,8 @@ function orgOf(k,c){const o=ORG[k];if(k==='onu')return!['va','ps','xk','tw'].inc
   return o.set.has(c)?'m':o.sset&&o.sset.has(c)?'s':o.aset&&o.aset.has(c)?'a':null}
 function themeColor(f){const c=f.c,i=c&&I[c];if(!i)return null;
   if(theme.startsWith('o:')){const r=orgOf(theme.slice(2),c);return r==='m'?'#2f6fb5':r==='s'?'#e3a33b':r==='a'?'#9cc3e8':null}
-  if(TV[theme]){const v=TV[theme](i);return PAL[d3.bisectRight(BR,v)]}
+  if(TV[theme]){const v=TV[theme](i);return typeof v==='number'?PAL[d3.bisectRight(BR,v)]:null}
+  if(theme==='gov')return GOVC[i.gov]||null;if(theme==='rel')return RELC[i.rel]||null;if(theme==='viaggi')return TRIP[c]==='v'?'#2f9e6e':TRIP[c]==='w'?'#f4a23b':null;
   if(theme==='ora'){if(!TZ[c])return null;const h=hourOf(TZ[c][0]);return HOURS.find(x=>h>=x[0]&&h<x[1])[2]}
   if(theme==='euro')return i.cu.some(x=>/euro/.test(x[0]))?'#3a6fd8':null;
   if(theme==='guida')return i.dr==='sinistra'?'#e0663d':'#7aa6d9';
@@ -738,25 +756,29 @@ function themeColor(f){const c=f.c,i=c&&I[c];if(!i)return null;
   if(theme.startsWith('l:'))return i.l.includes(theme.slice(2))?'#2f9e6e':null;
   return null}
 function setTheme(v){theme=v;document.getElementById('th').value=v;if(v){filt.clear();syncChips()}
-  if(TV[v]){const vals=Object.keys(I).filter(c=>c!=='xk').map(c=>TV[v](I[c])).sort(d3.ascending);BR=[1,2,3,4,5].map(k=>d3.quantile(vals,k/6))}
+  if(TV[v]){const vals=Object.keys(I).filter(c=>c!=='xk').map(c=>TV[v](I[c])).filter(x=>typeof x==='number').sort(d3.ascending);BR=[1,2,3,4,5].map(k=>d3.quantile(vals,k/6))}
   applyStyles()}
 document.getElementById('th').addEventListener('change',e=>setTheme(e.target.value));
-function fmtV(v){if(theme==='pop')return v>=1e6?fmtN(Math.round(v/1e6))+' mln':fmtN(Math.round(v/1e3))+' mila';if(theme==='dens')return fmtN(Math.round(v));return fmtN(Math.round(v))}
+function fmtV(v){if(theme==='pil')return fmtN(Math.round(v/100)*100)+' $';if(theme==='vita')return v.toFixed(1).replace('.',',')+' anni';if(theme==='pop')return v>=1e6?fmtN(Math.round(v/1e6))+' mln':fmtN(Math.round(v/1e3))+' mila';if(theme==='dens')return fmtN(Math.round(v));return fmtN(Math.round(v))}
 function renderLegend(){const L=document.getElementById('legend'),T=document.getElementById('tleg');
   if(!theme){L.style.display='none';T.innerHTML='';return}
   const it=[];const sw=c=>`<i class="sw" style="background:${c}"></i>`;
-  const unit={pop:'abitanti',dens:'abitanti per km²',area:'km²'}[theme];
+  const unit={pop:'abitanti',dens:'abitanti per km²',area:'km²',pil:'dollari USA, 2025',vita:'anni, dato 2019'}[theme];
   if(TV[theme])PAL.forEach((c,k)=>it.push([c,k===0?`meno di ${fmtV(BR[0])}`:k===5?`oltre ${fmtV(BR[4])}`:`${fmtV(BR[k-1])} – ${fmtV(BR[k])}`]));
   else if(theme==='ora')HOURS.forEach(x=>it.push([x[2],x[3]]));
   else if(theme==='euro')it.push(['#3a6fd8','usa l\'euro']);
   else if(theme==='guida'){it.push(['#e0663d','a sinistra']);it.push(['#7aa6d9','a destra'])}
   else if(theme==='mare'){it.push(['#3aa7b8','nessun confine terrestre']);it.push(['#c98b4a','senza sbocco sul mare'])}
+  else if(theme==='gov')Object.entries(GOVC).forEach(([k,c])=>it.push([c,k]));
+  else if(theme==='rel')Object.entries(RELC).filter(([k])=>Object.values(I).some(i=>i.rel===k)).forEach(([k,c])=>it.push([c,k]));
+  else if(theme==='viaggi'){const v=Object.values(TRIP).filter(x=>x==='v').length,w=Object.values(TRIP).filter(x=>x==='w').length;it.push(['#2f9e6e',`ci sono stato (${v})`]);it.push(['#f4a23b',`voglio andarci (${w})`])}
   else if(theme.startsWith('o:')){const k=theme.slice(2);it.push(['#2f6fb5','paesi membri']);if(k==='onu')it.push(['#e3a33b','osservatori']);if(k==='mercosur'){it.push(['#e3a33b','sospeso']);it.push(['#9cc3e8','associati'])}}
   else it.push(['#2f9e6e',theme.slice(2)+' lingua ufficiale']);
   const n=theme.startsWith('l:')||theme==='euro'?Object.keys(I).filter(c=>c!=='xk'&&themeColor({c})!==null).length:theme.startsWith('o:')?Object.keys(I).filter(c=>orgOf(theme.slice(2),c)==='m').length:null;
   const title=document.getElementById('th').selectedOptions[0].textContent+(unit?` (${unit})`:'')+(n!=null?` · ${n} paesi`:'');
   const html=`<b>${esc(title)}</b><div class="leg">${it.map(([c,t])=>`<span>${sw(c)}${esc(t)}</span>`).join('')}</div>`;
-  const onote=theme.startsWith('o:')?`<p class="meta" style="margin:4px 0 0;max-width:260px">${esc(ORG[theme.slice(2)].note)}</p>`:'';
+  const xnote={pil:'PIL della Banca Mondiale diviso per gli abitanti.',vita:'Anni di vita attesi alla nascita (ONU, tramite Our World in Data).',rel:'Indicativa: in molti paesi convivono più religioni.',gov:'Le monarchie nel mondo sono 43.',viaggi:'Segna i paesi dalla loro scheda: restano salvati su questo dispositivo.'}[theme];
+  const onote=theme.startsWith('o:')?`<p class="meta" style="margin:4px 0 0;max-width:260px">${esc(ORG[theme.slice(2)].note)}</p>`:xnote?`<p class="meta" style="margin:4px 0 0;max-width:260px">${esc(xnote)}</p>`:'';
   L.innerHTML=html+onote;L.style.display=tools.classList.contains('on')?'none':'block';T.innerHTML=`<div class="leg" style="margin:4px 0 6px">${it.map(([c,t])=>`<span>${sw(c)}${esc(t)}</span>`).join('')}</div>`+onote}
 
 // ---------- filtri sulle bandiere ----------
@@ -1117,7 +1139,7 @@ function answer(f){
 }
 
 // ---------- mappa fisica: rilievo, catene montuose e vette ----------
-let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,riv:true,des:false,mt:false,vol:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,riv:true,des:true,mt:true,vol:true}};
+let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,riv:true,des:false,mt:false,vol:false,adm:true,dsp:true,rec:false,cli:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,riv:true,des:true,mt:true,vol:true,adm:false,dsp:false,rec:true,cli:false}};
 try{const sv=JSON.parse(localStorage.getItem('fwf-livelli')||'{}');for(const k of['pol','fis'])Object.assign(LAY[k],sv[k]||{})}catch(e){}
 const L=()=>LAY[phys?'fis':'pol'];
 function syncLy(){document.querySelectorAll('#lys [data-ly]').forEach(b=>{b.setAttribute('aria-pressed',String(!!L()[b.dataset.ly]));if(b.dataset.ly==='mt'||b.dataset.ly==='vol')b.hidden=!phys});document.getElementById('lyw').textContent=phys?'della cartina fisica':'della cartina politica'}
@@ -1193,7 +1215,10 @@ function placePeaks(){if(!phys||!PH)return;
     const g=d3.select(this);g.select('path').attr('d',d.p.v?`M${x-6} ${y+5}L${x-2.2} ${y-5}L${x+2.2} ${y-5}L${x+6} ${y+5}Z`:`M${x} ${y-s}L${x+s*.9} ${y+s*.6}L${x-s*.9} ${y+s*.6}Z`);g.select('circle').attr('cx',x).attr('cy',y);
     let t=g.select('text');if(d.lab&&!hideNames){if(t.empty())t=g.append('text');t.attr('x',x+9).attr('y',y+4).text(d.lab)}else t.remove()})}
 const _upd=update;update=function(){_upd();if(phys&&PH){placePeaks();gRl.selectAll('text').each(function(r){const[x,y]=cur.apply([r.x,r.y]);this.setAttribute('x',x);this.setAttribute('y',y)})}};
-const _leg=renderLegend;renderLegend=function(){_leg();if(!phys||theme)return;const L=document.getElementById('legend'),sw=c=>`<i class="sw" style="background:${c}"></i>`;
+const KGD={Af:'equatoriale, piovoso tutto l\'anno',Am:'tropicale monsonico',As:'tropicale con stagione secca',Aw:'tropicale con stagione secca (savana)',BWh:'desertico caldo',BWk:'desertico freddo',BSh:'semiarido caldo (steppa)',BSk:'semiarido freddo (steppa)',Csa:'mediterraneo con estate calda',Csb:'mediterraneo con estate mite',Csc:'mediterraneo fresco',Cwa:'subtropicale con inverno secco',Cwb:'temperato d\'altura con inverno secco',Cwc:'temperato d\'altura freddo',Cfa:'subtropicale umido',Cfb:'oceanico',Cfc:'oceanico subpolare',Dfa:'continentale con estate calda',Dsa:'continentale con estate calda',Dwa:'continentale con estate calda',Dfb:'continentale con estate mite',Dsb:'continentale con estate mite',Dwb:'continentale con estate mite',Dfc:'subartico',Dsc:'subartico',Dwc:'subartico',Dfd:'subartico con inverno estremo',Dsd:'subartico con inverno estremo',Dwd:'subartico con inverno estremo',ET:'tundra',EF:'ghiacci perenni'};
+const _leg0=renderLegend;renderLegend=function(){_leg0();if(theme||!L().cli)return;const Lg=document.getElementById('legend'),sw=c=>`<i class="sw" style="background:${c}"></i>`;
+  Lg.innerHTML=`<b>Fasce climatiche (Köppen)</b><div class="leg">${[['#2a6fe0','A · tropicale'],['#f0a03a','B · arido'],['#9bd84c','C · temperato'],['#4aa6e0','D · continentale'],['#9a9a9a','E · polare']].map(([c,t])=>`<span>${sw(c)}${t}</span>`).join('')}</div><p class="meta" style="margin:4px 0 0;max-width:240px">Dati Köppen-Geiger (Kottek e Rubel) tramite kgcpy. Il clima della capitale è nella scheda di ogni paese.</p>`;Lg.style.display=tools.classList.contains('on')?'none':'block'};
+const _leg=renderLegend;renderLegend=function(){_leg();if(!phys||theme||LAY.fis.cli)return;const L=document.getElementById('legend'),sw=c=>`<i class="sw" style="background:${c}"></i>`;
   L.innerHTML=`<b>Altitudine (indicativa)</b><div class="leg">${[['#7fb497','pianure'],['#d6cfb0','colline e altopiani'],['#c4a58a','montagne'],['#eceef3','alte quote e ghiacciai']].map(([c,t])=>`<span>${sw(c)}${t}</span>`).join('')}<span><i class="tri"></i>vetta celebre</span><span><i class="tri b"></i>altra vetta</span><span><i class="tri v"></i>vulcano attivo</span></div>`;
   L.style.display=tools.classList.contains('on')?'none':'block'};
 const _th=setTheme;setTheme=function(v){if(v&&phys){phys=false;document.body.classList.remove('phys');toggle('mp0',true);toggle('mp1',false);gRel.style('display','none');gRng.style('display','none');document.getElementById('physopt').hidden=true;syncLy()}_th(v)};
@@ -1450,6 +1475,7 @@ function geoFind(q){const ix=geoIndex();if(!ix)return null;const ql=gnv(q),s=' '
   if(!typed&&h.type==='city'&&findCountries(q).length)return null;
   return h}
 const listCC=cc=>{const n=(cc||[]).map(nameOf);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n.join('')};
+function contBox(z){return R[z]}
 function inScope(cc,sc,o){if(!sc)return true;if(sc.c)return(cc||[]).includes(sc.c);const b=R[sc.z];if(o&&b){if(o.b){const ob=o.b,ix=Math.max(0,Math.min(ob[2],b[2])-Math.max(ob[0],b[0])),iy=Math.max(0,Math.min(ob[3],b[3])-Math.max(ob[1],b[1])),ar=Math.max(1e-6,(ob[2]-ob[0])*(ob[3]-ob[1]));if(ix*iy/ar<.5)return false}else if(!(o.x>=b[0]-10&&o.x<=b[2]+10&&o.y>=b[1]-10&&o.y<=b[3]+10))return false}return(cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(sc.z)})}
 function scopeTxt(sc){return!sc?'del mondo':sc.c?`in ${nameOf(sc.c)}`:`in ${zname(sc.z)}`}
 const inTra=cc=>(cc&&cc.length>1?'tra ':'in ')+listCC(cc);
@@ -1461,6 +1487,14 @@ function geoQuick(q){const ql=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>q
     return R(`${esc(o.n)}: ${esc(o.note)} Te li ho colorati sulla mappa.`,()=>setTheme('o:'+ok),mem)}
   if(!G2)return null;
   const cs=findCountries(q),z=findCont(q);let sc=cs.length?{c:cs[0]}:z?{z}:null;
+  // filtri numerici: "montagne sopra i 7000 m in Pakistan", "paesi con più di 100 milioni di abitanti"...
+  const nm=q.toLowerCase().match(/(sopra|oltre|più di|piu di|superiori? a|maggiori? di|almeno|più alt[ei] di|più lungh?[ie] di|più profond[ie] di)\s*(?:i |gli |le |a )?(\d+(?:[.,]\d+)?)\s*(milioni|milione|mila|miliardi)?/);
+  if(nm){const N=parseFloat(nm[2].replace(/\.(?=\d{3})/g,'').replace(',','.'))*({milioni:1e6,milione:1e6,mila:1e3,miliardi:1e9}[nm[3]]||1);
+    if(has('montagn','vett','cime','picchi','monti ')&&PH){const l=PH.peaks.filter(p=>p.e>=N&&inScope(p.cc,sc,p)).sort((a,b)=>b.e-a.e);return R(l.length?`Vette sopra i ${fmtN(N)} m ${scopeTxt(sc)} sulla mappa: <b>${l.length}</b>. ${esc(l.slice(0,15).map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}${l.length>15?'…':''}.`:`Non ho vette sopra i ${fmtN(N)} m ${scopeTxt(sc)}.`,l.length?()=>{if(!phys)setPhys(true);zoomToBox(sc&&sc.c?featOf(sc.c).b:sc?contBox(sc.z):[l[0].x-60,l[0].y-40,l[0].x+60,l[0].y+40])}:null)}
+    if(has(' lag')&&has('profond')){const l=G2.lakesN.filter(x=>x.dp>=N&&inScope(x.cc,sc,x)).sort((a,b)=>b.dp-a.dp);return R(l.length?`Laghi più profondi di ${fmtN(N)} m ${scopeTxt(sc)}, tra quelli che conosco: ${esc(l.map(x=>`${x.n} (${fmtN(x.dp)} m)`).join(', '))}.`:`Non conosco laghi più profondi di ${fmtN(N)} m ${scopeTxt(sc)}.`)}
+    if(has('fium')){const l=G2.rivers.filter(x=>x.len>=N&&inScope(x.cc,sc,x)).sort((a,b)=>b.len-a.len);return R(l.length?`Fiumi più lunghi di ${fmtN(N)} km ${scopeTxt(sc)}, tra quelli che conosco: ${esc(l.map(x=>`${x.n} (${fmtN(x.len)} km)`).join(', '))}.`:`Non conosco fiumi più lunghi di ${fmtN(N)} km ${scopeTxt(sc)}.`)}
+    if(has('citt')&&has('abitant')){const l=[...G2.capList.map(c=>({n:c.n,c:c.c,p:c.p})),...G2.cityList].filter(x=>x.p>=N&&(!sc||(sc.c?x.c===sc.c:(F.find(f=>f.c===x.c&&!f.g)||{rg:[]}).rg.includes(sc.z)))).sort((a,b)=>b.p-a.p);return R(l.length?`Città con più di ${popTxt(N)} nell'area urbana ${scopeTxt(sc)}: <b>${l.length}</b>. ${esc(l.slice(0,15).map(x=>`${x.n} (${popTxt(x.p)})`).join(', '))}${l.length>15?'…':''}.`:`Non ho città così grandi ${scopeTxt(sc)}.`)}
+    if(has('paes','stati','nazioni')&&has('abitant')){const l=Object.keys(I).filter(c=>I[c].p>=N&&(!z||(F.find(f=>f.c===c&&!f.g)||{rg:[]}).rg.includes(z))).sort((a,b)=>I[b].p-I[a].p);return R(`Paesi con più di ${popTxt(N)}${z?' in '+esc(zname(z)):''}: <b>${l.length}</b>. ${esc(l.slice(0,20).map(nameOf).join(', '))}${l.length>20?'…':''}.`,()=>highlight(l),l)}}
   const most=has(' piu ',' maggior');
   // superlativi
   if(most&&has(' alt')&&has('montagn','vetta','monte','cima','picco',' punto piu alto')){
@@ -1476,7 +1510,7 @@ function geoQuick(q){const ql=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>q
   if(has('seven summit','sette vette','sette cime')&&PH){const l=PH.peaks.filter(p=>p.s7).sort((a,b)=>b.e-a.e);return R(`Le Seven Summits sono le vette più alte di ogni continente: ${esc(l.map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}.`,()=>{if(!phys)setPhys(true);physSet='s7';document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set==='s7'));renderPhysList();layout()})}
   // vulcani attivi in un paese o continente
   if(has('vulcan')&&PH&&(sc||has(' attiv'))&&!geoFind(q)){const l=PH.volc.filter(v=>v.lk==='dal 1964 a oggi'&&inScope(v.cc,sc,v)).sort((a,b)=>(b.cq?1:0)-(a.cq?1:0)||(b.e||0)-(a.e||0));const pk=PH.peaks.filter(p=>p.vt&&p.vl==='dal 1964 a oggi'&&inScope(p.cc,sc,p));const all=pk.map(p=>p.n).concat(l.map(v=>v.n));
-    if(all.length)return R(`Vulcani con eruzioni dal 1964 a oggi ${scopeTxt(sc)}: ${all.length>12?`${all.length}, tra cui `:''}<b>${esc(all.slice(0,12).join(', '))}</b>. Te li ho mostrati sulla mappa fisica.`,()=>{if(!phys)setPhys(true);if(!L().vol){L().vol=true;syncLy()}const t=l[0]||pk[0];if(t)zoomToBox(sc&&sc.c?featOf(sc.c).b:sc?R[sc.z]:[t.x-80,t.y-50,t.x+80,t.y+50])},sc&&sc.c?[sc.c]:[]);
+    if(all.length)return R(`Vulcani con eruzioni dal 1964 a oggi ${scopeTxt(sc)}: ${all.length>12?`${all.length}, tra cui `:''}<b>${esc(all.slice(0,12).join(', '))}</b>. Te li ho mostrati sulla mappa fisica.`,()=>{if(!phys)setPhys(true);if(!L().vol){L().vol=true;syncLy()}const t=l[0]||pk[0];if(t)zoomToBox(sc&&sc.c?featOf(sc.c).b:sc?contBox(sc.z):[t.x-80,t.y-50,t.x+80,t.y+50])},sc&&sc.c?[sc.c]:[]);
     return R(`Non conosco vulcani con eruzioni recenti ${scopeTxt(sc)}.`)}
   // un luogo preciso
   const h=geoFind(q);if(!h)return null;const o=h.o;
@@ -1504,6 +1538,115 @@ tmr.addEventListener('input',()=>setTM(+tmr.value));
 document.getElementById('tmp').onclick=()=>{if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci';return}
   let y=+tmr.value>=2026?1800:+tmr.value;document.getElementById('tmp').textContent='Pausa';tools.classList.remove('on');toggle('bx',false);
   tmAnim=setInterval(()=>{y+=y<1950?4:1;setTM(Math.min(y,2026));if(y>=2026){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci'}},110)};
+// ---------- regioni interne, confini contesi, record della natura ----------
+const gCli=root.insert('image',()=>gC.node().nextSibling).attr('class','cli').attr('preserveAspectRatio','none').style('display','none');let cliOn=false;
+const gAdm=root.insert('g',()=>gRng.node()).attr('class','adm'),gDsp=root.insert('g',()=>gRng.node()).attr('class','dsp');
+const gRec=svg.insert('g','.mk').attr('class','rec');
+const RECS=[
+  ['Mar Morto',31.5,35.5,['il','jo','ps'],'Punto più basso delle terre emerse','La sua riva si trova circa 430 m sotto il livello del mare, e si abbassa ancora di circa un metro ogni anno.'],
+  ['Salto Angel',5.97,-62.54,['ve'],'Cascata più alta del mondo','Con un salto di 979 m è la cascata più alta della Terra. In lingua locale si chiama Kerepakupai Merú.'],
+  ['Valle della Morte',36.46,-116.87,['us'],'Temperatura dell\'aria più alta mai registrata','Nel 1913 a Furnace Creek si misurarono 56,7 °C. Alcuni studiosi dubitano di quel dato, ma anche nel 2021 si è arrivati a 54,4 °C.'],
+  ['Dasht-e Lut',30.5,58.5,['ir'],'Superficie più calda della Terra','Qui i satelliti hanno misurato temperature del suolo oltre i 70 °C.'],
+  ['Mawsynram',25.3,91.58,['in'],'Uno dei luoghi più piovosi','Ci cadono in media quasi 12.000 mm di pioggia l\'anno: a Milano ne cadono circa 1.000.'],
+  ['Oymyakon',63.46,142.79,['ru'],'Il villaggio abitato più freddo','Nel 1933 qui si registrarono −67,7 °C. D\'inverno le scuole chiudono solo sotto i −52 °C.'],
+  ['Lago Assal',11.66,42.42,['dj'],'Punto più basso dell\'Africa','Si trova circa 155 m sotto il livello del mare ed è uno dei laghi più salati del mondo.'],
+  ['Cascate Vittoria',-17.92,25.86,['zm','zw'],'La più grande cortina d\'acqua','Larghe 1,7 km e alte oltre 100 m. Gli abitanti le chiamano Mosi-oa-Tunya, «il fumo che tuona».'],
+  ['Cascate dell\'Iguazú',-25.69,-54.44,['ar','br'],'Il più grande sistema di cascate','Circa 275 salti d\'acqua lungo quasi 3 km, tra Argentina e Brasile.'],
+  ['Grand Canyon',36.1,-112.1,['us'],'Uno dei canyon più spettacolari','Il fiume Colorado lo ha scavato in milioni di anni: è profondo fino a circa 1.800 m.'],
+  ['Grande Barriera Corallina',-18.3,147.7,['au'],'La più grande struttura costruita da esseri viventi','Si estende per oltre 2.300 km lungo la costa australiana ed è visibile dallo spazio.'],
+  ['Uluru',-25.34,131.04,['au'],'Il monolite sacro','Si alza di 348 m sulla pianura ed è un luogo sacro per i popoli aborigeni Anangu.'],
+  ['Deserto di Atacama',-24.5,-69.25,['cl'],'Il deserto non polare più arido','In alcune stazioni meteo non si è mai registrata pioggia.'],
+  ['Monte Chimborazo',-1.47,-78.82,['ec'],'Il punto più lontano dal centro della Terra','Per il rigonfiamento della Terra all\'equatore, la sua cima è più lontana dal centro della Terra di quella dell\'Everest.']];
+let RECO=[];
+const GOVC={'repubblica':'#7aa6d9','monarchia costituzionale':'#d9a441','monarchia assoluta':'#a8442a','emirato':'#6b6b6b'};
+const RELC={'cristianesimo':'#7aa6d9','islam':'#2f9e6e','induismo':'#e0883a','buddismo':'#e8c04a','ebraismo':'#5e6fb8','nessuna religione':'#b9b9b9','religioni tradizionali':'#a0785a','shintoismo':'#d46a8c'};
+const _initG2=initGeo2;initGeo2=function(){_initG2();const t=setInterval(()=>{if(!G2)return;clearInterval(t);initExtra()},200)};
+function initExtra(){
+  if(G2.adm){gAdm.selectAll('path').data(Object.entries(G2.adm.mesh)).join('path').attr('d',d=>d[1])}
+  gDsp.selectAll('path').data(G2.disp||[]).join('path').attr('d',d=>d.d).on('click',(e,d)=>{if(Q)return;e.stopPropagation();openDispute(d)})
+    .on('pointermove',(e,d)=>{if(e.pointerType==='touch')return;tipAt(e,`<span>${esc(d.n)}<small>territorio conteso</small></span>`)}).on('pointerleave',hideTip);
+  RECO=RECS.map(([n,la,lo,cc,t,cq],i)=>{const[x,y]=PR([lo,la]);return{id:'k'+i,n,ll:[lo,la],x,y,cc,t,cq}});
+  const dl=document.getElementById('names');dl.insertAdjacentHTML('beforeend',[...(G2.disp||[]).map(d=>d.n),...RECO.map(r=>r.n),...(G2.adm?G2.adm.regs.map(r=>r.n):[])].filter((v,i,a)=>a.indexOf(v)===i).map(n=>`<option value="${esc(n)}">`).join(''));
+  layout();applyHash()}
+function layoutExtra(){if(!G2||!cur)return;const zk=cur.k/.62,ly=L();
+  if(ly.cli&&!cliOn){gCli.attr('href','phys/climate.webp').attr('x',0).attr('y',0).attr('width',W).attr('height',H);cliOn=true}gCli.style('display',ly.cli&&!Q&&!MQ?null:'none');if(ly.cli!==layoutExtra._c){layoutExtra._c=ly.cli;renderLegend()}
+  gAdm.style('display',ly.adm&&zk>=3.5&&!Q&&!MQ?null:'none');
+  gDsp.style('display',ly.dsp&&!Q&&!MQ?null:'none');
+  gRec.selectAll('*').remove();
+  if(ly.rec&&!Q&&!MQ){const[cw,ch]=size();const vis=RECO.filter(r=>{const[x,y]=cur.apply([r.x,r.y]);return x>-20&&x<cw+20&&y>-20&&y<ch+20});
+    const g=gRec.selectAll('g').data(vis).join('g').attr('class','rk');g.append('path');g.append('circle').attr('class','hitp').attr('r',12);
+    g.on('click',(e,d)=>{e.stopPropagation();openRecord(d)}).on('pointermove',(e,d)=>{if(e.pointerType!=='touch')tipAt(e,`<span>${esc(d.n)}<small>${esc(d.t)}</small></span>`)}).on('pointerleave',hideTip);
+    g.each(function(d){if(zk>=3&&!hideNames)d3.select(this).append('text').text(d.n)})}
+  // nomi delle regioni, solo ingrandendo e dove c'è spazio
+  gWl.selectAll('text.rg').remove();
+  if(ly.adm&&zk>=7&&!hideNames&&!Q&&!MQ&&G2.adm){const[cw,ch]=size(),bx=[];gWl.selectAll('text').each(function(){const b=this.getBBox();bx.push([b.x,b.y,b.x+b.width,b.y+b.height])});
+    gF.selectAll(':scope>g').each(function(){if(this.style.display==='none')return;const r=this.firstElementChild;if(!r)return;const x=+r.getAttribute('x'),y=+r.getAttribute('y'),w=+r.getAttribute('width'),h=+r.getAttribute('height');if(w)bx.push([x,y,x+w,y+h])});gCy.selectAll('text').each(function(){const b=this.getBBox();bx.push([b.x,b.y,b.x+b.width,b.y+b.height])});
+    for(const r of G2.adm.regs.slice().sort((a,b)=>b.rr-a.rr)){if(!r.n||r.rr*cur.k<14)continue;const[x,y]=cur.apply([r.x,r.y]);if(x<0||x>cw||y<0||y>ch)continue;const tw=r.n.length*5.6,box=[x-tw/2,y-9,x+tw/2,y+3];
+      if(bx.some(b=>ovl(b,box)))continue;bx.push(box);gWl.append('text').attr('class','rg').attr('x',x).attr('y',y).attr('text-anchor','middle').text(r.n).datum(r).on('click',(e,d)=>openRegion(d))}}
+  placeExtra()}
+function placeExtra(){if(!cur)return;const hs=8/cur.k;d3.select('#hatch').attr('width',hs).attr('height',hs).select('rect').attr('width',hs).attr('height',hs);d3.select('#hatch line').attr('y2',hs).attr('stroke-width',2/cur.k);gRec.selectAll('g').each(function(d){const[x,y]=cur.apply([d.x,d.y]);const g=d3.select(this);g.select('path').attr('d',star(x,y,7));g.select('circle').attr('cx',x).attr('cy',y);g.select('text').attr('x',x+9).attr('y',y+4)})}
+const _lay4=layout;layout=function(){_lay4();layoutExtra()};const _upd4=update;update=function(){_upd4();placeExtra()};
+const REC_SVG=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M32 4l7 14 15 2-11 10 3 15-14-7-14 7 3-15L10 20l15-2z" fill="#f2b632" stroke="#7a5a10" stroke-width="2"/></svg>`;
+const DSP_SVG=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><rect x="6" y="8" width="52" height="34" rx="4" fill="#fbe3d6" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4"/><path d="M14 36 50 14" stroke="#c0392b" stroke-width="3"/></svg>`;
+const REG_SVG=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M8 10h22l6 8h20v22H8z" fill="#efe6cf" stroke="#8a7a5c" stroke-width="2"/><path d="M30 10v30M8 26h48" stroke="#8a7a5c" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`;
+function openRecord(r){lastCard={c:null,n:r.n,rec:r};showCardHTML(`<div class="ch">${REC_SVG}<div><h2>${esc(r.n)}</h2><p class="cap">Record · <b>${esc(r.t)}</b></p></div></div>${r.cc.length?`<p class="meta" style="margin:10px 0 2px">Si trova in:</p>${chipsHTML(r.cc.filter(c=>I[c]))}`:''}<p class="txt">${esc(r.cq)}</p>`);flyTo(r.x,r.y,6);setTimeout(()=>peakMark(r),800)}
+function openDispute(d){lastCard={c:null,n:d.n,disp:d};const cc=[...new Set([d.ad,...d.cl])].filter(c=>I[c]);
+  showCardHTML(`<div class="ch">${DSP_SVG}<div><h2>${esc(d.n)}</h2><p class="cap">Territorio conteso</p></div></div>${cc.length?`<p class="meta" style="margin:10px 0 2px">Paesi coinvolti:</p>${chipsHTML(cc)}`:''}<p class="txt">${esc(d.cq)}</p><p class="meta">La mappa segue i confini di Natural Earth; per le zone contese mostra la situazione di fatto, con questa nota.</p>`);
+  gDsp.selectAll('path').classed('on',x=>x===d);setTimeout(()=>gDsp.selectAll('path').classed('on',false),2500);setTimeout(()=>zoomToBox(d.b),30)}
+function openRegion(r){lastCard={c:null,n:r.n,reg:r};showCardHTML(`<div class="ch">${REG_SVG}<div><h2>${esc(r.n)}</h2><p class="cap">${esc(r.t.charAt(0).toUpperCase()+r.t.slice(1))} · ${imgF(r.c,14)} <b>${esc(nameOf(r.c))}</b></p></div></div><div class="acts"><button class="pill" data-go="${esc(r.c)}">Scheda del paese</button></div>`);setTimeout(()=>zoomToBox(r.b),30)}
+const _fg=findGeo2;findGeo2=function(v){const r=_fg(v);if(r)return r;if(!G2)return null;
+  const k=RECO.find(x=>x.n.toLowerCase()===v);if(k)return()=>openRecord(k);
+  const d=(G2.disp||[]).find(x=>x.n.toLowerCase()===v);if(d)return()=>openDispute(d);
+  const g=G2.adm&&G2.adm.regs.find(x=>x.n&&x.n.toLowerCase()===v);if(g)return()=>{if(!L().adm){L().adm=true;syncLy()}openRegion(g)};return null};
+
+// ---------- profilo altimetrico ----------
+let prof=null;const gPf=svg.insert('g','.mk').attr('class','pf');
+function startProfile(){if(Q)endQuiz();closeCard();tools.classList.remove('on');toggle('bx',false);prof={pts:[]};document.body.classList.add('mqon');
+  showCardHTML(`<div class="ch">${MTN}<div><h2>Profilo altimetrico</h2><p class="cap">Tocca due punti sulla mappa</p></div></div><p class="txt" id="pfm">Tocca il punto di partenza.</p><div class="acts"><button class="pill" id="pfx">Annulla</button></div>`);
+  document.getElementById('pfx').onclick=endProfile}
+function endProfile(){prof=null;document.body.classList.remove('mqon');gPf.selectAll('*').remove();closeCard()}
+function drawPf(){gPf.selectAll('*').remove();if(!prof||!cur)return;const ps=prof.pts.map(p=>cur.apply(PR(p)));
+  if(ps.length===2){const line=d3.geoInterpolate(prof.pts[0],prof.pts[1]);const pts=d3.range(0,1.0001,.02).map(t=>cur.apply(PR(line(t))));gPf.append('path').attr('d','M'+pts.map(p=>p.join(' ')).join('L'))}
+  ps.forEach((p,i)=>gPf.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',6).attr('class',i?'b':'a'))}
+const _upd5=update;update=function(){_upd5();if(prof)drawPf()};
+svg.node().addEventListener('click',async e=>{if(!prof||MQ)return;e.stopPropagation();e.preventDefault();if(prof.pts.length>=2)return;
+  const r=svg.node().getBoundingClientRect(),ll=PR.invert(cur.invert([e.clientX-r.left,e.clientY-r.top]));if(!ll||isNaN(ll[0]))return;prof.pts.push(ll);drawPf();
+  const m=document.getElementById('pfm');if(prof.pts.length===1){m.textContent='Ora tocca il punto di arrivo.';return}
+  m.textContent='Calcolo il profilo…';const dist=km(prof.pts[0],prof.pts[1]),N=80,line=d3.geoInterpolate(prof.pts[0],prof.pts[1]),pts=d3.range(N).map(i=>line(i/(N-1)));
+  try{if(!navigator.onLine)throw new Error('offline');const u=`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p=>p[1].toFixed(4)).join(',')}&longitude=${pts.map(p=>p[0].toFixed(4)).join(',')}`;
+    const j=await (await fetch(u)).json();if(!j.elevation)throw new Error('dati');showProfile(j.elevation.map(v=>Math.max(v,-500)),dist)}
+  catch(err){m.innerHTML='Non riesco a scaricare le quote: il profilo altimetrico ha bisogno di internet. Riprova quando sei online.'}},true);
+function showProfile(el,dist){const W_=320,H_=150,mx=Math.max(...el),mn=Math.min(0,...el),x=i=>8+i*(W_-16)/(el.length-1),y=v=>H_-18-(v-mn)/(mx-mn||1)*(H_-36);
+  const sea=mn<0?`<line x1="8" x2="${W_-8}" y1="${y(0)}" y2="${y(0)}" stroke="#7fb3d9" stroke-dasharray="3 3"/>`:'';
+  const area=`M${x(0)} ${H_-18}`+el.map((v,i)=>`L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('')+`L${x(el.length-1)} ${H_-18}Z`;const im=el.indexOf(mx);
+  document.getElementById('pfm').outerHTML=`<svg viewBox="0 0 ${W_} ${H_}" class="pfchart" role="img" aria-label="Profilo altimetrico"><path d="${area}" fill="#c4a58a" stroke="#7a4a24" stroke-width="1.5"/>${sea}<circle cx="${x(im)}" cy="${y(mx)}" r="3.5" fill="#c0392b"/><text x="${Math.min(x(im)+5,W_-70)}" y="${Math.max(12,y(mx)-6)}">${fmtN(Math.round(mx))} m</text><text x="8" y="${H_-4}">0 km</text><text x="${W_-8}" y="${H_-4}" text-anchor="end">${fmtN(Math.round(dist))} km</text></svg>
+  <dl style="margin-top:6px"><dt>Distanza</dt><dd class="num">${fmtN(Math.round(dist))} km</dd><dt>Punto più alto</dt><dd class="num">${fmtN(Math.round(mx))} m</dd><dt>Punto più basso</dt><dd class="num">${fmtN(Math.round(Math.min(...el)))} m</dd></dl><p class="meta">Quote: Open-Meteo (modello Copernicus DEM), 80 punti lungo la linea.</p>`;
+  document.querySelector('#cb .acts').innerHTML='<button class="pill" id="pfn">Nuovo profilo</button><button class="pill" id="pfx">Chiudi</button>';document.getElementById('pfn').onclick=startProfile;document.getElementById('pfx').onclick=endProfile;document.body.classList.remove('mqon')}
+
+// ---------- diario di viaggio ----------
+let TRIP={};try{TRIP=JSON.parse(localStorage.getItem('fwf-viaggi')||'{}')}catch(e){}
+const saveTrip=()=>{try{localStorage.setItem('fwf-viaggi',JSON.stringify(TRIP))}catch(e){}};
+function tripHTML(c){const s=TRIP[c];return`<div class="acts trip"><button class="pill" data-trip="v" aria-pressed="${s==='v'}">Ci sono stato</button><button class="pill" data-trip="w" aria-pressed="${s==='w'}">Voglio andarci</button></div>`}
+document.getElementById('cb').addEventListener('click',e=>{const b=e.target.closest('[data-trip]');if(!b||!lastCard||!lastCard.c)return;const c=lastCard.c,k=b.dataset.trip;
+  if(TRIP[c]===k)delete TRIP[c];else TRIP[c]=k;saveTrip();b.parentElement.outerHTML=tripHTML(c);if(theme==='viaggi')applyStyles()});
+
+// ---------- link a questa vista ----------
+function viewLink(){const[cw,ch]=size(),[x,y]=cur.invert([cw/2,ch/2]),k=(cur.k/.62).toFixed(2);const p=new URLSearchParams();p.set('v',`${x.toFixed(1)},${y.toFixed(1)},${k}`);
+  if(phys)p.set('m','fisica');if(theme)p.set('t',theme);const lc=lastCard&&card.classList.contains('on')?lastCard:null;
+  if(lc){if(lc.c)p.set('c',lc.c);else if(lc.peak)p.set('p',lc.peak.id);else if(lc.volc)p.set('p',lc.volc.id);else p.set('q',lc.n)}
+  return location.origin+location.pathname+'#'+p.toString()}
+async function shareView(){const u=viewLink();try{if(navigator.share&&mobile()){await navigator.share({title:'Fun with Flags',url:u});return}await navigator.clipboard.writeText(u);toast('Link copiato: incollalo dove vuoi.')}catch(e){prompt('Copia questo link:',u)}}
+function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2500)}
+async function applyHash(){const h=location.hash.slice(1);if(!h)return;const p=new URLSearchParams(h);
+  try{if(p.get('m')==='fisica')await setPhys(true);if(p.get('t'))setTheme(p.get('t'));
+    const v=(p.get('v')||'').split(',').map(Number);if(v.length===3&&v.every(n=>!isNaN(n))){const[cw,ch]=size(),k=v[2]*.62;svg.call(zoom.transform,d3.zoomIdentity.translate(cw/2,ch/2).scale(k).translate(-v[0],-v[1]))}
+    if(p.get('c')){const f=featOf(p.get('c'));if(f)openCard(f)}
+    else if(p.get('p')){await loadPhys();const o=PH.byId[p.get('p')]||PH.vById[p.get('p')];if(o){o.v?openVolc(o):openPeak(o)}}
+    else if(p.get('q')){const g=findGeo2(p.get('q').toLowerCase());if(g)g()}}catch(e){}}
+
+svg.append('defs').html('<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(192,57,43,.06)"/><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(192,57,43,.45)" stroke-width="1.5"/></pattern>');
+document.getElementById('bpro').onclick=startProfile;document.getElementById('bshare').onclick=shareView;
+document.getElementById('cb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareView()});
 document.getElementById('qx').onclick=endQuiz;
 
 if(mobile())document.getElementById('q').placeholder='Cerca…';
