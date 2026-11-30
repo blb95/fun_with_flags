@@ -79,6 +79,7 @@ body.phys .fl{opacity:.85}
 .rlab text{font:italic 600 13px Inter,sans-serif;fill:#5b3a1e;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px;stroke-linejoin:round;letter-spacing:.06em;cursor:pointer}
 .pkm path{fill:#7a4a24;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
 .pkm.star path{fill:#c0392b}
+.pkm.vol path{fill:#e8590c;stroke:#fff;stroke-width:1.2}
 .pkm{cursor:pointer}.pkm:hover path{fill:var(--hi)}
 .pkm .hitp{fill:transparent}
 .pkm text{font:600 12px Inter,sans-serif;fill:#2b1d12;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
@@ -88,7 +89,7 @@ body.phys .fl{opacity:.85}
 .plist button:hover{border-color:var(--ink)}
 .plist small{grid-column:1/-1;color:var(--mute);font-size:12px}
 .leg .tri{display:inline-block;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c0392b;margin-right:6px;vertical-align:-1px}
-.leg .tri.b{border-bottom-color:#7a4a24}
+.leg .tri.b{border-bottom-color:#7a4a24}.leg .tri.v{border-bottom-color:#e8590c}
 .fl rect{fill:none;stroke:rgba(0,0,0,.3);stroke-width:1}
 .co line{stroke:var(--mline);stroke-width:1.2;opacity:.75}
 .co circle.a{fill:var(--mline)}
@@ -309,7 +310,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
   <p class="meta" id="physmsg" hidden></p>
   <h3>Livelli <span class="lyw" id="lyw">della cartina politica</span></h3>
-  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
+  <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" data-ly="vol">Vulcani</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
   <p class="meta">Ogni cartina ricorda le sue scelte. Città e nomi compaiono man mano che ingrandisci.</p>
   <div id="physopt" hidden>
     <p class="meta" style="margin:8px 0 2px">Vette da mostrare</p>
@@ -593,8 +594,8 @@ document.getElementById('reg').addEventListener('change',e=>setReg(e.target.valu
 document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();go()});
 document.getElementById('q').addEventListener('change',go);
 function go(){const v=document.getElementById('q').value.trim().toLowerCase();if(!v||!F)return;
-  if(PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const p=PH.peaks.find(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v),r=!p&&PH.ranges.find(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v);
-    if(p||r){if(Q)endQuiz();p?openPeak(p):openRange(r);document.getElementById('q').blur();return}}
+  if(PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const p=PH.peaks.find(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v)||PH.volc.find(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v),r=!p&&PH.ranges.find(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v);
+    if(p||r){if(Q)endQuiz();p?(p.v?openVolc(p):openPeak(p)):openRange(r);document.getElementById('q').blur();return}}
   if(!F.some(f=>!f.g&&f.n.toLowerCase()===v)){const g=findGeo2(v);if(g){if(Q)endQuiz();g();document.getElementById('q').blur();return}}
   if(!PH&&!F.some(f=>!f.g&&f.n.toLowerCase()===v)){loadPhys().then(()=>{if(PH.peaks.some(p=>p.n.toLowerCase()===v||p.en.toLowerCase()===v)||PH.ranges.some(r=>r.n.toLowerCase()===v||r.en.toLowerCase()===v))go()}).catch(()=>{})}
   const f=F.find(f=>!f.g&&f.s&&f.n.toLowerCase()===v)||F.find(f=>!f.g&&f.n.toLowerCase().startsWith(v));if(!f)return;
@@ -1116,13 +1117,15 @@ function answer(f){
 }
 
 // ---------- mappa fisica: rilievo, catene montuose e vette ----------
-let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,riv:true,des:false,mt:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,riv:true,des:true,mt:true}};
+let LAY={pol:{fl:true,cap:true,city:false,cn:true,wat:true,riv:true,des:false,mt:false,vol:false},fis:{fl:false,cap:false,city:false,cn:true,wat:true,riv:true,des:true,mt:true,vol:true}};
 try{const sv=JSON.parse(localStorage.getItem('fwf-livelli')||'{}');for(const k of['pol','fis'])Object.assign(LAY[k],sv[k]||{})}catch(e){}
 const L=()=>LAY[phys?'fis':'pol'];
-function syncLy(){document.querySelectorAll('#lys [data-ly]').forEach(b=>{b.setAttribute('aria-pressed',String(!!L()[b.dataset.ly]));if(b.dataset.ly==='mt')b.hidden=!phys});document.getElementById('lyw').textContent=phys?'della cartina fisica':'della cartina politica'}
+function syncLy(){document.querySelectorAll('#lys [data-ly]').forEach(b=>{b.setAttribute('aria-pressed',String(!!L()[b.dataset.ly]));if(b.dataset.ly==='mt'||b.dataset.ly==='vol')b.hidden=!phys});document.getElementById('lyw').textContent=phys?'della cartina fisica':'della cartina politica'}
 document.getElementById('lys').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const k=b.dataset.ly;L()[k]=!L()[k];try{localStorage.setItem('fwf-livelli',JSON.stringify(LAY))}catch(e){}
   syncLy();if(k==='mt')gRng.style('display',phys&&L().mt?null:'none');if(k==='fl')applyStyles();else layout()});
 let phys=false,PH=null,PHL=null,physSet='',pkLayout=[];
+// vulcani
+const VOLC=`<svg viewBox="0 0 64 48" class="mtn" aria-hidden="true"><path d="M4 46 24 12h16l20 34z" fill="#8a5a33"/><path d="M24 12h16l-4 8h-8z" fill="#e8590c"/><circle cx="30" cy="6" r="4" fill="#9aa4ad"/><circle cx="37" cy="3" r="3" fill="#b8c0c7"/></svg>`;
 const gRel=root.insert('image',':first-child').attr('class','relief').attr('preserveAspectRatio','none').style('display','none');
 const gRng=root.insert('g','.night').attr('class','rng').style('display','none');
 // tasselli del rilievo: più dettaglio quando si ingrandisce
@@ -1144,11 +1147,11 @@ function updateTiles(){if(!phys||!TI||!cur){gTl.style('display','none');return}g
   prune()}
 const gRl=svg.insert('g','.mk').attr('class','rlab'),gPk=svg.insert('g','.mk').attr('class','pk');
 const fmtM=e=>fmtN(e)+' m';
-function loadPhys(){if(PHL)return PHL;PHL=fetch('phys/phys.json').then(r=>r.json()).then(d=>{PH=d;PH.byId=Object.fromEntries(d.peaks.map(p=>[p.id,p]));PH.rById=Object.fromEntries(d.ranges.map(r=>[r.id,r]));
+function loadPhys(){if(PHL)return PHL;PHL=fetch('phys/phys.json').then(r=>r.json()).then(d=>{PH=d;PH.byId=Object.fromEntries(d.peaks.map(p=>[p.id,p]));(d.volc=d.volc||[]).forEach(v=>v.v=1);PH.vById=Object.fromEntries(d.volc.map(v=>[v.id,v]));PH.rById=Object.fromEntries(d.ranges.map(r=>[r.id,r]));
   gRel.attr('href',mobile()?'phys/relief-m.webp':'phys/relief.webp').attr('x',0).attr('y',0).attr('width',W).attr('height',H);
   gRng.selectAll('path').data(d.ranges).join('path').attr('d',r=>r.d).on('click',(e,r)=>{if(Q)return;openRange(r)})
     .on('pointermove',(e,r)=>{if(!hideNames&&e.pointerType!=='touch'){tip.innerHTML=`<span>${esc(r.n)}<small>catena montuosa</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}}).on('pointerleave',hideTip);
-  const dl=document.getElementById('names');dl.insertAdjacentHTML('beforeend',d.peaks.filter(p=>p.e>=3000||p.cq).map(p=>`<option value="${esc(p.n)}">`).join('')+d.ranges.map(r=>`<option value="${esc(r.n)}">`).join(''));
+  const dl=document.getElementById('names');dl.insertAdjacentHTML('beforeend',d.peaks.filter(p=>p.e>=3000||p.cq).concat(d.volc.filter(v=>v.cq||v.lk==='dal 1964 a oggi')).map(p=>`<option value="${esc(p.n)}">`).join('')+d.ranges.map(r=>`<option value="${esc(r.n)}">`).join(''));
   return d}).catch(()=>{PHL=null;throw new Error('phys')});return PHL}
 async function setPhys(on){
   if(on){try{await loadPhys()}catch(e){alertTools('Non riesco a caricare la mappa fisica. Controlla la connessione e riprova.');return}}
@@ -1160,37 +1163,38 @@ function alertTools(t){const el=document.getElementById('physmsg');if(el){el.tex
 function pkVisible(p){if(p.off)return false;if(physSet==='o8'&&!p.o8)return false;if(physSet==='s7'&&!p.s7)return false;if(physSet==='hp'&&!p.hp)return false;
   if(reg!=='all'&&!(p.cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(reg)}))return false;return true}
 function layoutPeaks(){updateTiles();
-  gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q||MQ||!L().mt)return;
+  gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q||MQ||(!L().mt&&!L().vol))return;
   const[cw,ch]=size(),pad=30,inV=(x,y)=>x>-pad&&x<cw+pad&&y>-pad&&y<ch+pad;
   // catene: nome sulle più grandi visibili, senza sovrapposizioni
   const lab=[];
   for(const r of PH.ranges.slice().sort((a,b)=>(a.sr-b.sr)||((b.b[2]-b.b[0])-(a.b[2]-a.b[0])))){
-    if(hideNames)break;const w=(r.b[2]-r.b[0])*cur.k,[x,y]=cur.apply([r.x,r.y]);if(w<60||!inV(x,y))continue;
+    if(hideNames||!L().mt)break;const w=(r.b[2]-r.b[0])*cur.k,[x,y]=cur.apply([r.x,r.y]);if(w<60||!inV(x,y))continue;
     const fs=Math.max(11,Math.min(15,10+w/90)),tw=r.n.length*fs*.55,box=[x-tw/2,y-fs,x+tw/2,y+4];
     if(lab.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;lab.push(box);
     gRl.append('text').property('__box',box).attr('x',x).attr('y',y).attr('font-size',fs).attr('text-anchor','middle').text(r.n).datum(r).on('click',(e,d)=>openRange(d))}
   // vette: le più alte per prime, distanza minima tra i triangoli
-  const all=physSet!=='',zk=cur.k/.62,md=Math.max(14,34-9*Math.log2(zk)),kept=[],rank=p=>p.e+(p.o8||p.s7||p.cq?3000:0);
-  for(const p of PH.peaks.filter(pkVisible).sort((a,b)=>rank(b)-rank(a))){const[x,y]=cur.apply([p.x,p.y]);if(!inV(x,y))continue;
+  const all=physSet!=='',zk=cur.k/.62,md=Math.max(14,34-9*Math.log2(zk)),kept=[],rank=p=>(p.e||0)+(p.o8||p.s7||p.cq?3000:0)-(p.v?400:0);
+  const cand=(L().mt?PH.peaks.filter(pkVisible):[]).concat(L().vol&&!all?(PH.volc||[]).filter(pkVisible):[]);
+  for(const p of cand.sort((a,b)=>rank(b)-rank(a))){const[x,y]=cur.apply([p.x,p.y]);if(!inV(x,y))continue;
     if(!all&&kept.some(k=>Math.abs(k.sx-x)<md&&Math.abs(k.sy-y)<md))continue;kept.push({p,sx:x,sy:y});if(kept.length>400)break}
   pkLayout=kept;
-  const g=gPk.selectAll('g').data(kept).join('g').attr('class',d=>'pkm'+(d.p.o8||d.p.s7||d.p.hp?' star':''));
+  const g=gPk.selectAll('g').data(kept).join('g').attr('class',d=>'pkm'+(d.p.v?' vol':d.p.o8||d.p.s7||d.p.hp?' star':''));
   g.append('path');g.append('circle').attr('class','hitp').attr('r',12);
-  g.on('click',(e,d)=>{e.stopPropagation();if(Q)return;openPeak(d.p)}).on('pointermove',(e,d)=>{if(hideNames||e.pointerType==='touch')return;tip.innerHTML=`<span>${esc(d.p.n)}<small>${fmtM(d.p.e)}</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}).on('pointerleave',hideTip);
+  g.on('click',(e,d)=>{e.stopPropagation();if(Q)return;d.p.v?openVolc(d.p):openPeak(d.p)}).on('pointermove',(e,d)=>{if(hideNames||e.pointerType==='touch')return;tip.innerHTML=`<span>${esc(d.p.n)}<small>${d.p.v?'vulcano · ':''}${d.p.e?fmtM(d.p.e):''}</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}).on('pointerleave',hideTip);
   // etichette solo dove c'è spazio
   const boxes=[],maxL=Math.round(14+22*Math.log2(zk));let nl=0;
-  for(const d of kept){if(nl>=maxL)break;const t=`${d.p.n} ${fmtM(d.p.e)}`,tw=t.length*6.3,box=[d.sx+8,d.sy-12,d.sx+8+tw,d.sy+4];
+  for(const d of kept){if(nl>=maxL)break;if(d.p.v&&!d.p.cq&&zk<6)continue;const t=d.p.e?`${d.p.n} ${fmtM(d.p.e)}`:d.p.n,tw=t.length*6.3,box=[d.sx+8,d.sy-12,d.sx+8+tw,d.sy+4];
     if(boxes.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;boxes.push(box);d.lab=t;nl++}
   // nomi delle catene dove restano liberi
   gRl.selectAll('text').each(function(){const b=this.__box;if(boxes.some(x=>!(b[2]<x[0]||b[0]>x[2]||b[3]<x[1]||b[1]>x[3])))this.remove()});
   placePeaks()}
 function placePeaks(){if(!phys||!PH)return;
   gPk.selectAll('g').each(function(d){const[x,y]=cur.apply([d.p.x,d.p.y]),s=6+6*Math.min(1,d.p.e/8849);
-    const g=d3.select(this);g.select('path').attr('d',`M${x} ${y-s}L${x+s*.9} ${y+s*.6}L${x-s*.9} ${y+s*.6}Z`);g.select('circle').attr('cx',x).attr('cy',y);
+    const g=d3.select(this);g.select('path').attr('d',d.p.v?`M${x-6} ${y+5}L${x-2.2} ${y-5}L${x+2.2} ${y-5}L${x+6} ${y+5}Z`:`M${x} ${y-s}L${x+s*.9} ${y+s*.6}L${x-s*.9} ${y+s*.6}Z`);g.select('circle').attr('cx',x).attr('cy',y);
     let t=g.select('text');if(d.lab&&!hideNames){if(t.empty())t=g.append('text');t.attr('x',x+9).attr('y',y+4).text(d.lab)}else t.remove()})}
 const _upd=update;update=function(){_upd();if(phys&&PH){placePeaks();gRl.selectAll('text').each(function(r){const[x,y]=cur.apply([r.x,r.y]);this.setAttribute('x',x);this.setAttribute('y',y)})}};
 const _leg=renderLegend;renderLegend=function(){_leg();if(!phys||theme)return;const L=document.getElementById('legend'),sw=c=>`<i class="sw" style="background:${c}"></i>`;
-  L.innerHTML=`<b>Altitudine (indicativa)</b><div class="leg">${[['#7fb497','pianure'],['#d6cfb0','colline e altopiani'],['#c4a58a','montagne'],['#eceef3','alte quote e ghiacciai']].map(([c,t])=>`<span>${sw(c)}${t}</span>`).join('')}<span><i class="tri"></i>vetta celebre</span><span><i class="tri b"></i>altra vetta</span></div>`;
+  L.innerHTML=`<b>Altitudine (indicativa)</b><div class="leg">${[['#7fb497','pianure'],['#d6cfb0','colline e altopiani'],['#c4a58a','montagne'],['#eceef3','alte quote e ghiacciai']].map(([c,t])=>`<span>${sw(c)}${t}</span>`).join('')}<span><i class="tri"></i>vetta celebre</span><span><i class="tri b"></i>altra vetta</span><span><i class="tri v"></i>vulcano attivo</span></div>`;
   L.style.display=tools.classList.contains('on')?'none':'block'};
 const _th=setTheme;setTheme=function(v){if(v&&phys){phys=false;document.body.classList.remove('phys');toggle('mp0',true);toggle('mp1',false);gRel.style('display','none');gRng.style('display','none');document.getElementById('physopt').hidden=true;syncLy()}_th(v)};
 const _lay=layout;layout=function(){_lay();layoutPeaks()};
@@ -1203,7 +1207,7 @@ function openPeak(p){if(!phys)setPhys(true);lastCard={c:null,n:p.n,peak:p};
   const r=p.r&&PH.rById[p.r];
   let h=`<div class="ch">${MTN}<div><h2>${esc(p.n)}</h2><p class="cap"><b>${fmtM(p.e)}</b>${r?` · ${esc(r.n)}`:''}</p>${p.en&&p.en!==p.n?`<p class="nn">Nome internazionale: ${esc(p.en)}</p>`:''}</div></div>`;
   const tg=tagHTML(p);if(tg)h+=`<div style="margin-top:8px">${tg}</div>`;
-  h+=`<dl style="margin-top:10px"><dt>Altitudine</dt><dd class="num">${fmtM(p.e)}</dd>
+  h+=`<dl style="margin-top:10px"><dt>Altitudine</dt><dd class="num">${fmtM(p.e)}</dd>${p.vt?`<dt>Vulcano</dt><dd>${esc(p.vt)}${p.vl?`, ultima eruzione ${esc(p.vl)}`:''}</dd>`:''}
   ${r?`<dt>Catena</dt><dd><button class="lnk" data-rng="${esc(r.id)}">${esc(r.n)}</button></dd>`:''}
   ${p.sa?`<dt>Prima salita</dt><dd>${esc(p.sa)}</dd>`:''}
   <dt>Coordinate</dt><dd class="num">${Math.abs(p.ll[1]).toFixed(2)}° ${p.ll[1]>=0?'N':'S'}, ${Math.abs(p.ll[0]).toFixed(2)}° ${p.ll[0]>=0?'E':'O'}</dd>
@@ -1213,6 +1217,14 @@ function openPeak(p){if(!phys)setPhys(true);lastCard={c:null,n:p.n,peak:p};
   if(p.off)h+=`<p class="meta">Si trova in Antartide, fuori dalla nostra mappa.</p>`;
   document.getElementById('cb').innerHTML=h;card.classList.add('on');qp.classList.remove('on');document.body.classList.add('sheet');if(mobile()){tools.classList.remove('on');if(typeof closeChat==='function'&&chatEl.classList.contains('on'))closeChat()}
   if(!p.off)setTimeout(()=>zoomPeak(p),30)}
+function openVolc(v){if(!phys)setPhys(true);lastCard={c:null,n:v.n,volc:v};
+  let h=`<div class="ch">${VOLC}<div><h2>${esc(v.n)}</h2><p class="cap">Vulcano${v.e?` · <b>${fmtM(v.e)}</b>`:''}</p>${v.en&&v.en!==v.n?`<p class="nn">Nome internazionale: ${esc(v.en)}</p>`:''}</div></div>`;
+  h+=`<dl style="margin-top:10px"><dt>Tipo</dt><dd>${esc(v.ty)}</dd>${v.e?`<dt>Altitudine</dt><dd class="num">${fmtM(v.e)}</dd>`:''}${v.lk?`<dt>Ultima eruzione</dt><dd>${esc(v.lk)}</dd>`:''}
+  <dt>Coordinate</dt><dd class="num">${Math.abs(v.ll[1]).toFixed(2)}° ${v.ll[1]>=0?'N':'S'}, ${Math.abs(v.ll[0]).toFixed(2)}° ${v.ll[0]>=0?'E':'O'}</dd></dl>`;
+  if(v.cc&&v.cc.length)h+=`<p class="meta" style="margin:4px 0 2px">Si trova in:</p><div class="chips">${v.cc.map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}</div>`;
+  if(v.cq)h+=`<p class="txt">${esc(v.cq)}</p>`;
+  h+=`<p class="meta">Date delle eruzioni: Global Volcanism Program (Smithsonian).</p>`;
+  document.getElementById('cb').innerHTML=h;card.classList.add('on');qp.classList.remove('on');document.body.classList.add('sheet');if(mobile())tools.classList.remove('on');setTimeout(()=>zoomPeak(v),30)}
 function openRange(r){if(!phys)setPhys(true);lastCard={c:null,n:r.n,range:r};
   const ps=PH.peaks.filter(p=>p.r===r.id).sort((a,b)=>b.e-a.e),top=ps[0];
   let h=`<div class="ch">${MTN}<div><h2>${esc(r.n)}</h2><p class="cap">Catena montuosa${top?` · vetta più alta <b>${fmtM(top.e)}</b>`:''}</p>${r.en&&r.en!==r.n?`<p class="nn">Nome internazionale: ${esc(r.en)}</p>`:''}</div></div>`;
@@ -1422,13 +1434,13 @@ document.getElementById('qx').addEventListener('click',e=>{if(MQ){e.stopImmediat
 let GIX=null;
 const gnv=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(' ').filter(w=>w).join(' ');
 function geoIndex(){if(GIX||!G2)return GIX;const ix=[];const nv=gnv;
-  const add=(name,type,o)=>{const k=nv(name);if(k.length<3&&!/\d/.test(k))return;ix.push({k,type,o});
+  const add=(name,type,o)=>{const k=nv(name);if((k.length<3&&!/\d/.test(k))||['vulcano','monte','lago','mare','deserto'].includes(k))return;ix.push({k,type,o});
     const st=k.replace(/^(monte|monti|lago|lago di|lago del|lago dei|fiume|deserto|deserto del|deserto di|deserto dei|mar|mare|mare di|mar di|oceano|golfo|golfo di|gora|mount|catena) /,'');if(st!==k&&st.length>=4)ix.push({k:st,type,o,short:1})};
-  if(PH){PH.peaks.filter(p=>p.cq||p.o8||p.s7||p.hp||p.e>=4000).forEach(p=>{add(p.n,'peak',p);if(p.en)add(p.en,'peak',p)});PH.ranges.forEach(r=>add(r.n,'range',r))}
+  if(PH){PH.peaks.filter(p=>p.cq||p.o8||p.s7||p.hp||p.e>=4000).forEach(p=>{add(p.n,'peak',p);if(p.en)add(p.en,'peak',p)});PH.volc.forEach(v=>{add(v.n,'volc',v);if(v.en!==v.n)add(v.en,'volc',v)});PH.ranges.forEach(r=>add(r.n,'range',r))}
   G2.lakesN.forEach(l=>add(l.n,'lake',l));G2.rivers.filter(r=>r.len||r.sr<=4).forEach(r=>add(r.n,'river',r));G2.deserts.forEach(d=>add(d.n,'desert',d));
   G2.seas.filter(s=>s.key||s.sr<=2).forEach(s=>add(s.n,'sea',s));G2.capList.forEach(c=>add(c.n,'city',c));G2.cityList.filter(c=>c.p>=5e5).forEach(c=>add(c.n,'city',c));
   ix.sort((a,b)=>b.k.length-a.k.length);if(PH)GIX=ix;return ix}
-const TYPEW={peak:/\b(monte|montagna|vetta|cima|picco|ottomila|alto|alta|scalat|salit)/,lake:/\blag(o|hi)\b/,river:/\bfium|\bsfoci|\blung[oa]\b/,desert:/\bdesert/,sea:/\b(mare|mar|oceano|golfo|baia)\b/,city:/\b(citta|abitant|ore|ora)\b/,range:/\b(catena|catene|monti|cordigliera)\b/};
+const TYPEW={volc:/\bvulcan|\berutt|\beruzion/,peak:/\b(monte|montagna|vetta|cima|picco|ottomila|alto|alta|scalat|salit)/,lake:/\blag(o|hi)\b/,river:/\bfium|\bsfoci|\blung[oa]\b/,desert:/\bdesert/,sea:/\b(mare|mar|oceano|golfo|baia)\b/,city:/\b(citta|abitant|ore|ora)\b/,range:/\b(catena|catene|monti|cordigliera)\b/};
 function geoFind(q){const ix=geoIndex();if(!ix)return null;const ql=gnv(q),s=' '+ql+' ';
   const hits=ix.filter(e=>s.includes(' '+e.k+' '));if(!hits.length)return null;
   const typed=hits.find(h=>TYPEW[h.type]&&TYPEW[h.type].test(ql)&&!h.short)||hits.find(h=>TYPEW[h.type]&&TYPEW[h.type].test(ql));
@@ -1462,10 +1474,15 @@ function geoQuick(q){const ql=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>q
   if(has('profond')&&has('punto','fossa','mare','oceano','mondo')&&!has(' lag')){const d=G2.deeps.slice().sort((a,b)=>b.dd-a.dd)[0];return R(`Il punto più profondo degli oceani è il <b>Challenger Deep</b>, nella Fossa delle Marianne: circa ${fmtN(d.dd)} m sotto il livello del mare. L'Everest ci starebbe dentro con oltre 2 km d'acqua sopra.`,()=>openDeep(d))}
   if(has('ottomila')&&PH){const l=PH.peaks.filter(p=>p.o8).sort((a,b)=>b.e-a.e);return R(`Gli ottomila sono 14, tutti tra Himalaya e Karakorum: ${esc(l.map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}.`,()=>{if(!phys)setPhys(true);physSet='o8';document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set==='o8'));renderPhysList();layout();zoomToBox([PH.byId[l[0].id].x-60,PH.byId[l[0].id].y-40,PH.byId[l[0].id].x+60,PH.byId[l[0].id].y+40])})}
   if(has('seven summit','sette vette','sette cime')&&PH){const l=PH.peaks.filter(p=>p.s7).sort((a,b)=>b.e-a.e);return R(`Le Seven Summits sono le vette più alte di ogni continente: ${esc(l.map(p=>`${p.n} (${fmtN(p.e)} m)`).join(', '))}.`,()=>{if(!phys)setPhys(true);physSet='s7';document.querySelectorAll('#pset [data-set]').forEach(x=>x.classList.toggle('on',x.dataset.set==='s7'));renderPhysList();layout()})}
+  // vulcani attivi in un paese o continente
+  if(has('vulcan')&&PH&&(sc||has(' attiv'))&&!geoFind(q)){const l=PH.volc.filter(v=>v.lk==='dal 1964 a oggi'&&inScope(v.cc,sc,v)).sort((a,b)=>(b.cq?1:0)-(a.cq?1:0)||(b.e||0)-(a.e||0));const pk=PH.peaks.filter(p=>p.vt&&p.vl==='dal 1964 a oggi'&&inScope(p.cc,sc,p));const all=pk.map(p=>p.n).concat(l.map(v=>v.n));
+    if(all.length)return R(`Vulcani con eruzioni dal 1964 a oggi ${scopeTxt(sc)}: ${all.length>12?`${all.length}, tra cui `:''}<b>${esc(all.slice(0,12).join(', '))}</b>. Te li ho mostrati sulla mappa fisica.`,()=>{if(!phys)setPhys(true);if(!L().vol){L().vol=true;syncLy()}const t=l[0]||pk[0];if(t)zoomToBox(sc&&sc.c?featOf(sc.c).b:sc?R[sc.z]:[t.x-80,t.y-50,t.x+80,t.y+50])},sc&&sc.c?[sc.c]:[]);
+    return R(`Non conosco vulcani con eruzioni recenti ${scopeTxt(sc)}.`)}
   // un luogo preciso
   const h=geoFind(q);if(!h)return null;const o=h.o;
   switch(h.type){
-    case'peak':{const r=o.r&&PH.rById[o.r];return R(`<b>${esc(o.n)}</b>: ${fmtN(o.e)} m${r?`, catena ${esc(r.n)}`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.sa&&has('salit','scalat','prim')?` Prima salita: ${esc(o.sa)}.`:''}${o.cq?' '+esc(o.cq):''}`,()=>openPeak(o),o.cc||[])}
+    case'peak':{const r=o.r&&PH.rById[o.r];return R(`<b>${esc(o.n)}</b>: ${fmtN(o.e)} m${r?`, catena ${esc(r.n)}`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.sa&&has('salit','scalat','prim')?` Prima salita: ${esc(o.sa)}.`:''}${o.vt?` È un vulcano (${esc(o.vt)})${o.vl?`: ultima eruzione ${esc(o.vl)}`:''}.`:''}${o.cq?' '+esc(o.cq):''}`,()=>openPeak(o),o.cc||[])}
+    case'volc':return R(`<b>${esc(o.n)}</b>: ${esc(o.ty)}${o.e?`, ${fmtN(o.e)} m`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}${o.lk?`. Ultima eruzione: ${esc(o.lk)}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openVolc(o),o.cc||[])
     case'range':{const ps=PH.peaks.filter(p=>p.r===o.id).sort((a,b)=>b.e-a.e);return R(`<b>${esc(o.n)}</b>: catena montuosa${o.cc.length?` tra ${esc(listCC(o.cc))}`:''}.${ps[0]?` La vetta più alta è ${esc(ps[0].n)}, ${fmtN(ps[0].e)} m.`:''}`,()=>openRange(o),o.cc)}
     case'lake':return R(`<b>${esc(o.n)}</b>: ${o.a?`${fmtN(o.a)} km²`:`circa ${fmtN(Math.round(o.ac/10)*10||o.ac)} km²`}${o.dp?`, profondo fino a ${fmtN(o.dp)} m`:''}${o.cc&&o.cc.length?`, ${esc(inTra(o.cc))}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openLake(o),o.cc||[])
     case'river':return R(`<b>${esc(o.n)}</b>: ${o.len?`circa ${fmtN(o.len)} km`:'fiume'}${o.to?`, sfocia in ${esc(o.to)}`:''}${o.cc&&o.cc.length?`; attraversa ${esc(listCC(o.cc))}`:''}.${o.cq?' '+esc(o.cq):''}`,()=>openRiver(o),o.cc||[])
