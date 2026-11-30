@@ -13,7 +13,7 @@ Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, o
 - **Aprire la scheda di un paese**: capitale, nome nella lingua locale, ora locale, abitanti, superficie con un confronto italiano, densità, lingue, moneta, lato di guida, prefisso, dominio, confinanti, significato della bandiera, bandiere simili da non confondere, punto più alto e una curiosità.
 - **Dati in tempo reale** (con connessione): meteo nella capitale e cambio della moneta locale con l'euro.
 - **Confrontare due paesi**, misurare la distanza tra due capitali e trascinare la **sagoma in dimensione reale** di un paese sopra un altro.
-- **Mappa fisica** (Esplora → *Tipo di mappa*): rilievo con legenda delle altitudini, le principali catene montuose con il nome e oltre 600 vette segnate da triangoli. Ogni catena e ogni vetta ha la sua scheda (altitudine, catena, paesi, coordinate e, per le più famose, prima salita e curiosità). Raccolte pronte: i 14 ottomila, le Seven Summits e il punto più alto di ogni paese. Le bandiere sono spente di default e si riaccendono con un tasto; vette e catene si cercano anche dalla barra di ricerca.
+- **Mappa fisica** (Esplora → *Tipo di mappa*): rilievo con legenda delle altitudini (diviso in tasselli che si caricano più definiti quando ingrandisci), le principali catene montuose con il nome e oltre 600 vette segnate da triangoli. Ogni catena e ogni vetta ha la sua scheda (altitudine, catena, paesi, coordinate e, per le più famose, prima salita e curiosità). Raccolte pronte: i 14 ottomila, le Seven Summits e il punto più alto di ogni paese. Le bandiere sono spente di default e si riaccendono con un tasto; vette e catene si cercano anche dalla barra di ricerca.
 - **Giorno e notte**: l'ombra della notte sulla mappa, aggiornata ogni minuto.
 - **Mappe a tema**: ora locale adesso, abitanti, densità, superficie, euro, lato di guida, mare e confini, lingue ufficiali.
 - **Filtri sulle bandiere**: per colore, simbolo (stella, mezzaluna, croce, sole, animale, Union Jack, triangolo) e disegno.
@@ -31,7 +31,7 @@ Dopo la prima apertura funziona anche senza internet (tranne meteo e cambi). La 
 
 ## Come è fatta
 
-Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `geo2.json` (città, laghi, mari e oceani), `flags/` (bandiere SVG), `phys/` (rilievo, catene e vette della mappa fisica), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
+Sito statico, senza server né build (l'assistente Qwen3 gira in un Web Worker, `globy-worker.js`, e richiede un browser con WebGPU: Chrome/Edge recenti, Safari su iOS 26 o macOS 26): `index.html` (HTML, CSS e JavaScript), `map.json` (confini, dati e testi), `geo2.json` (città, laghi, mari e oceani), `flags/` (bandiere SVG), `phys/` (rilievo, tasselli del rilievo in `phys/t/`, catene e vette della mappa fisica), [d3](https://d3js.org) in `vendor/`, e un service worker (`sw.js`) che salva tutto per l'uso offline. Si pubblica così com'è con GitHub Pages.
 
 ## Fonti dei dati
 

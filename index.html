@@ -1077,6 +1077,23 @@ function answer(f){
 let phys=false,physFlags=false,PH=null,PHL=null,physSet='',pkLayout=[];
 const gRel=root.insert('image',':first-child').attr('class','relief').attr('preserveAspectRatio','none').style('display','none');
 const gRng=root.insert('g','.night').attr('class','rng').style('display','none');
+// tasselli del rilievo: più dettaglio quando si ingrandisce
+const gTl=root.insert('g',()=>gRel.node().nextSibling).attr('class','relief').style('display','none');let TI=null,TIL=null;
+function loadTiles(){if(!TIL)TIL=fetch('phys/t/index.json').then(r=>r.json()).then(d=>{TI=d;TI.lv.forEach(l=>l.set=new Set(l.have));return d}).catch(()=>{TIL=null});return TIL}
+function updateTiles(){if(!phys||!TI||!cur){gTl.style('display','none');return}gTl.style('display',null);
+  const need=cur.k*(devicePixelRatio||1),baseP=mobile()?2:3;
+  let li=-1;if(need>baseP*1.15){li=TI.lv.findIndex(l=>l.ppu>=need*.8);if(li<0)li=TI.lv.length-1}
+  const[cw,ch]=size(),[x0,y0]=cur.invert([0,0]),[x1,y1]=cur.invert([cw,ch]);
+  const want=new Set();
+  if(li>=0){const L=TI.lv[li],u=TI.ts/L.ppu;for(let j=Math.max(0,Math.floor(y0/u));j<=Math.min(L.ny-1,Math.floor(y1/u));j++)for(let i=Math.max(0,Math.floor(x0/u));i<=Math.min(L.nx-1,Math.floor(x1/u));i++)if(L.set.has(j*L.nx+i))want.add(li+'/'+i+'_'+j)}
+  // tieni i tasselli già caricati finché i nuovi non sono pronti, poi togli quelli fuori vista
+  const have=new Set();gTl.selectAll('image').each(function(){have.add(this.dataset.k)});
+  for(const k of want)if(!have.has(k)){const[l,ij]=k.split('/'),[i,j]=ij.split('_').map(Number),L=TI.lv[+l],u=TI.ts/L.ppu;
+    const im=gTl.append('image').attr('data-k',k).attr('data-l',l).attr('x',i*u).attr('y',j*u).attr('width',u+.05).attr('height',u+.05).attr('preserveAspectRatio','none').style('opacity',0);
+    im.on('load',function(){d3.select(this).style('opacity',1);prune()}).attr('href',`phys/t/${k}.webp`)}
+  function prune(){gTl.selectAll('image').filter(function(){return !want.has(this.dataset.k)&&(li<0||+this.dataset.l!==li)}).each(function(){const ok=[...want].every(k=>{const n=gTl.select(`image[data-k="${k}"]`).node();return n&&n.style.opacity==='1'});if(ok||li<0)this.remove()})}
+  gTl.selectAll('image').sort((a,b)=>0);gTl.selectAll('image').each(function(){if(+this.dataset.l===li)this.parentNode.appendChild(this)});
+  prune()}
 const gRl=svg.insert('g','.mk').attr('class','rlab'),gPk=svg.insert('g','.mk').attr('class','pk');
 const fmtM=e=>fmtN(e)+' m';
 function loadPhys(){if(PHL)return PHL;PHL=fetch('phys/phys.json').then(r=>r.json()).then(d=>{PH=d;PH.byId=Object.fromEntries(d.peaks.map(p=>[p.id,p]));PH.rById=Object.fromEntries(d.ranges.map(r=>[r.id,r]));
@@ -1087,14 +1104,14 @@ function loadPhys(){if(PHL)return PHL;PHL=fetch('phys/phys.json').then(r=>r.json
   return d}).catch(()=>{PHL=null;throw new Error('phys')});return PHL}
 async function setPhys(on){
   if(on){try{await loadPhys()}catch(e){alertTools('Non riesco a caricare la mappa fisica. Controlla la connessione e riprova.');return}}
-  phys=on;document.body.classList.toggle('phys',on);toggle('mp0',!on);toggle('mp1',on);
+  phys=on;document.body.classList.toggle('phys',on);if(on)loadTiles().then(updateTiles);toggle('mp0',!on);toggle('mp1',on);
   gRel.style('display',on?null:'none');gRng.style('display',on?null:'none');
   if(on&&theme)setTheme('');
   document.getElementById('physopt').hidden=!on;renderPhysList();applyStyles();renderLegend()}
 function alertTools(t){const el=document.getElementById('physmsg');if(el){el.textContent=t;el.hidden=false}}
 function pkVisible(p){if(p.off)return false;if(physSet==='o8'&&!p.o8)return false;if(physSet==='s7'&&!p.s7)return false;if(physSet==='hp'&&!p.hp)return false;
   if(reg!=='all'&&!(p.cc||[]).some(c=>{const f=F.find(x=>x.c===c&&!x.g);return f&&f.rg.includes(reg)}))return false;return true}
-function layoutPeaks(){
+function layoutPeaks(){updateTiles();
   gPk.selectAll('*').remove();gRl.selectAll('*').remove();pkLayout=[];if(!phys||!PH||Q)return;
   const[cw,ch]=size(),pad=30,inV=(x,y)=>x>-pad&&x<cw+pad&&y>-pad&&y<ch+pad;
   // catene: nome sulle più grandi visibili, senza sovrapposizioni
