@@ -25,6 +25,15 @@
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--msea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
 #map{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#globe{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 45%,#f4f8fb 0,#dde9f2 60%,#c9dbe8 100%)}
+#globe[hidden]{display:none}
+body.globe #map{visibility:hidden}
+#globe .gc{stroke:#a38c72;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
+#globe .gc:hover{fill:#fff1c9!important}
+#globe .ggrat{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.6}
+#globe .gnight{fill:#0a1430;opacity:.13;pointer-events:none}
+#globe .gshade,#globe .ghalo{pointer-events:none}
+#globe .gflags image{cursor:pointer;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
 #map:active{cursor:grabbing}
 .c{fill:var(--mland);stroke:var(--medge);stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .c.t{fill:var(--mterr)}
@@ -291,6 +300,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 </head>
 <body>
 <svg id="map" aria-label="Mappa del mondo con le bandiere"></svg>
+<svg id="globe" hidden aria-label="Mappamondo da far girare"></svg>
 <p id="msg">Carico la mappa…</p>
 <header>
   <div class="title"><h1>Fun with Flags</h1><p>Trascina per spostarti, rotellina o pizzico per lo zoom, clic su un paese per la scheda</p></div>
@@ -318,7 +328,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
   <button class="x" id="tx" aria-label="Chiudi">×</button>
   <h3>Tipo di mappa</h3>
-  <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
+  <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button><button type="button" class="pill" id="mp2" aria-pressed="false">Globo</button></div>
   <p class="meta" id="physmsg" hidden></p>
   <h3>Livelli <span class="lyw" id="lyw">della cartina politica</span></h3>
   <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="adm">Regioni e stati</button><button type="button" class="pill" data-ly="dsp">Confini contesi</button><button type="button" class="pill" data-ly="rec">Record della natura</button><button type="button" class="pill" data-ly="cli">Fasce climatiche</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" data-ly="vol">Vulcani</button><button type="button" class="pill" id="bn" aria-pressed="true">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
@@ -383,6 +393,34 @@ function fit(){
   return base;
 }
 
+// ---------- mappa infinita: il mondo si ripete verso est e verso ovest ----------
+let WW=0,WCX=0,CWc=0;
+root.attr('id','wroot');
+const gClones=svg.insert('g',()=>root.node().nextSibling).attr('class','clones');
+const wrapOn=()=>reg==='all'&&!!WW;
+const normX=x=>WW?x-Math.round((x-WCX)/WW)*WW:x;
+function wrapT(t){if(!wrapOn())return t;const a=t.apply.bind(t);t.apply=p=>{const r=a(p),P=WW*t.k;r[0]-=Math.round((r[0]-CWc/2)/P)*P;return r};return t}
+function placeClones(){if(!cur)return;const on=wrapOn();
+  gClones.selectAll('use').each(function(o){const x0=cur.x+(WCX-WW/2+o*WW)*cur.k,x1=x0+WW*cur.k;const vis=on&&x1>0&&x0<CWc;
+    this.style.display=vis?'':'none';if(vis)this.setAttribute('x',o*WW*cur.k)})}
+function initWrap(m){WW=2*Math.PI*0.8707*m.P.s;WCX=m.P.t[0];CWc=size()[0];
+  gClones.selectAll('use').data([-2,-1,1,2]).join('use').attr('href','#wroot');
+  // tocco su una copia del mondo: si cerca il paese nel punto corrispondente
+  gClones.on('click',e=>{if(Q||MQ||(typeof prof!=='undefined'&&prof))return;const r=svg.node().getBoundingClientRect(),p=cur.invert([e.clientX-r.left,e.clientY-r.top]);
+    const ll=PR.invert([normX(p[0]),p[1]]);if(!ll)return;const c=Object.keys(G).find(c=>d3.geoContains({type:'MultiPolygon',coordinates:G[c]},ll));if(c){const f=featOf(c);if(f)pick(f)}})
+    .on('pointermove',e=>{if(e.pointerType==='touch')return;const r=svg.node().getBoundingClientRect(),p=cur.invert([e.clientX-r.left,e.clientY-r.top]);const ll=PR.invert([normX(p[0]),p[1]]);
+      const c=ll&&Object.keys(G).find(c=>d3.geoContains({type:'MultiPolygon',coordinates:G[c]},ll));if(c&&featOf(c))showTip(e,featOf(c));else hideTip()}).on('pointerleave',hideTip);
+  setExtent()}
+function setExtent(){if(reg==='all'&&WW)zoom.translateExtent([[-Infinity,-H*.2],[Infinity,H*1.2]])}
+// a fine gesto si torna sulla copia centrale, così tutto (bandiere, nomi, tocchi) lavora sul mondo "vero"
+function normalizeView(){if(!wrapOn()||!cur)return false;const cx=(CWc/2-cur.x)/cur.k,n=Math.round((cx-WCX)/WW);if(!n)return false;
+  svg.call(zoom.transform,d3.zoomIdentity.translate(cur.x+n*WW*cur.k,cur.y).scale(cur.k));return true}
+zoom.on('zoom',e=>{cur=wrapT(e.transform);CWc=size()[0];root.attr('transform',cur);top.attr('transform',cur);placeClones();update()})
+  .on('end',()=>{normalizeView();clearTimeout(layoutTimer);layoutTimer=setTimeout(layout,60)});
+const _fit=fit;fit=function(){const b=_fit();setExtent();return b};
+const _setReg=setReg;setReg=function(r,q){_setReg(r,q);placeClones()};
+addEventListener('resize',()=>{CWc=size()[0];placeClones()});
+
 fetch('map.json').then(r=>r.json()).then(m=>{
   W=m.W;H=m.H;F=m.f;R=m.R;I=m.I;A=m.A;TZ=m.TZ;AL=m.AL||{};FC=m.FC;FT=m.FT;CL=m.CL;G=m.G;PR=d3.geoNaturalEarth1().scale(m.P.s).translate(m.P.t);document.getElementById('msg').remove();
   F.forEach(f=>{const a=ratio(f.c);f.fw=2*f.r*a/Math.sqrt(1+a*a);f.fh=f.fw/a});
@@ -394,7 +432,7 @@ fetch('map.json').then(r=>r.json()).then(m=>{
   svg.call(zoom).on('dblclick.zoom',null);
   svg.call(zoom.transform,fit());
   buildTools();applyStyles();drawNight();setInterval(()=>{drawNight();if(theme==='ora'){applyStyles()}},60000);setInterval(tickClocks,1000);
-  layout();initGeo2();
+  initWrap(m);cur=wrapT(cur);placeClones();layout();initGeo2();
 }).catch(()=>{document.getElementById('msg').textContent='Non riesco a caricare la mappa.'});
 
 function inReg(f){if(reg==='all')return!f.g;if(!f.rg.includes(reg))return false;return reg==='oc'?!f.hg:!f.g}
@@ -620,9 +658,9 @@ function go(){const v=document.getElementById('q').value.trim().toLowerCase();if
 function toggle(id,on){const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',String(on))}
 document.getElementById('bt').onclick=()=>{showTerr=!showTerr;toggle('bt',showTerr);update();layout()};
 document.getElementById('bh').onclick=()=>{hideNames=!hideNames;toggle('bh',hideNames);hideTip();if(phys)layoutPeaks();layoutGeo2();if(card.classList.contains('on')){closeCard()}};
-document.getElementById('zi').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.8);
-document.getElementById('zo').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.8);
-document.getElementById('zr').onclick=()=>svg.transition().duration(600).call(zoom.transform,fit());
+document.getElementById('zi').onclick=()=>{if(globeOn){gsv.transition().duration(300).call(GLB.gz.scaleBy,1.6);return}svg.transition().duration(300).call(zoom.scaleBy,1.8)};
+document.getElementById('zo').onclick=()=>{if(globeOn){gsv.transition().duration(300).call(GLB.gz.scaleBy,1/1.6);return}svg.transition().duration(300).call(zoom.scaleBy,1/1.8)};
+document.getElementById('zr').onclick=()=>{if(globeOn){gsv.transition().duration(600).call(GLB.gz.transform,d3.zoomIdentity);return}svg.transition().duration(600).call(zoom.transform,fit())};
 
 // ---------- ora locale ----------
 function offMin(tz,d=new Date()){try{const p=new Intl.DateTimeFormat('en',{timeZone:tz,timeZoneName:'longOffset'}).formatToParts(d).find(x=>x.type==='timeZoneName').value;const m=p.match(/GMT([+-])(\d\d):(\d\d)/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+ +m[3]):0}catch(e){return 0}}
@@ -1451,7 +1489,7 @@ function drawMq(){gMq.selectAll('*').remove();if(!MQ||!MQ.done||!cur)return;cons
   gMq.append('text').attr('x',px+13).attr('y',py+5).text(`${p.n} ${fmtN(p.e)} m`)}
 // il tocco sulla mappa durante il gioco non apre schede: diventa la risposta
 svg.node().addEventListener('click',e=>{if(!MQ)return;e.stopPropagation();e.preventDefault();if(MQ.done)return;
-  const r=svg.node().getBoundingClientRect(),[x,y]=cur.invert([e.clientX-r.left,e.clientY-r.top]),ll=PR.invert([x,y]);if(!ll||isNaN(ll[0]))return;mqAnswer({x,y,ll})},true);
+  const r=svg.node().getBoundingClientRect(),[x0,y]=cur.invert([e.clientX-r.left,e.clientY-r.top]),x=normX(x0),ll=PR.invert([x,y]);if(!ll||isNaN(ll[0]))return;mqAnswer({x,y,ll})},true);
 const _upd3=update;update=function(){_upd3();if(MQ)drawMq()};
 document.getElementById('qx').addEventListener('click',e=>{if(MQ){e.stopImmediatePropagation();endMQ()}},true);
 
@@ -1610,7 +1648,7 @@ function drawPf(){gPf.selectAll('*').remove();if(!prof||!cur)return;const ps=pro
   ps.forEach((p,i)=>gPf.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',6).attr('class',i?'b':'a'))}
 const _upd5=update;update=function(){_upd5();if(prof)drawPf()};
 svg.node().addEventListener('click',async e=>{if(!prof||MQ)return;e.stopPropagation();e.preventDefault();if(prof.pts.length>=2)return;
-  const r=svg.node().getBoundingClientRect(),ll=PR.invert(cur.invert([e.clientX-r.left,e.clientY-r.top]));if(!ll||isNaN(ll[0]))return;prof.pts.push(ll);drawPf();
+  const r=svg.node().getBoundingClientRect(),pp=cur.invert([e.clientX-r.left,e.clientY-r.top]),ll=PR.invert([normX(pp[0]),pp[1]]);if(!ll||isNaN(ll[0]))return;prof.pts.push(ll);drawPf();
   const m=document.getElementById('pfm');if(prof.pts.length===1){m.textContent='Ora tocca il punto di arrivo.';return}
   m.textContent='Calcolo il profilo…';const dist=km(prof.pts[0],prof.pts[1]),N=80,line=d3.geoInterpolate(prof.pts[0],prof.pts[1]),pts=d3.range(N).map(i=>line(i/(N-1)));
   try{if(!navigator.onLine)throw new Error('offline');const u=`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p=>p[1].toFixed(4)).join(',')}&longitude=${pts.map(p=>p[0].toFixed(4)).join(',')}`;
@@ -1647,6 +1685,81 @@ async function applyHash(){const h=location.hash.slice(1);if(!h)return;const p=n
 svg.append('defs').html('<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(192,57,43,.06)"/><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(192,57,43,.45)" stroke-width="1.5"/></pattern>');
 document.getElementById('bpro').onclick=startProfile;document.getElementById('bshare').onclick=shareView;
 document.getElementById('cb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareView()});
+// ---------- mappamondo 3D ----------
+const gsv=d3.select('#globe');let GLB=null,globeOn=false,gRaf=0;
+function globeInit(){if(GLB)return GLB;
+  const defs=gsv.append('defs');
+  defs.html('<radialGradient id="gsea" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#d4e8f6"/><stop offset=".7" stop-color="#a9cfe8"/><stop offset="1" stop-color="#7fb0d4"/></radialGradient>'+
+    '<radialGradient id="gshade" cx="38%" cy="32%" r="72%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a1430" stop-opacity=".28"/></radialGradient>'+
+    '<radialGradient id="ghalo" r="50%"><stop offset=".9" stop-color="#a9cfe8" stop-opacity=".55"/><stop offset="1" stop-color="#a9cfe8" stop-opacity="0"/></radialGradient>');
+  const halo=gsv.append('circle').attr('class','ghalo').attr('fill','url(#ghalo)');
+  const sea=gsv.append('path').attr('class','gsea').attr('fill','url(#gsea)');
+  const grat=gsv.append('path').attr('class','ggrat');
+  const land=gsv.append('g').attr('class','gland');
+  const nightP=gsv.append('path').attr('class','gnight');
+  const shade=gsv.append('path').attr('class','gshade').attr('fill','url(#gshade)');
+  const flags=gsv.append('g').attr('class','gflags');
+  // paesi: geometrie 110m in gradi; il punto della bandiera è quello della mappa piatta riportato in gradi
+  const cs=Object.keys(G).filter(c=>featOf(c));
+  const feats=cs.map(c=>{const f=featOf(c),geo={type:'MultiPolygon',coordinates:G[c]};const lab=PR.invert([f.x,f.y])||d3.geoCentroid(geo);
+    const ar=d3.geoArea(geo);return{c,f,geo,lab,rad:Math.sqrt(ar/Math.PI)}});
+  land.selectAll('path').data(feats).join('path').attr('class','gc')
+    .on('click',(e,d)=>{if(e.defaultPrevented)return;openCard(d.f);rotateTo(d.c)})
+    .on('pointermove',(e,d)=>{if(e.pointerType!=='touch')showTip(e,d.f)}).on('pointerleave',hideTip);
+  const fl=flags.selectAll('image').data(feats.filter(d=>I[d.c]).sort((a,b)=>b.rad-a.rad)).join('image').attr('href',d=>FL(d.c)).attr('preserveAspectRatio','none')
+    .on('click',(e,d)=>{openCard(d.f);rotateTo(d.c)}).on('pointermove',(e,d)=>{if(e.pointerType!=='touch')showTip(e,d.f)}).on('pointerleave',hideTip);
+  const proj=d3.geoOrthographic().clipAngle(90).precision(.6);
+  GLB={proj,halo,sea,grat,land,nightP,shade,flags,fl,feats,rot:[-12,-35,0],z:1,sel:null,hl:new Set()};
+  // trascinare ruota il globo, rotellina e pizzico ingrandiscono
+  let last=null;const gz=d3.zoom().scaleExtent([.7,14]).on('start',e=>{last=e.transform}).on('zoom',e=>{const t=e.transform;
+      if(last){const s=.25/GLB.z;GLB.rot[0]+=(t.x-last.x)*s*(last.k===t.k?1:0);GLB.rot[1]=Math.max(-89,Math.min(89,GLB.rot[1]-(t.y-last.y)*s*(last.k===t.k?1:0)))}
+      GLB.z=t.k;last=t;globeDraw()});
+  gsv.call(gz).on('dblclick.zoom',null);GLB.gz=gz;
+  return GLB}
+function gColor(d){const f=d.f;if(GLB.hl.has(d.c))return'#ffd76a';if(GLB.sel===d.c)return'#fff1c9';
+  if(theme){const c=themeColor(f);return c||'#ece4cf'}
+  if(TMY&&I[d.c]&&I[d.c].y>TMY)return'#ddd8cc';return f.s?'#f7f2e3':'#ece4cf'}
+function globeDraw(){if(!globeOn||!GLB)return;cancelAnimationFrame(gRaf);gRaf=requestAnimationFrame(()=>{
+  const[cw,ch]=[innerWidth,innerHeight],r0=Math.min(cw,ch)*(mobile()?.44:.42),r=r0*GLB.z,cy=ch/2+(mobile()?20:10);
+  GLB.proj.scale(r).translate([cw/2,cy]).rotate(GLB.rot);const path=d3.geoPath(GLB.proj);
+  GLB.halo.attr('cx',cw/2).attr('cy',cy).attr('r',r*1.06);
+  GLB.sea.attr('d',path({type:'Sphere'}));GLB.shade.attr('d',path({type:'Sphere'}));
+  GLB.grat.attr('d',path(d3.geoGraticule10()));
+  GLB.land.selectAll('path').attr('d',d=>path(d.geo)).style('fill',gColor);
+  if(night){const[lon,lat]=sunPos();GLB.nightP.attr('d',path(d3.geoCircle().center([lon+180,-lat]).radius(90)()))}else GLB.nightP.attr('d',null);
+  // bandiere: solo sulla faccia visibile, grandi quanto il paese
+  const ctr=[-GLB.rot[0],-GLB.rot[1]],showF=!theme&&L().fl;
+  GLB.fl.each(function(d){const dist=d3.geoDistance(d.lab,ctr);let w=Math.min(d.rad*r*1.25,r*.5,180);const a=ratio(d.c);
+    const vis=showF&&dist<1.2&&w>=14&&(!TMY||!I[d.c].y||I[d.c].y<=TMY);if(!vis){this.style.display='none';return}
+    w*=Math.max(.4,Math.cos(dist)*1.1);const h=w/a,[x,y]=GLB.proj(d.lab);this.style.display='';
+    this.setAttribute('x',x-w/2);this.setAttribute('y',y-h/2);this.setAttribute('width',w);this.setAttribute('height',h)})})}
+function rotateTo(c,z){if(!globeOn||!GLB)return;const d=GLB.feats.find(x=>x.c===c);if(!d)return;GLB.sel=c;
+  const r0=GLB.rot.slice(),r1=[-d.lab[0],-d.lab[1],0];if(r1[0]-r0[0]>180)r1[0]-=360;if(r0[0]-r1[0]>180)r1[0]+=360;
+  const z0=GLB.z,z1=z||Math.max(1,Math.min(6,.35/Math.max(d.rad,.02)));const ir=d3.interpolate(r0,r1),iz=d3.interpolate(z0,z1);
+  d3.transition().duration(1100).ease(d3.easeCubicInOut).tween('rot',()=>t=>{GLB.rot=ir(t);GLB.z=iz(t);globeDraw()})
+    .on('end',()=>{gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(GLB.z))});setTimeout(()=>{if(GLB.sel===c){GLB.sel=null;globeDraw()}},4000)}
+function setGlobe(on){if(on&&!F)return;
+  if(on){if(Q)endQuiz();if(typeof MQ!=='undefined'&&MQ)endMQ();if(typeof prof!=='undefined'&&prof)endProfile();if(phys)setPhys(false);globeInit()}
+  globeOn=on;document.body.classList.toggle('globe',on);gsv.attr('hidden',on?null:true);
+  toggle('mp2',on);if(on){toggle('mp0',false);toggle('mp1',false)}else{toggle('mp0',!phys);toggle('mp1',phys)}
+  if(on){GLB.z=1;gsv.call(GLB.gz.transform,d3.zoomIdentity);if(lastCard&&lastCard.c&&card.classList.contains('on'))rotateTo(lastCard.c);else globeDraw()}
+  syncLy();renderLegend()}
+document.getElementById('mp2').onclick=()=>setGlobe(true);
+document.getElementById('mp0').addEventListener('click',()=>{if(globeOn)setGlobe(false)},true);
+document.getElementById('mp1').addEventListener('click',()=>{if(globeOn)setGlobe(false)},true);
+// le altre parti dell'app parlano anche al globo
+const _goTo=goTo;goTo=function(c){_goTo(c);if(globeOn)rotateTo(c)};
+const _hl=highlight;highlight=function(codes){_hl(codes);if(GLB){GLB.hl=new Set(codes);globeDraw();setTimeout(()=>{GLB.hl=new Set();globeDraw()},5000)}};
+const _aps=applyStyles;applyStyles=function(){_aps();globeDraw()};
+const _sq=startQuiz;startQuiz=function(c){if(globeOn)setGlobe(false);return _sq(c)};
+const _smq=startMQ;startMQ=function(s){if(globeOn)setGlobe(false);return _smq(s)};
+const _spr=startProfile;startProfile=function(){if(globeOn)setGlobe(false);return _spr()};
+addEventListener('resize',globeDraw);setInterval(()=>{if(globeOn&&night)globeDraw()},60000);
+
+const _sph=setPhys;setPhys=async function(on){if(on&&globeOn)setGlobe(false);return _sph(on)};
+const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){d3.transition().duration(900).tween('r',()=>{const i=d3.interpolate(GLB.z,1);return t=>{GLB.z=i(t);globeDraw()}}).on('end',()=>gsv.call(GLB.gz.transform,d3.zoomIdentity));return}
+  const ll=PR.invert([(b[0]+b[2])/2,(b[1]+b[3])/2]),z=Math.max(1,Math.min(3,700/Math.max(b[2]-b[0],b[3]-b[1])));const r0=GLB.rot.slice(),r1=[-ll[0],-ll[1],0];if(r1[0]-r0[0]>180)r1[0]-=360;if(r0[0]-r1[0]>180)r1[0]+=360;const ir=d3.interpolate(r0,r1),iz=d3.interpolate(GLB.z,z);
+  d3.transition().duration(1000).ease(d3.easeCubicInOut).tween('r',()=>t=>{GLB.rot=ir(t);GLB.z=iz(t);globeDraw()}).on('end',()=>gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(GLB.z)))}};
 document.getElementById('qx').onclick=endQuiz;
 
 if(mobile())document.getElementById('q').placeholder='Cerca…';
