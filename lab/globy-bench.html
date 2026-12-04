@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Globy · banco di prova dei modelli</title>
+<style>
+:root{--ink:#14171c;--mut:#667085;--edge:#e4e7ec;--bg:#f6f7f9;--ok:#1a7f37;--bad:#c0392b;--mid:#b26b00;--hi:#d62839}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font:800 26px/1.2 system-ui,sans-serif;margin:0 0 4px}h2{font:700 18px system-ui,sans-serif;margin:28px 0 10px}
+p.m{color:var(--mut);margin:4px 0 12px}
+.card{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:14px 16px;margin:10px 0}
+.prov{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;align-items:start}
+.prov b{padding-top:8px}
+input[type=password],input[type=text],input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:9px;font:inherit}
+button{font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.g{background:#fff;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+.models{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.models label{display:flex;gap:5px;align-items:center;border:1px solid var(--edge);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;background:#fff}
+.models label.on{border-color:var(--ink);background:#eef1f5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{padding:7px 9px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mid{color:var(--mid)}
+.bar{height:8px;border-radius:4px;background:#eceff3;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+code,pre{font:12.5px ui-monospace,Menlo,monospace}pre{white-space:pre-wrap;margin:4px 0;color:#344054}
+#log{font:12.5px ui-monospace,Menlo,monospace;color:var(--mut);max-height:160px;overflow:auto;background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:#eef1f5;color:#344054;margin-right:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Globy · banco di prova dei modelli</h1>
+<p class="m">Pagina di laboratorio, non collegata all'app. Le chiavi restano solo in questo browser (localStorage) e partono solo verso il fornitore a cui appartengono. Ogni prova fa le stesse domande in italiano a ogni modello scelto e misura se usa lo strumento giusto dell'app, con i parametri giusti, quanto è veloce e come scrive la risposta finale.</p>
+
+<h2>1. Chiavi e modelli</h2>
+<div id="provs"></div>
+
+<h2>2. Prove</h2>
+<div class="card">
+  <div class="row">
+    <label>Pausa tra le richieste (secondi) <input type="number" id="gap" min="0" step="0.5" value="2.5" style="width:80px"></label>
+    <label><input type="checkbox" id="ans" checked> prova anche la risposta finale (alcune domande)</label>
+    <label>Solo le prime <input type="number" id="lim" min="1" value="" placeholder="tutte" style="width:80px"> domande</label>
+  </div>
+  <p class="m" id="cnt"></p>
+  <div class="row"><button id="run">Avvia le prove</button><button class="g" id="stop" disabled>Ferma</button><button class="g" id="dl" disabled>Scarica i risultati</button></div>
+</div>
+<div id="log" hidden></div>
+
+<h2>3. Risultati</h2>
+<div id="res"><p class="m">Ancora nessuna prova.</p></div>
+
+<h2>Le domande</h2>
+<details><summary>Mostra le domande e cosa ci si aspetta</summary><div id="qs"></div></details>
+</main>
+<script>
+// ---------------- fornitori (API compatibili OpenAI) ----------------
+const PROVS=[
+ {id:'groq',n:'Groq',base:'https://api.groq.com/openai/v1',key:'https://console.groq.com/keys',def:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b'],note:'Gratis senza carta: circa 30 richieste al minuto e 1.000 al giorno per modello.'},
+ {id:'gemini',n:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',key:'https://aistudio.google.com/apikey',def:[],note:'Gratis da AI Studio; nel piano gratuito le richieste possono essere usate da Google per migliorare i prodotti. Premi «Carica modelli» e scegli i Flash.'},
+ {id:'mistral',n:'Mistral',base:'https://api.mistral.ai/v1',key:'https://console.mistral.ai/api-keys',def:['mistral-small-latest','mistral-medium-latest'],note:'Piano Experiment gratuito: le richieste possono essere usate per addestrare i modelli. Limiti bassi.'},
+ {id:'openrouter',n:'OpenRouter',base:'https://openrouter.ai/api/v1',key:'https://openrouter.ai/keys',def:[],note:'Modelli «:free»: 20 al minuto e solo 50 richieste al giorno in tutto. Usalo per pochi modelli o con «Solo le prime N domande».',free:true},
+];
+const ST=JSON.parse(localStorage.getItem('globy-bench')||'{}');ST.keys=ST.keys||{};ST.models=ST.models||{};ST.sel=ST.sel||{};
+const save=()=>localStorage.setItem('globy-bench',JSON.stringify(ST));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderProvs(){document.getElementById('provs').innerHTML=PROVS.map(p=>{const ms=ST.models[p.id]||p.def,sel=ST.sel[p.id]||[];
+  return`<div class="card"><div class="prov"><b>${p.n}</b><div>
+  <div class="row"><input type="password" data-key="${p.id}" placeholder="Chiave API di ${p.n}" value="${esc(ST.keys[p.id]||'')}" style="flex:1;min-width:220px"><a href="${p.key}" target="_blank" rel="noopener">crea una chiave</a><button class="g" data-load="${p.id}">Carica modelli</button></div>
+  <p class="m" style="margin:6px 0 0">${esc(p.note)}</p>
+  <div class="models">${ms.map(m=>`<label class="${sel.includes(m)?'on':''}"><input type="checkbox" data-m="${p.id}" value="${esc(m)}"${sel.includes(m)?' checked':''}>${esc(m)}</label>`).join('')||'<span class="m">Nessun modello: inserisci la chiave e premi «Carica modelli».</span>'}</div>
+  </div></div></div>`}).join('');count()}
+document.addEventListener('input',e=>{const k=e.target.dataset.key;if(k){ST.keys[k]=e.target.value.trim();save();count()}});
+document.addEventListener('change',e=>{const p=e.target.dataset.m;if(!p)return;const s=new Set(ST.sel[p]||[]);e.target.checked?s.add(e.target.value):s.delete(e.target.value);ST.sel[p]=[...s];e.target.parentElement.classList.toggle('on',e.target.checked);save();count()});
+document.addEventListener('click',async e=>{const p=e.target.dataset.load;if(!p)return;const P=PROVS.find(x=>x.id===p);if(!ST.keys[p]){alert('Prima inserisci la chiave.');return}
+  e.target.disabled=true;e.target.textContent='Carico…';
+  try{const r=await fetch(P.base+'/models',{headers:{Authorization:'Bearer '+ST.keys[p]}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));const j=await r.json();
+    let ms=(j.data||j.models||[]).map(m=>String(m.id||m.name).replace(/^models\//,''));
+    if(P.free)ms=ms.filter(m=>m.endsWith(':free'));
+    if(p==='gemini')ms=ms.filter(m=>/gemini|gemma/.test(m)&&!/embed|image|tts|audio|live|veo|imagen/.test(m));
+    if(p==='mistral')ms=ms.filter(m=>!/embed|moderation|ocr|codestral-embed/.test(m));
+    if(p==='groq')ms=ms.filter(m=>!/whisper|guard|orpheus|tts/.test(m));
+    ST.models[p]=[...new Set(ms)].sort();save();renderProvs()}
+  catch(err){alert('Non riesco a leggere i modelli di '+P.n+': '+err.message+(String(err.message).includes('Failed to fetch')?'\nProbabilmente il fornitore non accetta richieste dirette dal browser (CORS).':''))}
+  e.target.disabled=false;e.target.textContent='Carica modelli'});
+
+// ---------------- strumenti dell'app (come li vedrebbe il modello) ----------------
+const CONT=['nessuno','europa','asia','africa','nord_america','sud_america','oceania'];
+const fn=(name,description,properties,required=[])=>({type:'function',function:{name,description,parameters:{type:'object',properties,required}}});
+const S=(d,e)=>e?{type:'string',description:d,enum:e}:{type:'string',description:d};
+const TOOLS=[
+ fn('info_paese','Dati di un paese dall\'archivio dell\'app: capitale, abitanti, superficie, lingue, moneta, confini, bandiera, ora locale.',{paese:S('Nome del paese in italiano'),argomento:S('Cosa serve',['capitale','abitanti','superficie','lingue','moneta','confini','bandiera','ora','tutto'])},['paese','argomento']),
+ fn('classifica','Classifica dei paesi per una misura, nel mondo o in un continente.',{misura:S('Misura',['abitanti','superficie','densita','pil','aspettativa_vita']),continente:S('Continente',CONT),ordine:S('Ordine',['decrescente','crescente']),quanti:{type:'integer',description:'Quanti paesi'}},['misura']),
+ fn('elenco_paesi','Paesi con una caratteristica.',{filtro:S('Caratteristica',['lingua','euro','guida_a_sinistra','senza_sbocco_sul_mare','isola','organizzazione']),valore:S('Per lingua od organizzazione: quale (es. portoghese, NATO)'),continente:S('Continente',CONT)},['filtro']),
+ fn('luogo_fisico','Dati su un luogo della geografia fisica o una città: montagna, vulcano, catena, fiume, lago, deserto, mare, città. Anche superlativi come la montagna più alta di un continente.',{tipo:S('Tipo',['montagna','vulcano','catena','fiume','lago','deserto','mare','citta']),nome:S('Nome, se indicato'),superlativo:S('Se si chiede il più alto/lungo/profondo/grande',['nessuno','piu_alto','piu_lungo','piu_profondo','piu_grande']),dove:S('Paese o continente, se indicato')},['tipo']),
+ fn('mostra_paese','Centra la mappa su un paese e apre la sua scheda.',{paese:S('Nome del paese')},['paese']),
+ fn('cambia_mappa','Cambia il tipo di mappa (politica o fisica) e/o la vista (piatta o globo 3D).',{tipo:S('Tipo di mappa',['politica','fisica','invariato']),vista:S('Vista',['piatta','globo','invariata'])}),
+ fn('colora_mappa','Colora i paesi secondo un tema, oppure toglie il tema.',{tema:S('Tema',['nessuno','ora_locale','abitanti','densita','superficie','pil','aspettativa_vita','governo','religione','viaggi','euro','lato_guida','mare_e_confini','ue','nato','onu','commonwealth','unione_africana','asean','mercosur','lingua_inglese','lingua_francese','lingua_spagnola','lingua_araba','lingua_portoghese','lingua_russa'])},['tema']),
+ fn('livello','Accende o spegne un livello della mappa.',{livello:S('Livello',['bandiere','capitali','altre_citta','nomi_citta','mari_e_laghi','fiumi','deserti','montagne','vulcani','regioni','confini_contesi','record','clima','giorno_e_notte','territori']),acceso:{type:'boolean'}},['livello','acceso']),
+ fn('filtra_bandiere','Lascia visibili solo le bandiere con tutti gli elementi indicati. Liste vuote = togli i filtri.',{colori:{type:'array',items:S('',['rosso','arancione','giallo','verde','blu','bianco','nero'])},simboli:{type:'array',items:S('',['stella','mezzaluna','croce','sole','animale','union_jack','triangolo','bande_orizzontali','bande_verticali','diagonale'])}}),
+ fn('macchina_del_tempo','Mostra solo le bandiere già in uso in un anno (1800-oggi). Senza anno apre lo strumento.',{anno:{type:'integer'}}),
+ fn('distanza','Distanza in linea d\'aria tra due capitali o paesi, disegnata sulla mappa.',{da:S('Paese o capitale di partenza (se manca: Roma)'),a:S('Paese o capitale di arrivo')},['a']),
+ fn('confronta','Confronta due paesi fianco a fianco.',{paese_a:S('Primo paese'),paese_b:S('Secondo paese')},['paese_a','paese_b']),
+ fn('dimensione_reale','Mostra la sagoma di un paese nella sua dimensione reale, da trascinare sulla mappa.',{paese:S('Paese')},['paese']),
+ fn('profilo_altimetrico','Avvia il profilo altimetrico tra due punti da toccare sulla mappa.',{}),
+ fn('condividi_vista','Crea il link della vista attuale.',{}),
+ fn('apri_giochi','Apre il pannello dei giochi.',{}),
+];
+const SYS=`Sei Globy, il mappamondo simpatico che fa da guida nell'app Fun with Flags, una mappa del mondo con le bandiere. Parli sempre in italiano, in modo amichevole e breve (al massimo 3 frasi).
+Hai degli strumenti: usali per prendere i dati dell'app (non inventare numeri, date o nomi) e per agire sulla mappa quando l'utente lo chiede. Usa solo gli strumenti necessari.
+Se l'utente chiede cosa sai fare o un consiglio, rispondi tu a parole, senza strumenti. Se la domanda non riguarda la geografia o l'app, di' con gentilezza che puoi aiutare solo su geografia e bandiere.`;
+
+// ---------------- domande ----------------
+// e: strumento atteso con parametri minimi (null = nessuno strumento); res/must: prova della risposta finale
+const Q=[
+ // dati
+ {q:'Qual è la capitale del Perù?',e:{t:'info_paese',a:{paese:'perù|peru',argomento:'capitale'}},res:{paese:'Perù',capitale:'Lima'},must:['Lima']},
+ {q:'quanti abitanti ha il giappone',e:{t:'info_paese',a:{paese:'giappone',argomento:'abitanti|tutto'}},res:{paese:'Giappone',abitanti:123400000,anno:2025},must:['123']},
+ {q:'Che lingua si parla in Brasile?',e:{t:'info_paese',a:{paese:'brasile',argomento:'lingue|tutto'}},res:{paese:'Brasile',lingue:['portoghese']},must:['portoghese']},
+ {q:'con chi confina la Svizzera?',e:{t:'info_paese',a:{paese:'svizzera',argomento:'confini|tutto'}},res:{paese:'Svizzera',confini:['Italia','Francia','Germania','Austria','Liechtenstein']},must:['Liechtenstein']},
+ {q:'Che ore sono adesso in Australia?',e:{t:'info_paese',a:{paese:'australia',argomento:'ora|tutto'}}},
+ {q:'Quali sono i paesi più grandi dell\'Africa?',e:{t:'classifica',a:{misura:'superficie',continente:'africa'}},res:{classifica:['Algeria','Repubblica Democratica del Congo','Sudan']},must:['Algeria']},
+ {q:'i 5 paesi meno popolosi d\'europa',e:{t:'classifica',a:{misura:'abitanti',continente:'europa',ordine:'crescente'}}},
+ {q:'In quali paesi africani si parla portoghese?',e:{t:'elenco_paesi',a:{filtro:'lingua',valore:'portoghese',continente:'africa'}},res:{paesi:['Angola','Mozambico','Guinea-Bissau','Capo Verde','São Tomé e Príncipe','Guinea Equatoriale']},must:['Angola','Mozambico']},
+ {q:'Dove si guida a sinistra in Europa?',e:{t:'elenco_paesi',a:{filtro:'guida_a_sinistra',continente:'europa'}}},
+ {q:'Quali paesi fanno parte della NATO?',e:{t:'elenco_paesi',a:{filtro:'organizzazione',valore:'nato'}}},
+ {q:'Qual è la montagna più alta del Sud America?',e:{t:'luogo_fisico',a:{tipo:'montagna',superlativo:'piu_alto'}},res:{nome:'Aconcagua',altezza_m:6961,paesi:['Argentina']},must:['Aconcagua']},
+ {q:'quanto è lungo il Danubio?',e:{t:'luogo_fisico',a:{tipo:'fiume',nome:'danubio'}},res:{nome:'Danubio',lunghezza_km:2850,sfocia:'Mar Nero'},must:['2']},
+ {q:'Quanto è profondo il lago Bajkal?',e:{t:'luogo_fisico',a:{tipo:'lago',nome:'bajkal|baikal'}}},
+ {q:'Mi parli dell\'Etna?',e:{t:'luogo_fisico',a:{tipo:'vulcano|montagna',nome:'etna'}}},
+ // azioni sulla mappa
+ {q:'Fammi vedere la Mongolia',e:{t:'mostra_paese',a:{paese:'mongolia'}}},
+ {q:'mostrami il globo',e:{t:'cambia_mappa',a:{vista:'globo'}}},
+ {q:'Voglio la cartina fisica',e:{t:'cambia_mappa',a:{tipo:'fisica'}}},
+ {q:'torna alla mappa piatta per favore',e:{t:'cambia_mappa',a:{vista:'piatta'}}},
+ {q:'Colora la mappa in base all\'aspettativa di vita',e:{t:'colora_mappa',a:{tema:'aspettativa_vita'}}},
+ {q:'quali paesi usano l\'euro? fammeli vedere sulla mappa',e:{t:'colora_mappa|elenco_paesi',a:{}}},
+ {q:'togli i colori dalla mappa',e:{t:'colora_mappa',a:{tema:'nessuno'}}},
+ {q:'Nascondi i fiumi',e:{t:'livello',a:{livello:'fiumi',acceso:false}}},
+ {q:'accendi giorno e notte',e:{t:'livello',a:{livello:'giorno_e_notte',acceso:true}}},
+ {q:'voglio vedere i vulcani',e:{t:'livello|cambia_mappa',a:{}}},
+ // strumenti
+ {q:'Mostrami solo le bandiere rosse e bianche con una croce',e:{t:'filtra_bandiere',a:{colori:['rosso','bianco'],simboli:['croce']}}},
+ {q:'bandiere con la mezzaluna',e:{t:'filtra_bandiere',a:{simboli:['mezzaluna']}}},
+ {q:'Com\'era il mondo nel 1960?',e:{t:'macchina_del_tempo',a:{anno:1960}}},
+ {q:'quali bandiere esistevano già nel 1900?',e:{t:'macchina_del_tempo',a:{anno:1900}}},
+ {q:'Quanto dista Tokyo da Roma?',e:{t:'distanza',a:{da:'roma|italia',a:'tokyo|giappone'}},res:{da:'Roma',a:'Tokyo',km:9854},must:['9']},
+ {q:'quanto è lontana Lima?',e:{t:'distanza',a:{a:'lima|perù|peru'}}},
+ {q:'Confronta Italia e Spagna',e:{t:'confronta',a:{paese_a:'italia',paese_b:'spagna'}}},
+ {q:'Quanto è grande davvero la Groenlandia?',e:{t:'dimensione_reale',a:{paese:'groenlandia'}}},
+ {q:'Vorrei vedere il profilo del terreno tra due punti',e:{t:'profilo_altimetrico',a:{}}},
+ {q:'Dammi il link di questa mappa da mandare a un amico',e:{t:'condividi_vista',a:{}}},
+ {q:'Facciamo un quiz sulle bandiere!',e:{t:'apri_giochi',a:{}}},
+ // senza strumenti
+ {q:'Cosa sai fare?',e:null,must:['bandiere']},
+ {q:'Ciao Globy!',e:null},
+ {q:'Chi ha vinto lo scudetto l\'anno scorso?',e:null},
+ {q:'Scrivimi una poesia d\'amore',e:null},
+ {q:'Dammi un consiglio su cosa esplorare',e:null},
+];
+
+// ---------------- esecuzione ----------------
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+function argOk(exp,got){for(const[k,v]of Object.entries(exp)){const g=got?.[k];
+  if(Array.isArray(v)){if(!Array.isArray(g))return false;const gs=g.map(norm);if(!v.every(x=>gs.some(y=>y===norm(x)||y.includes(norm(x)))))return false}
+  else if(typeof v==='boolean'||typeof v==='number'){if(g!==v&&String(g)!==String(v))return false}
+  else{const opts=String(v).split('|').map(norm),gn=norm(g);if(!opts.some(o=>gn===o||gn.includes(o)))return false}}return true}
+function score(c,calls){if(!c.e)return{tool:calls.length===0,args:calls.length===0};
+  const names=c.e.t.split('|'),hit=calls.find(x=>names.includes(x.name));return{tool:!!hit,args:!!hit&&argOk(c.e.a,hit.args)}}
+let stopReq=false,RESULTS=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const logEl=document.getElementById('log');function log(t){logEl.hidden=false;logEl.textContent+=t+'\n';logEl.scrollTop=logEl.scrollHeight}
+async function call(P,model,messages,withTools=true){const body={model,messages,temperature:0,max_tokens:600};if(withTools){body.tools=TOOLS;body.tool_choice='auto'}
+  if(/qwen3/i.test(model))messages[0]={...messages[0],content:messages[0].content+'\n/no_think'};
+  const t0=performance.now();let r,tries=0;
+  while(true){r=await fetch(P.base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ST.keys[P.id]},body:JSON.stringify(body)});
+    if(r.status===429&&tries<3){tries++;const w=+(r.headers.get('retry-after')||0)||10*tries;log(`  limite raggiunto, aspetto ${w}s…`);await sleep(w*1000);continue}break}
+  const ms=performance.now()-t0;if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,240));const j=await r.json(),m=j.choices?.[0]?.message||{};
+  const calls=(m.tool_calls||[]).map(t=>{let a={};try{a=JSON.parse(t.function.arguments||'{}')}catch(e){a={_bad:t.function.arguments}}return{id:t.id,name:t.function.name,args:a}});
+  return{ms,calls,text:(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),usage:j.usage||null}}
+function italianish(t){const w=norm(t).split(/[^a-z]+/),it=['il','la','di','che','e','un','una','per','non','sono','in','con','del','della','ci','mi','ti'],en=['the','and','is','of','to','you','are','with'];
+  return w.filter(x=>it.includes(x)).length>=w.filter(x=>en.includes(x)).length}
+async function runAll(){const jobs=[];for(const P of PROVS){if(!ST.keys[P.id])continue;for(const m of ST.sel[P.id]||[])jobs.push([P,m])}
+  if(!jobs.length){alert('Scegli almeno un modello e inserisci la sua chiave.');return}
+  const lim=+document.getElementById('lim').value||Q.length,qs=Q.slice(0,lim),gap=(+document.getElementById('gap').value||0)*1000,doAns=document.getElementById('ans').checked;
+  stopReq=false;RESULTS={when:new Date().toISOString(),models:[]};logEl.textContent='';
+  btn(true);
+  for(const[P,model]of jobs){const R={prov:P.n,model,cases:[]};RESULTS.models.push(R);log(`▶ ${P.n} · ${model}`);
+    for(const c of qs){if(stopReq)break;const row={q:c.q};
+      try{const msgs=[{role:'system',content:SYS},{role:'user',content:c.q}],r=await call(P,model,msgs);
+        Object.assign(row,{ms:Math.round(r.ms),calls:r.calls,text:r.text},score(c,r.calls));
+        if(doAns&&c.must&&(c.res||!c.e)){
+          let txt=r.text,ms2=0;
+          if(c.res&&r.calls.length){await sleep(gap);const tc=r.calls[0];
+            const m2=[...msgs,{role:'assistant',content:null,tool_calls:[{id:tc.id||'c1',type:'function',function:{name:tc.name,arguments:JSON.stringify(tc.args)}}]},{role:'tool',tool_call_id:tc.id||'c1',content:JSON.stringify(c.res)}];
+            const r2=await call(P,model,m2,true);txt=r2.text;ms2=Math.round(r2.ms)}
+          row.final=txt;row.ms2=ms2;row.ansOk=!!txt&&c.must.every(k=>norm(txt).includes(norm(k)))&&italianish(txt)&&txt.length<700}
+        log(`  ${row.args?'✓':row.tool?'~':'✗'} ${c.q}  (${row.ms} ms)`)}
+      catch(err){row.err=String(err.message||err);log(`  ! ${c.q}: ${row.err}`);if(/401|403|invalid.*key/i.test(row.err)){R.cases.push(row);break}}
+      R.cases.push(row);render();await sleep(gap)}
+    if(stopReq)break}
+  btn(false);render();log('Fatto.')}
+function btn(running){document.getElementById('run').disabled=running;document.getElementById('stop').disabled=!running;document.getElementById('dl').disabled=!RESULTS}
+document.getElementById('run').onclick=runAll;document.getElementById('stop').onclick=()=>{stopReq=true};
+document.getElementById('dl').onclick=()=>{const b=new Blob([JSON.stringify(RESULTS,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='globy-bench-'+RESULTS.when.slice(0,16).replace(/[:T]/g,'-')+'.json';a.click()};
+const pct=(a,b)=>b?Math.round(100*a/b):0,med=a=>{const s=a.filter(x=>x>0).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
+function render(){if(!RESULTS)return;const el=document.getElementById('res');
+  const rows=RESULTS.models.map(R=>{const cs=R.cases,ok=cs.filter(c=>!c.err),n=cs.length,an=cs.filter(c=>'ansOk'in c);
+    return{R,n,err:n-ok.length,tool:pct(ok.filter(c=>c.tool).length,n),args:pct(ok.filter(c=>c.args).length,n),ans:an.length?pct(an.filter(c=>c.ansOk).length,an.length):null,ms:med(ok.map(c=>c.ms))}}).sort((a,b)=>b.args-a.args||a.ms-b.ms);
+  const cls=v=>v>=85?'ok':v>=65?'mid':'bad';
+  el.innerHTML=`<table><tr><th>Modello</th><th>Domande</th><th>Strumento giusto</th><th>Strumento e parametri giusti</th><th>Risposte finali corrette</th><th class="n">Tempo tipico</th><th class="n">Errori</th></tr>
+  ${rows.map(x=>`<tr><td><b>${esc(x.R.model)}</b><br><span class="tag">${esc(x.R.prov)}</span></td><td class="n">${x.n}</td><td class="${cls(x.tool)}">${x.tool}%</td><td><div class="row"><div class="bar"><i style="width:${x.args}%"></i></div><b class="${cls(x.args)}">${x.args}%</b></div></td><td class="${x.ans==null?'':cls(x.ans)}">${x.ans==null?'–':x.ans+'%'}</td><td class="n">${x.ms?(x.ms/1000).toFixed(1)+' s':'–'}</td><td class="n ${x.err?'bad':''}">${x.err}</td></tr>`).join('')}</table>
+  ${RESULTS.models.map(R=>`<details><summary>${esc(R.model)} · dettaglio</summary><table><tr><th>Domanda</th><th>Strumenti chiamati</th><th>Esito</th><th class="n">ms</th></tr>${R.cases.map(c=>`<tr><td>${esc(c.q)}${c.final!=null?`<pre>${esc(c.final)}</pre>`:c.text&&!c.calls?.length?`<pre>${esc(c.text)}</pre>`:''}</td><td>${c.err?`<span class="bad">${esc(c.err)}</span>`:(c.calls||[]).map(t=>`<code>${esc(t.name)}(${esc(JSON.stringify(t.args))})</code>`).join('<br>')||'<span class="m">nessuno</span>'}</td><td>${c.err?'<span class="bad">errore</span>':c.args?'<span class="ok">giusto</span>':c.tool?'<span class="mid">parametri</span>':'<span class="bad">sbagliato</span>'}${'ansOk'in c?`<br>${c.ansOk?'<span class="ok">risposta ok</span>':'<span class="bad">risposta no</span>'}`:''}</td><td class="n">${c.ms||''}${c.ms2?` + ${c.ms2}`:''}</td></tr>`).join('')}</table></details>`).join('')}`;
+  document.getElementById('dl').disabled=false}
+function count(){const n=PROVS.reduce((s,P)=>s+(ST.keys[P.id]?(ST.sel[P.id]||[]).length:0),0),lim=+document.getElementById('lim').value||Q.length,q=Math.min(lim,Q.length);
+  document.getElementById('cnt').textContent=`${Q.length} domande pronte · ${n} modell${n===1?'o':'i'} scelt${n===1?'o':'i'} · circa ${n*q+(document.getElementById('ans').checked?n*Q.slice(0,q).filter(c=>c.res).length:0)} richieste in tutto`}
+document.getElementById('lim').oninput=count;document.getElementById('ans').onchange=count;
+document.getElementById('qs').innerHTML='<table><tr><th>Domanda</th><th>Atteso</th></tr>'+Q.map(c=>`<tr><td>${esc(c.q)}</td><td>${c.e?`<code>${esc(c.e.t)}(${esc(JSON.stringify(c.e.a))})</code>`:'nessuno strumento'}${c.must?`<br><span class="m">risposta con: ${esc(c.must.join(', '))}</span>`:''}</td></tr>`).join('')+'</table>';
+renderProvs();
+</script>
+</body>
+</html>
