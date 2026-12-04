@@ -28,6 +28,18 @@ body{background:var(--msea);color:var(--ink);font:15px/1.45 Inter,system-ui,sans
 #globe{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 45%,#f4f8fb 0,#dde9f2 60%,#c9dbe8 100%)}
 #globe[hidden]{display:none}
 body.globe #map{visibility:hidden}
+#globecv{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:radial-gradient(circle at 50% 45%,#f4f8fb 0,#dde9f2 60%,#c9dbe8 100%)}
+#globecv[hidden]{display:none}
+body.phys #globe{background:none}
+body.phys #globe .gc{stroke:rgba(70,55,40,.45);stroke-width:.5}
+body.phys #globe .gc:hover{fill:rgba(255,241,201,.35)!important}
+body.phys #globe .ggrat{stroke-opacity:.3}
+#globe .gline{fill:none;stroke:#c0392b;stroke-width:2.2;stroke-dasharray:6 4;pointer-events:none}
+#globe .gpk text,#globe .grl text{font:600 12px Inter,sans-serif;fill:#3b2a1a;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3px;cursor:pointer}
+#globe .grl text{font-style:italic;letter-spacing:.06em;fill:#5b4630;text-transform:uppercase}
+.plab{font-size:12px;color:#6b7280;min-width:44px;align-self:center}
+.zoom button.g{display:flex;align-items:center;justify-content:center}
+.zoom button.g[aria-pressed="true"]{background:#1f6feb;color:#fff}
 #globe .gc{stroke:#a38c72;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
 #globe .gc:hover{fill:#fff1c9!important}
 #globe .ggrat{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.6}
@@ -248,7 +260,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 @keyframes gytalk{from{opacity:0}to{opacity:1}}@keyframes gytalk2{from{opacity:1}to{opacity:0}}
 @keyframes gyflag{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
 @media (prefers-reduced-motion:reduce){svg.globy *{animation:none!important;transition:none!important}}
-#bglo{position:fixed;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 160px);z-index:2;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:999px;border:0;background:var(--panel);color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.55)}
+#bglo{position:fixed;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 210px);z-index:2;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:999px;border:0;background:var(--panel);color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.55)}
 #bglo svg{width:44px;height:44px}
 .c.hl{fill:#ffd76a}
 #chat{left:auto;right:12px;top:78px;bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 24px));max-height:none;padding:12px 14px;flex-direction:column;gap:8px;overflow:hidden}
@@ -272,7 +284,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 .csug{margin:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.csug .chip{white-space:nowrap;font-size:13px;min-height:34px}
 .cform{display:flex;gap:8px}.cform input{flex:1;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:11px;border:1.5px solid var(--edge);background:transparent;color:var(--ink)}
 @media(max-width:600px){
-  #bglo{padding:4px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 160px)}#bglo span{display:none}#bglo svg{width:48px;height:48px}
+  #bglo{padding:4px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 210px)}#bglo span{display:none}#bglo svg{width:48px;height:48px}
   body.sheet #bglo{display:none}
   #chat{left:0;right:0;top:auto;bottom:0;width:auto;height:72vh;border-radius:18px 18px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
   #game{padding:0}
@@ -300,6 +312,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 </head>
 <body>
 <svg id="map" aria-label="Mappa del mondo con le bandiere"></svg>
+<canvas id="globecv" hidden aria-hidden="true"></canvas>
 <svg id="globe" hidden aria-label="Mappamondo da far girare"></svg>
 <p id="msg">Carico la mappa…</p>
 <header>
@@ -312,7 +325,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
     <button type="button" class="pill play" id="bg" aria-controls="game">Gioca</button>
   </form>
 </header>
-<div class="zoom"><button id="zi" aria-label="Avvicina">+</button><button id="zo" aria-label="Allontana">−</button><button id="zr" class="r" aria-label="Rivedi tutta la zona scelta">Tutto</button></div>
+<div class="zoom"><button id="zg" class="g" aria-label="Passa al mappamondo" title="Globo" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button><button id="zi" aria-label="Avvicina">+</button><button id="zo" aria-label="Allontana">−</button><button id="zr" class="r" aria-label="Rivedi tutta la zona scelta">Tutto</button></div>
 <div id="tip"></div>
 <div id="chips"></div>
 <button type="button" id="bglo" aria-label="Chiedi a Globy" aria-controls="chat"></button>
@@ -328,7 +341,8 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
   <button class="x" id="tx" aria-label="Chiudi">×</button>
   <h3>Tipo di mappa</h3>
-  <div class="prow"><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button><button type="button" class="pill" id="mp2" aria-pressed="false">Globo</button></div>
+  <div class="prow"><span class="plab">Mappa</span><button type="button" class="pill" id="mp0" aria-pressed="true">Politica</button><button type="button" class="pill" id="mp1" aria-pressed="false">Fisica</button></div>
+  <div class="prow" style="margin-top:6px"><span class="plab">Vista</span><button type="button" class="pill" id="vw0" aria-pressed="true">Piatta</button><button type="button" class="pill" id="vw1" aria-pressed="false">Globo</button></div>
   <p class="meta" id="physmsg" hidden></p>
   <h3>Livelli <span class="lyw" id="lyw">della cartina politica</span></h3>
   <div class="lgrid" id="lys"><button type="button" class="pill" data-ly="fl">Bandiere</button><button type="button" class="pill" data-ly="cap">Capitali</button><button type="button" class="pill" data-ly="city">Altre città</button><button type="button" class="pill" data-ly="cn">Nomi delle città</button><button type="button" class="pill" data-ly="wat">Nomi di mari e laghi</button><button type="button" class="pill" data-ly="adm">Regioni e stati</button><button type="button" class="pill" data-ly="dsp">Confini contesi</button><button type="button" class="pill" data-ly="rec">Record della natura</button><button type="button" class="pill" data-ly="cli">Fasce climatiche</button><button type="button" class="pill" data-ly="riv">Fiumi</button><button type="button" class="pill" data-ly="des">Deserti</button><button type="button" class="pill" data-ly="mt">Montagne</button><button type="button" class="pill" data-ly="vol">Vulcani</button><button type="button" class="pill" id="bn" aria-pressed="false">Giorno e notte</button><button type="button" class="pill" id="bt" aria-pressed="false">Territori</button></div>
@@ -1686,7 +1700,10 @@ svg.append('defs').html('<pattern id="hatch" width="6" height="6" patternUnits="
 document.getElementById('bpro').onclick=startProfile;document.getElementById('bshare').onclick=shareView;
 document.getElementById('cb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareView()});
 // ---------- mappamondo 3D ----------
-const gsv=d3.select('#globe');let GLB=null,globeOn=false,gRaf=0;
+// due scelte indipendenti: cosa mostrare (phys: politica/fisica) e che forma (globeOn: piatta/globo)
+const gsv=d3.select('#globe'),gcv=document.getElementById('globecv'),gctx=gcv.getContext('2d');
+let gStep=2,GLB=null,globeOn=false,gRaf=0,globeBack=false,RLF=null,RLFL=null,gMove=0,gIdle=0;
+const RAD=Math.PI/180,NE1=d3.geoNaturalEarth1Raw;
 function globeInit(){if(GLB)return GLB;
   const defs=gsv.append('defs');
   defs.html('<radialGradient id="gsea" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#d4e8f6"/><stop offset=".7" stop-color="#a9cfe8"/><stop offset="1" stop-color="#7fb0d4"/></radialGradient>'+
@@ -1696,10 +1713,11 @@ function globeInit(){if(GLB)return GLB;
   const sea=gsv.append('path').attr('class','gsea').attr('fill','url(#gsea)');
   const grat=gsv.append('path').attr('class','ggrat');
   const land=gsv.append('g').attr('class','gland');
+  const gline=gsv.append('path').attr('class','gline');
   const nightP=gsv.append('path').attr('class','gnight');
   const shade=gsv.append('path').attr('class','gshade').attr('fill','url(#gshade)');
+  const rl=gsv.append('g').attr('class','grl'),pk=gsv.append('g').attr('class','gpk');
   const flags=gsv.append('g').attr('class','gflags');
-  // paesi: geometrie 110m in gradi; il punto della bandiera è quello della mappa piatta riportato in gradi
   const cs=Object.keys(G).filter(c=>featOf(c));
   const feats=cs.map(c=>{const f=featOf(c),geo={type:'MultiPolygon',coordinates:G[c]};const lab=PR.invert([f.x,f.y])||d3.geoCentroid(geo);
     const ar=d3.geoArea(geo);return{c,f,geo,lab,rad:Math.sqrt(ar/Math.PI)}});
@@ -1709,57 +1727,138 @@ function globeInit(){if(GLB)return GLB;
   const fl=flags.selectAll('image').data(feats.filter(d=>I[d.c]).sort((a,b)=>b.rad-a.rad)).join('image').attr('href',d=>FL(d.c)).attr('preserveAspectRatio','none')
     .on('click',(e,d)=>{openCard(d.f);rotateTo(d.c)}).on('pointermove',(e,d)=>{if(e.pointerType!=='touch')showTip(e,d.f)}).on('pointerleave',hideTip);
   const proj=d3.geoOrthographic().clipAngle(90).precision(.6);
-  GLB={proj,halo,sea,grat,land,nightP,shade,flags,fl,feats,rot:[-12,-35,0],z:1,sel:null,hl:new Set()};
+  GLB={proj,halo,sea,grat,land,gline,nightP,shade,rl,pk,flags,fl,feats,rot:[-12,-35,0],z:1,sel:null,hl:new Set()};
   // trascinare ruota il globo, rotellina e pizzico ingrandiscono
   let last=null;const gz=d3.zoom().scaleExtent([.7,14]).on('start',e=>{last=e.transform}).on('zoom',e=>{const t=e.transform;
       if(last){const s=.25/GLB.z;GLB.rot[0]+=(t.x-last.x)*s*(last.k===t.k?1:0);GLB.rot[1]=Math.max(-89,Math.min(89,GLB.rot[1]-(t.y-last.y)*s*(last.k===t.k?1:0)))}
-      GLB.z=t.k;last=t;globeDraw()});
+      GLB.z=t.k;last=t;gMove=1;globeDraw()}).on('end',()=>{gMove=0;globeDraw()});
   gsv.call(gz).on('dblclick.zoom',null);GLB.gz=gz;
   return GLB}
-function gColor(d){const f=d.f;if(GLB.hl.has(d.c))return'#ffd76a';if(GLB.sel===d.c)return'#fff1c9';
+// rilievo: l'immagine della mappa fisica (in proiezione Natural Earth) ridisegnata pixel per pixel sulla sfera
+function loadRelief(){if(RLFL)return RLFL;RLFL=new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{
+    const w=mobile()?Math.min(2560,im.width):im.width,h=Math.round(w*im.height/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+    RLF={w,h,d:new Uint32Array(x.getImageData(0,0,w,h).data.buffer)};ok(RLF)};im.onerror=()=>{RLFL=null;ko()};im.src=mobile()?'phys/relief-m.webp':'phys/relief.webp'});return RLFL}
+const gOff=document.createElement('canvas'),gOffX=gOff.getContext('2d');
+function drawRelief(cx,cy,r,cw,ch){
+  if(gcv.width!==cw||gcv.height!==ch){gcv.width=cw;gcv.height=ch}
+  gctx.clearRect(0,0,cw,ch);
+  const hg=gctx.createRadialGradient(cx,cy,r*.95,cx,cy,r*1.07);hg.addColorStop(0,'rgba(169,207,232,.55)');hg.addColorStop(1,'rgba(169,207,232,0)');
+  gctx.fillStyle=hg;gctx.beginPath();gctx.arc(cx,cy,r*1.07,0,7);gctx.fill();
+  const sg=gctx.createRadialGradient(cx-r*.24,cy-r*.36,0,cx,cy,r*1.05);sg.addColorStop(0,'#cfe3f2');sg.addColorStop(.7,'#9cc4e0');sg.addColorStop(1,'#7aa9cf');
+  gctx.fillStyle=sg;gctx.beginPath();gctx.arc(cx,cy,r,0,7);gctx.fill();
+  if(!RLF)return;
+  const T0=performance.now(),st=gMove?gStep:1,bil=!gMove&&r*2*Math.PI>RLF.w*.9,x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(cw,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(ch,Math.ceil(cy+r));
+  const bw=Math.ceil((x1-x0)/st),bh=Math.ceil((y1-y0)/st);if(bw<=0||bh<=0)return;
+  if(gOff.width<bw||gOff.height<bh){gOff.width=Math.max(bw,gOff.width);gOff.height=Math.max(bh,gOff.height)}
+  const img=gOffX.createImageData(bw,bh),out=new Uint32Array(img.data.buffer);
+  const l0=GLB.rot[0]*RAD,p0=GLB.rot[1]*RAD,cp=Math.cos(p0),sp=Math.sin(p0),s=PR.scale(),[tx,ty]=PR.translate(),sx=RLF.w/W,sy=RLF.h/H,src=RLF.d,sw=RLF.w,sh=RLF.h,PI=Math.PI,TAU=2*PI;
+  for(let j=0;j<bh;j++){const v=-(y0+j*st+st/2-cy)/r,vv=v*v,row=j*bw;
+    for(let i=0;i<bw;i++){const u=(x0+i*st+st/2-cx)/r,q=u*u+vv;if(q>=1)continue;const w=Math.sqrt(1-q);
+      let lam=Math.atan2(u,w*cp+v*sp)-l0;const phi=Math.asin(Math.max(-1,Math.min(1,v*cp-w*sp)));
+      lam=((lam+PI)%TAU+TAU)%TAU-PI;const p=NE1(lam,phi);
+      const fx=(s*p[0]+tx)*sx-.5,fy=(ty-s*p[1])*sy-.5,ix=fx|0,iy=fy|0;if(ix<0||iy<0||ix>=sw-1||iy>=sh-1)continue;
+      if(!bil){out[row+i]=src[iy*sw+ix];continue}
+      const ax=fx-ix,ay=fy-iy,k=iy*sw+ix,a=src[k],b=src[k+1],c=src[k+sw],e=src[k+sw+1];
+      const w1=(1-ax)*(1-ay),w2=ax*(1-ay),w3=(1-ax)*ay,w4=ax*ay;
+      out[row+i]=((((a&255)*w1+(b&255)*w2+(c&255)*w3+(e&255)*w4)|0)|((((a>>>8&255)*w1+(b>>>8&255)*w2+(c>>>8&255)*w3+(e>>>8&255)*w4)|0)<<8)|((((a>>>16&255)*w1+(b>>>16&255)*w2+(c>>>16&255)*w3+(e>>>16&255)*w4)|0)<<16)|((((a>>>24)*w1+(b>>>24)*w2+(c>>>24)*w3+(e>>>24)*w4)|0)<<24))>>>0}}
+  if(gMove){const dt=performance.now()-T0;gStep=dt>28?Math.min(5,gStep+1):dt<9?Math.max(2,gStep-1):gStep}
+  gOffX.putImageData(img,0,0);gctx.imageSmoothingEnabled=st>1;gctx.drawImage(gOff,0,0,bw,bh,x0,y0,bw*st,bh*st)}
+function gColor(d){const f=d.f;if(GLB.hl.has(d.c))return phys?'rgba(255,215,106,.6)':'#ffd76a';if(GLB.sel===d.c)return phys?'rgba(255,241,201,.45)':'#fff1c9';
+  if(phys)return'transparent';
   if(theme){const c=themeColor(f);return c||'#ece4cf'}
   if(TMY&&I[d.c]&&I[d.c].y>TMY)return'#ddd8cc';return f.s?'#f7f2e3':'#ece4cf'}
 function globeDraw(){if(!globeOn||!GLB)return;cancelAnimationFrame(gRaf);gRaf=requestAnimationFrame(()=>{
-  const[cw,ch]=[innerWidth,innerHeight],r0=Math.min(cw,ch)*(mobile()?.44:.42),r=r0*GLB.z,cy=ch/2+(mobile()?20:10);
-  GLB.proj.scale(r).translate([cw/2,cy]).rotate(GLB.rot);const path=d3.geoPath(GLB.proj);
-  GLB.halo.attr('cx',cw/2).attr('cy',cy).attr('r',r*1.06);
-  GLB.sea.attr('d',path({type:'Sphere'}));GLB.shade.attr('d',path({type:'Sphere'}));
+  const[cw,ch]=[innerWidth,innerHeight],r0=Math.min(cw,ch)*(mobile()?.44:.42),r=r0*GLB.z,cy=ch/2+(mobile()?20:10),cx=cw/2;
+  GLB.proj.scale(r).translate([cx,cy]).rotate(GLB.rot);const path=d3.geoPath(GLB.proj);
+  GLB.halo.attr('cx',cx).attr('cy',cy).attr('r',r*1.06).style('display',phys?'none':null);
+  GLB.sea.attr('d',path({type:'Sphere'})).style('display',phys?'none':null);GLB.shade.attr('d',path({type:'Sphere'}));
+  if(phys){gcv.hidden=false;drawRelief(cx,cy,r,cw,ch);clearTimeout(gIdle);if(gMove)gIdle=setTimeout(()=>{gMove=0;globeDraw()},180)}else gcv.hidden=true;
   GLB.grat.attr('d',path(d3.geoGraticule10()));
   GLB.land.selectAll('path').attr('d',d=>path(d.geo)).style('fill',gColor);
+  GLB.gline.attr('d',line?path({type:'LineString',coordinates:[line.a,line.b]}):null);
   if(night){const[lon,lat]=sunPos();GLB.nightP.attr('d',path(d3.geoCircle().center([lon+180,-lat]).radius(90)()))}else GLB.nightP.attr('d',null);
+  const ctr=[-GLB.rot[0],-GLB.rot[1]];
+  globePeaks(r,ctr);
   // bandiere: solo sulla faccia visibile, grandi quanto il paese
-  const ctr=[-GLB.rot[0],-GLB.rot[1]],showF=!theme&&L().fl;
+  const showF=!theme&&L().fl;
   GLB.fl.each(function(d){const dist=d3.geoDistance(d.lab,ctr);let w=Math.min(d.rad*r*1.25,r*.5,180);const a=ratio(d.c);
     const vis=showF&&dist<1.2&&w>=14&&(!TMY||!I[d.c].y||I[d.c].y<=TMY);if(!vis){this.style.display='none';return}
     w*=Math.max(.4,Math.cos(dist)*1.1);const h=w/a,[x,y]=GLB.proj(d.lab);this.style.display='';
     this.setAttribute('x',x-w/2);this.setAttribute('y',y-h/2);this.setAttribute('width',w);this.setAttribute('height',h)})})}
+// catene, vette e vulcani sul globo (solo con la mappa fisica)
+function globePeaks(r,ctr){GLB.pk.selectAll('*').remove();GLB.rl.selectAll('*').remove();if(!phys||!PH||Q||MQ)return;
+  const[cw,ch]=[innerWidth,innerHeight],inV=(x,y)=>x>-20&&x<cw+20&&y>-20&&y<ch+20,lab=[];
+  if(L().mt&&!hideNames)for(const g of PH.ranges.slice().sort((a,b)=>(a.sr-b.sr)||((b.b[2]-b.b[0])-(a.b[2]-a.b[0])))){
+    g.ll=g.ll||PR.invert([g.x,g.y]);if(!g.ll||d3.geoDistance(g.ll,ctr)>1.1)continue;const w=(g.b[2]-g.b[0])/PR.scale()*r;if(w<60)continue;
+    const[x,y]=GLB.proj(g.ll);if(!inV(x,y))continue;const fs=Math.max(11,Math.min(15,10+w/90)),tw=g.n.length*fs*.55,box=[x-tw/2,y-fs,x+tw/2,y+4];
+    if(lab.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;lab.push(box);
+    GLB.rl.append('text').attr('x',x).attr('y',y).attr('font-size',fs).attr('text-anchor','middle').text(g.n).on('click',()=>openRange(g))}
+  const all=physSet!=='',zk=GLB.z,md=Math.max(12,30-8*Math.log2(zk))*(mobile()?1.4:1),kept=[],rank=p=>(p.e||0)+(p.o8||p.s7||p.cq?3000:0)-(p.v?400:0);
+  const cand=(L().mt?PH.peaks.filter(pkVisible):[]).concat(L().vol&&!all?(PH.volc||[]).filter(pkVisible):[]);
+  for(const p of cand.sort((a,b)=>rank(b)-rank(a))){if(!p.ll||d3.geoDistance(p.ll,ctr)>1.45)continue;const[x,y]=GLB.proj(p.ll);if(!inV(x,y))continue;
+    if(!all&&kept.some(k=>Math.abs(k.x-x)<md&&Math.abs(k.y-y)<md))continue;kept.push({p,x,y});if(kept.length>(mobile()?150:260))break}
+  const g=GLB.pk.selectAll('g').data(kept).join('g').attr('class',d=>'pkm'+(d.p.v?' vol':d.p.o8||d.p.s7||d.p.hp?' star':'')).attr('transform',d=>`translate(${d.x},${d.y})`);
+  g.append('path').attr('d','M0,-6L5.5,4H-5.5Z');g.append('circle').attr('r',11).attr('fill','transparent');
+  g.on('click',(e,d)=>{e.stopPropagation();d.p.v?openVolc(d.p):openPeak(d.p)}).on('pointermove',(e,d)=>{if(e.pointerType==='touch'||hideNames)return;tip.innerHTML=`<span>${esc(d.p.n)}<small>${d.p.v?'vulcano · ':''}${d.p.e?fmtM(d.p.e):''}</small></span>`;tip.style.display='flex';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-10)+'px'}).on('pointerleave',hideTip);
+  if(hideNames)return;const boxes=lab.slice(),maxL=Math.round(mobile()?4+8*Math.log2(zk+1):10+14*Math.log2(zk+1));let nl=0;
+  for(const d of kept){if(nl>=maxL)break;if(d.p.v&&!d.p.cq&&zk<4)continue;if(d3.geoDistance(d.p.ll,ctr)>1.15)continue;const t=d.p.e?`${d.p.n} ${fmtM(d.p.e)}`:d.p.n,tw=t.length*6.3,box=[d.x+8,d.y-12,d.x+8+tw,d.y+4];if(box[2]>cw-4)continue;
+    if(boxes.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;boxes.push(box);nl++;
+    GLB.pk.append('text').attr('x',d.x+8).attr('y',d.y+3).text(t).on('click',()=>d.p.v?openVolc(d.p):openPeak(d.p))}}
+function rotateToLL(ll,z,ms){if(!globeOn||!GLB||!ll)return;const r0=GLB.rot.slice(),r1=[-ll[0],-ll[1],0];if(r1[0]-r0[0]>180)r1[0]-=360;if(r0[0]-r1[0]>180)r1[0]+=360;
+  const ir=d3.interpolate(r0,r1),iz=d3.interpolate(GLB.z,z||GLB.z);
+  d3.transition().duration(ms||1000).ease(d3.easeCubicInOut).tween('rot',()=>t=>{GLB.rot=ir(t);GLB.z=iz(t);gMove=t<1?1:0;globeDraw()})
+    .on('end',()=>{gMove=0;gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(GLB.z));globeDraw()})}
 function rotateTo(c,z){if(!globeOn||!GLB)return;const d=GLB.feats.find(x=>x.c===c);if(!d)return;GLB.sel=c;
-  const r0=GLB.rot.slice(),r1=[-d.lab[0],-d.lab[1],0];if(r1[0]-r0[0]>180)r1[0]-=360;if(r0[0]-r1[0]>180)r1[0]+=360;
-  const z0=GLB.z,z1=z||Math.max(1,Math.min(6,.35/Math.max(d.rad,.02)));const ir=d3.interpolate(r0,r1),iz=d3.interpolate(z0,z1);
-  d3.transition().duration(1100).ease(d3.easeCubicInOut).tween('rot',()=>t=>{GLB.rot=ir(t);GLB.z=iz(t);globeDraw()})
-    .on('end',()=>{gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(GLB.z))});setTimeout(()=>{if(GLB.sel===c){GLB.sel=null;globeDraw()}},4000)}
-function setGlobe(on){if(on&&!F)return;
-  if(on){if(Q)endQuiz();if(typeof MQ!=='undefined'&&MQ)endMQ();if(typeof prof!=='undefined'&&prof)endProfile();if(phys)setPhys(false);globeInit()}
-  globeOn=on;document.body.classList.toggle('globe',on);gsv.attr('hidden',on?null:true);
-  toggle('mp2',on);if(on){toggle('mp0',false);toggle('mp1',false)}else{toggle('mp0',!phys);toggle('mp1',phys)}
-  if(on){GLB.z=1;gsv.call(GLB.gz.transform,d3.zoomIdentity);if(lastCard&&lastCard.c&&card.classList.contains('on'))rotateTo(lastCard.c);else globeDraw()}
+  rotateToLL(d.lab,z||Math.max(1,Math.min(6,.35/Math.max(d.rad,.02))),1100);setTimeout(()=>{if(GLB.sel===c){GLB.sel=null;globeDraw()}},4000)}
+function rotateToBox(b){if(!globeOn||!GLB)return;const ll=PR.invert([(b[0]+b[2])/2,(b[1]+b[3])/2]),th=Math.max(b[2]-b[0],b[3]-b[1])/PR.scale();
+  rotateToLL(ll,Math.max(1,Math.min(14,1.3/Math.max(th,.01))))}
+function syncView(){toggle('mp0',!phys);toggle('mp1',phys);toggle('vw0',!globeOn);toggle('vw1',globeOn);toggle('zg',globeOn);
+  const z=document.getElementById('zg');z.setAttribute('aria-label',globeOn?'Torna alla mappa piatta':'Passa al mappamondo');z.title=globeOn?'Mappa piatta':'Globo'}
+function setGlobe(on,temp){if(on&&!F)return;
+  if(on){if(Q)endQuiz();if(typeof MQ!=='undefined'&&MQ)endMQ();if(typeof prof!=='undefined'&&prof)endProfile();if(ghost)clearGhost();globeInit()}
+  if(!temp){globeBack=false;try{localStorage.setItem('fwf-vista',on?'globo':'piatta')}catch(e){}}
+  globeOn=on;document.body.classList.toggle('globe',on);gsv.attr('hidden',on?null:true);if(!on)gcv.hidden=true;syncView();
+  if(on){if(phys)loadRelief().then(globeDraw).catch(()=>{});GLB.z=1;gsv.call(GLB.gz.transform,d3.zoomIdentity);
+    if(lastCard&&lastCard.c&&card.classList.contains('on'))rotateTo(lastCard.c);else globeDraw()}
+  else{layout()}
   syncLy();renderLegend()}
-document.getElementById('mp2').onclick=()=>setGlobe(true);
-document.getElementById('mp0').addEventListener('click',()=>{if(globeOn)setGlobe(false)},true);
-document.getElementById('mp1').addEventListener('click',()=>{if(globeOn)setGlobe(false)},true);
-// le altre parti dell'app parlano anche al globo
+// le funzioni che lavorano solo sulla mappa piatta ci passano da sole e poi riportano al globo
+function tempFlat(msg){if(!globeOn)return;globeBack=true;setGlobe(false,true);if(msg)toast(msg)}
+function backToGlobe(){if(globeBack&&!globeOn){globeBack=false;setGlobe(true,true)}}
+document.getElementById('mp0').onclick=()=>setPhys(false);
+document.getElementById('mp1').onclick=()=>setPhys(true);
+document.getElementById('vw0').onclick=()=>setGlobe(false);
+document.getElementById('vw1').onclick=()=>setGlobe(true);
+document.getElementById('zg').onclick=()=>setGlobe(!globeOn);
 const _goTo=goTo;goTo=function(c){_goTo(c);if(globeOn)rotateTo(c)};
+const _zt=zoomTo;zoomTo=function(f,k,a){if(globeOn){if(f&&f.c)rotateTo(f.c);else if(f&&f.b)rotateToBox(f.b);return}return _zt(f,k,a)};
+const _ztb=zoomToBox;zoomToBox=function(b){if(globeOn){rotateToBox(b);return}return _ztb(b)};
+const _dl=drawLine;drawLine=function(a,b){_dl(a,b);if(globeOn&&line){const mid=d3.geoInterpolate(line.a,line.b)(.5),th=d3.geoDistance(line.a,line.b);rotateToLL(mid,Math.max(1,Math.min(8,1.1/Math.max(th,.05))))}};
+const _cl=clearLine;clearLine=function(){_cl();globeDraw()};
+const _sg=startGhost;startGhost=function(c,at,o){tempFlat('La dimensione reale si vede sulla mappa piatta: il pulsante del globo ti riporta indietro.');return _sg(c,at,o)};
 const _hl=highlight;highlight=function(codes){_hl(codes);if(GLB){GLB.hl=new Set(codes);globeDraw();setTimeout(()=>{GLB.hl=new Set();globeDraw()},5000)}};
 const _aps=applyStyles;applyStyles=function(){_aps();globeDraw()};
-const _sq=startQuiz;startQuiz=function(c){if(globeOn)setGlobe(false);return _sq(c)};
-const _smq=startMQ;startMQ=function(s){if(globeOn)setGlobe(false);return _smq(s)};
-const _spr=startProfile;startProfile=function(){if(globeOn)setGlobe(false);return _spr()};
+const _sq=startQuiz;startQuiz=function(c){tempFlat();return _sq(c)};
+const _smq=startMQ;startMQ=function(s){tempFlat();return _smq(s)};
+const _spr=startProfile;startProfile=function(){tempFlat();return _spr()};
+const _eq=endQuiz;endQuiz=function(){_eq();backToGlobe()};
+const _emq=endMQ;endMQ=function(){_emq();backToGlobe()};
+const _epr=endProfile;endProfile=function(){_epr();backToGlobe()};
+const _sph=setPhys;setPhys=async function(on){await _sph(on);try{localStorage.setItem('fwf-mappa',phys?'fisica':'politica')}catch(e){}syncView();
+  if(globeOn){if(phys)loadRelief().then(globeDraw).catch(()=>{});globeDraw()}};
+const _sth=setTheme;setTheme=function(v){_sth(v);if(v){try{localStorage.setItem('fwf-mappa','politica')}catch(e){}}syncView();globeDraw()};
+const _opk=openPeak;openPeak=function(p){_opk(p);if(globeOn){loadRelief().then(globeDraw).catch(()=>{});rotateToLL(p.ll,Math.max(GLB.z,4))}};
+const _ovl=openVolc;openVolc=function(p){_ovl(p);if(globeOn){loadRelief().then(globeDraw).catch(()=>{});rotateToLL(p.ll,Math.max(GLB.z,4))}};
+const _org=openRange;openRange=function(g){_org(g);if(globeOn){g.ll=g.ll||PR.invert([g.x,g.y]);rotateToBox(g.b)}};
+// all'apertura: prima il link condiviso, altrimenti le scelte dell'ultima visita
+const _ah=applyHash;applyHash=async function(){const h=new URLSearchParams(location.hash.slice(1));let m=null,v=null;try{m=localStorage.getItem('fwf-mappa');v=localStorage.getItem('fwf-vista')}catch(e){}
+  if(!location.hash.slice(1)){if(m==='fisica')await setPhys(true)}
+  await _ah();
+  if(h.get('vista')==='globo'||(!location.hash.slice(1)&&v==='globo'))setGlobe(true,true);
+  if(globeOn&&h.get('g')){const g=h.get('g').split(',').map(Number);if(g.length===3&&g.every(n=>!isNaN(n))){GLB.rot=[g[0],g[1],0];GLB.z=g[2];gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(g[2]));globeDraw()}}};
+const _vl=viewLink;viewLink=function(){const u=_vl();if(!globeOn)return u;return u+`&vista=globo&g=${GLB.rot[0].toFixed(1)},${GLB.rot[1].toFixed(1)},${GLB.z.toFixed(2)}`};
 addEventListener('resize',globeDraw);setInterval(()=>{if(globeOn&&night)globeDraw()},60000);
-
-const _sph=setPhys;setPhys=async function(on){if(on&&globeOn)setGlobe(false);return _sph(on)};
-const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){d3.transition().duration(900).tween('r',()=>{const i=d3.interpolate(GLB.z,1);return t=>{GLB.z=i(t);globeDraw()}}).on('end',()=>gsv.call(GLB.gz.transform,d3.zoomIdentity));return}
-  const ll=PR.invert([(b[0]+b[2])/2,(b[1]+b[3])/2]),z=Math.max(1,Math.min(3,700/Math.max(b[2]-b[0],b[3]-b[1])));const r0=GLB.rot.slice(),r1=[-ll[0],-ll[1],0];if(r1[0]-r0[0]>180)r1[0]-=360;if(r0[0]-r1[0]>180)r1[0]+=360;const ir=d3.interpolate(r0,r1),iz=d3.interpolate(GLB.z,z);
-  d3.transition().duration(1000).ease(d3.easeCubicInOut).tween('r',()=>t=>{GLB.rot=ir(t);GLB.z=iz(t);globeDraw()}).on('end',()=>gsv.call(GLB.gz.transform,d3.zoomIdentity.scale(GLB.z)))}};
+const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){rotateToLL([-GLB.rot[0],-GLB.rot[1]],1,900);return}rotateToBox(b)}};
 document.getElementById('qx').onclick=endQuiz;
 
 if(mobile())document.getElementById('q').placeholder='Cerca…';
