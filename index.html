@@ -192,6 +192,10 @@ dd small{color:var(--mute);display:block;font-size:13px}
 #quiz .fb.ok{color:var(--ok)}#quiz .fb.bad{color:var(--hi)}
 #quiz .big{font:800 40px/1 Archivo,sans-serif;margin:4px 0}
 #tools{left:auto;right:12px;top:78px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 100px)}
+#tpan{left:auto;right:12px;top:78px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 100px)}
+@media (min-width:601px){body:has(#chat.on) #tpan{right:calc(24px + min(400px,calc(100vw - 24px)))}}
+#tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
+.title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
 #tools select{width:100%;margin-bottom:6px}
 .prow{display:flex;flex-wrap:wrap;gap:6px}
@@ -291,6 +295,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   .gbox{width:100%;height:100%;max-height:none;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
   .gflag{height:min(26vh,170px)}
   #tools{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh}
+  #tpan{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44vh}
   #legend{right:auto;left:10px;bottom:max(16px,env(safe-area-inset-bottom))}
   body.sheet #legend{display:none!important}
   #chips{top:max(112px,calc(env(safe-area-inset-top) + 104px))}
@@ -316,7 +321,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 <svg id="globe" hidden aria-label="Mappamondo da far girare"></svg>
 <p id="msg">Carico la mappa…</p>
 <header>
-  <div class="title"><h1>Fun with Flags</h1><p>Trascina per spostarti, rotellina o pizzico per lo zoom, clic su un paese per la scheda</p></div>
+  <div class="title"><button type="button" id="bsh" class="shr" aria-label="Condividi questa vista" title="Condividi questa vista"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><h1>Fun with Flags</h1><p>Trascina per spostarti, rotellina o pizzico per lo zoom, clic su un paese per la scheda</p></div>
   <form class="tools" id="sf" autocomplete="off">
     <select id="reg" aria-label="Continente"><option value="all">Mondo</option><option value="eu">Europa</option><option value="as">Asia</option><option value="af">Africa</option><option value="na">Nord e Centro America</option><option value="sa">Sud America</option><option value="oc">Oceania</option></select>
     <input type="search" id="q" list="names" placeholder="Cerca un paese…" aria-label="Cerca un paese">
@@ -338,6 +343,17 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
 </div>
 <div id="game" role="dialog" aria-label="Giochi"><div class="gbox"><button class="x" id="gx" aria-label="Chiudi">×</button><div id="gb"></div></div></div>
 <div id="legend" aria-live="polite"></div>
+<div id="tpan" class="panel" role="dialog" aria-label="Strumento">
+  <button class="x" id="tpx" aria-label="Chiudi">×</button>
+  <div id="tpf" hidden><h3>Filtra le bandiere</h3>
+    <p class="meta">Scegli uno o più elementi: restano le bandiere che li hanno tutti. Chiudendo il pannello torna tutto com'era.</p>
+    <div class="chips" id="fchips"></div>
+    <div id="fres"></div></div>
+  <div id="tpt" hidden><h3>Macchina del tempo delle bandiere</h3>
+    <div class="tmrow"><input type="range" id="tmr" min="1800" max="2026" step="1" value="2026" aria-label="Anno"><b id="tmv" class="num">oggi</b><button type="button" class="pill" id="tmp">Riproduci</button></div>
+    <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno, gli altri paesi diventano grigi.</p></div>
+  <div hidden><button type="button" id="bpro"></button><button type="button" id="bshare"></button><button type="button" id="bh" aria-pressed="false"></button></div>
+</div>
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
   <button class="x" id="tx" aria-label="Chiudi">×</button>
   <h3>Tipo di mappa</h3>
@@ -352,22 +368,10 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
     <div class="chips" id="pset"><button class="chip on" data-set="">Tutte</button><button class="chip" data-set="o8">I 14 ottomila</button><button class="chip" data-set="s7">Seven Summits</button><button class="chip" data-set="hp">Punto più alto di ogni paese</button></div>
     <div id="plist"></div>
   </div>
-  <h3 class="sep">Strumenti e filtri</h3>
+  <h3 class="sep">Colori</h3>
   <p class="sub">Colora la mappa per</p>
   <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="pil">PIL per abitante</option><option value="vita">Aspettativa di vita</option><option value="gov">Forma di governo</option><option value="rel">Religione più diffusa</option><option value="viaggi">I miei viaggi</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="o:ue">Organizzazione: Unione Europea</option><option value="o:nato">Organizzazione: NATO</option><option value="o:onu">Organizzazione: ONU</option><option value="o:cw">Organizzazione: Commonwealth</option><option value="o:ua">Organizzazione: Unione Africana</option><option value="o:asean">Organizzazione: ASEAN</option><option value="o:mercosur">Organizzazione: Mercosur</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
   <div id="tleg"></div>
-  <p class="sub">Filtra le bandiere</p>
-  <p class="meta">Scegli uno o più elementi: restano le bandiere che li hanno tutti.</p>
-  <div class="chips" id="fchips"></div>
-  <div id="fres"></div>
-  <p class="sub">Strumenti</p>
-  <div class="prow"><button type="button" class="pill" id="bpro">Profilo altimetrico</button><button type="button" class="pill" id="bshare">Copia il link di questa vista</button></div>
-  <p class="sub">Macchina del tempo delle bandiere</p>
-  <div class="tmrow"><input type="range" id="tmr" min="1800" max="2026" step="1" value="2026" aria-label="Anno"><b id="tmv" class="num">oggi</b><button type="button" class="pill" id="tmp">Riproduci</button></div>
-  <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno, gli altri paesi diventano grigi.</p>
-  <p class="sub">Allenamento</p>
-  <div class="prow"><button type="button" class="pill" id="bh" aria-pressed="false">Nascondi i nomi</button></div>
-  <p class="meta" style="margin-top:12px">Dalla scheda di un paese puoi anche confrontarlo con un altro, vederne la dimensione reale e misurare le distanze.</p>
 </div>
 <div id="card" class="panel" role="dialog" aria-label="Scheda del paese"><button class="x" id="cx" aria-label="Chiudi">×</button><div id="cb"></div></div>
 <div id="quiz" class="panel" role="dialog" aria-label="Quiz dov'è"><button class="x" id="qx" aria-label="Esci dal quiz">×</button><div id="qb"></div></div>
@@ -867,7 +871,7 @@ function judge(t,code){const x=gnorm(t);if(!x)return{r:'empty'};if(GAMB[x])retur
 const gpool=(z,t=GS.terr)=>[...new Set(F.filter(f=>f.c&&!f.g&&(t?true:f.s&&f.c!=='xk')&&(z==='all'||f.rg.includes(z))).map(f=>f.c))];
 const zname=z=>ZONES.find(x=>x[0]===z)[1];
 const revIn=z=>Object.keys(GS.rev).filter(c=>z==='all'||gpool(z).includes(c));
-function openGame(){gameEl.classList.add('on');if(chatEl.classList.contains('on'))closeChat();closeCard();tools.classList.remove('on');toggle('bx',false);if(Q)endQuiz();gMenu()}
+function openGame(){gameEl.classList.add('on');if(typeof closeTool==='function'&&tpan.classList.contains('on'))closeTool();if(chatEl.classList.contains('on'))closeChat();closeCard();tools.classList.remove('on');toggle('bx',false);if(Q)endQuiz();gMenu()}
 function closeGame(){gameEl.classList.remove('on')}
 document.getElementById('bg').onclick=openGame;document.getElementById('gx').onclick=closeGame;
 gameEl.addEventListener('click',e=>{if(e.target===gameEl)closeGame()});
@@ -1106,7 +1110,7 @@ async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addM
   const d=addMsg('bot','<span class="typing"><i></i><i></i><i></i></span>');gState('think');
   try{
     try{await loadPhys()}catch(e){}
-    const r=geoQuick(q)||quick(q);
+    const r=globyAct(q)||geoQuick(q)||quick(q);
     if(r){await new Promise(x=>setTimeout(x,350));gState('talk');if(r.act)try{r.act()}catch(e){}finishMsg(d,{html:r.html,codes:r.codes,src:'Dai dati di Fun with Flags'});if(r.codes.length)lastCodes=r.codes.slice(0,2)}
     else if(engine){const res=await askLLM(q,d);finishMsg(d,res);if(res.codes.length)lastCodes=res.codes.slice(0,2)}
     else{finishMsg(d,{html:GL.on&&engLoading?`Sto ancora preparando il modello (${Math.round(engPct*100)}%). Intanto posso rispondere a domande semplici, tipo "capitale del Perù" o "i paesi più grandi dell'Africa".`:`Questa domanda è un po' troppo complicata per le risposte rapide. Prova con "capitale del Perù", "abitanti del Giappone", "confronta Italia e Spagna", oppure attiva l'assistente completo dalle impostazioni (pulsante Modello).`})}
@@ -1115,10 +1119,10 @@ async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addM
 function suggestions(){const s=[];const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null;
   if(c){s.push(`Perché la bandiera di ${nameOf(c)} è così?`,`Con chi confina ${nameOf(c)}?`)}
   s.push(reg!=='all'?`I paesi più popolosi in ${zname(reg)}`:'I paesi più grandi del mondo',phys?'La montagna più alta d\'Africa':'Il fiume più lungo d\'Europa','Quanto è profondo il lago Bajkal?','Confronta Italia e Brasile','Bandiere con la mezzaluna');
-  document.getElementById('csug').innerHTML=s.slice(0,4).map(t=>`<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}
+  document.getElementById('csug').innerHTML=s.slice(0,3).concat('Cosa sai fare?').map(t=>`<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}
 function modeLabel(){document.getElementById('cmode').textContent=engine?`${MODELS.find(m=>m.id===GL.model).label} · nel tuo browser`:engLoading?`Preparo ${MODELS.find(m=>m.id===GL.model).label}… ${Math.round(engPct*100)}%`:'Risposte rapide'}
 function openChat(){if(window.__GLOBY_TEST__&&!engine)engine=window.__GLOBY_TEST__;chatEl.classList.add('on');tools.classList.remove('on');toggle('bx',false);if(mobile()){closeCard();document.body.classList.add('sheet')}
-  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, bandiere, ma anche di montagne, fiumi, laghi, deserti e città: ti rispondo e ti mostro tutto sulla mappa.`);
+  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, bandiere, montagne, fiumi e città: ti rispondo e ti mostro tutto sulla mappa. Posso anche cambiare la mappa, filtrare le bandiere o portarti indietro nel tempo: chiedimi «cosa sai fare?» o un consiglio.`);
   suggestions();modeLabel();if(GL.on&&!engine&&!engLoading)loadEngine();if(!mobile())cin.focus()}
 function closeChat(){chatEl.classList.remove('on');document.getElementById('cset').hidden=true;gC.selectAll('path').classed('hl',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'))}
 document.getElementById('bglo').onclick=()=>chatEl.classList.contains('on')?closeChat():openChat();
@@ -1859,6 +1863,100 @@ const _ah=applyHash;applyHash=async function(){const h=new URLSearchParams(locat
 const _vl=viewLink;viewLink=function(){const u=_vl();if(!globeOn)return u;return u+`&vista=globo&g=${GLB.rot[0].toFixed(1)},${GLB.rot[1].toFixed(1)},${GLB.z.toFixed(2)}`};
 addEventListener('resize',globeDraw);setInterval(()=>{if(globeOn&&night)globeDraw()},60000);
 const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){rotateToLL([-GLB.rot[0],-GLB.rot[1]],1,900);return}rotateToBox(b)}};
+// ---------- strumenti e azioni di Globy ----------
+const tpan=document.getElementById('tpan');
+function gaReset(k){if(k!=='filt'&&filt.size){filt.clear();syncChips();applyStyles()}if(k!=='tm'&&TMY){if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci'}setTM(2026)}}
+function openTool(k){gaReset(k);document.getElementById('tpf').hidden=k!=='filt';document.getElementById('tpt').hidden=k!=='tm';
+  tools.classList.remove('on');toggle('bx',false);tpan.classList.add('on');
+  if(mobile()){if(chatEl.classList.contains('on'))closeChat();closeCard();document.body.classList.add('sheet')}renderLegend()}
+function closeTool(){tpan.classList.remove('on');gaReset('')
+  document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'));renderLegend()}
+document.getElementById('tpx').onclick=closeTool;
+document.getElementById('bsh').onclick=shareView;
+// "Nascondi i nomi" vive ora in Gioca
+const _gm=gMenu;gMenu=function(){_gm();gb.insertAdjacentHTML('beforeend',`<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14.5px;cursor:pointer;min-height:36px"><input type="checkbox" id="gnn"${hideNames?' checked':''} style="width:18px;height:18px">Allenamento: nascondi i nomi sulla mappa</label>`)};
+gameEl.addEventListener('change',e=>{if(e.target.id==='gnn'&&e.target.checked!==hideNames)document.getElementById('bh').click()});
+const setHide=on=>{if(on!==hideNames)document.getElementById('bh').click()};
+// parole -> filtri, temi, livelli
+const GA_COL={rosso:['ross'],arancione:['arancio'],giallo:['giall','oro ','dorat'],verde:['verd'],blu:['blu','azzurr'],bianco:['bianc'],nero:['ner']};
+const GA_SYM={stella:['stell'],mezzaluna:['mezzalun','luna '],croce:['croc'],sole:['sole ','soli '],animale:['animal','aquil','uccell','leon','drag'],unionjack:['union jack','bandiera inglese','bandiera britannica'],triangolo:['triangol'],orizzontali:['orizzontal'],verticali:['vertical'],diagonale:['diagonal']};
+const GA_TH=[['pop',['abitanti','popolazione','popolosi']],['dens',['densita']],['area',['superficie','grandezza','estensione']],['pil',['pil','ricchezza','reddito']],['vita',['aspettativa','vita media']],['gov',['governo','monarchi','repubblic']],['rel',['religion']],['viaggi',['viaggi']],['euro',['euro ']],['guida',['guida','lato di guida']],['mare',['sbocco','mare e confini']],['ora',['ora locale','fusi','orari']],
+  ['o:ue',['unione europea',' ue ']],['o:nato',['nato']],['o:onu',['onu','nazioni unite']],['o:cw',['commonwealth']],['o:ua',['unione africana']],['o:asean',['asean']],['o:mercosur',['mercosur']],
+  ['l:inglese',['inglese']],['l:francese',['francese']],['l:spagnolo',['spagnolo']],['l:arabo',['arabo']],['l:portoghese',['portoghese']],['l:russo',['russo']]];
+const GA_LY=[['fl',['bandiere']],['cap',['capitali']],['cn',['nomi delle citta','nomi citta']],['city',['citta']],['wat',['mari','laghi','oceani']],['riv',['fiumi']],['des',['deserti']],['mt',['montagne','vette','catene','monti ']],['vol',['vulcani']],['adm',['regioni','stati interni','province']],['dsp',['confini contesi','contesi']],['rec',['record']],['cli',['clima','climatiche']]];
+const GA_LYN={fl:'le bandiere',cap:'le capitali',cn:'i nomi delle città',city:'le altre città',wat:'i nomi di mari e laghi',riv:'i fiumi',des:'i deserti',mt:'montagne e catene',vol:'i vulcani',adm:'regioni e stati',dsp:'i confini contesi',rec:'i record della natura',cli:'le fasce climatiche'};
+const GA_HELP=`Ecco cosa so fare:<br>
+• <b>Rispondere</b> su paesi, capitali, bandiere, montagne, fiumi, laghi, deserti e città: «capitale del Perù», «la montagna più alta d'Africa».<br>
+• <b>Cambiare la mappa</b>: politica o fisica, piatta o globo, colorata per un tema: «mostrami il globo», «colora la mappa per abitanti».<br>
+• <b>Accendere o spegnere i livelli</b>: «mostra i fiumi», «nascondi le capitali», «accendi giorno e notte».<br>
+• <b>Filtrare le bandiere</b> per colori e simboli: «bandiere con una stella e il rosso».<br>
+• <b>Macchina del tempo</b>: «com'era il mondo nel 1960?».<br>
+• <b>Misurare e confrontare</b>: «distanza tra Roma e Tokyo», «confronta Italia e Spagna», «quanto è grande davvero la Groenlandia?».<br>
+• <b>Profilo altimetrico</b> tra due punti, <b>condividere</b> questa vista e <b>giocare</b>: «fammi un profilo altimetrico», «dammi il link», «facciamo un quiz».<br>
+Sono solo esempi: chiedimelo come ti viene. Se non sai da dove partire, chiedimi un consiglio.`;
+function gaSuggest(){const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null,s=[];
+  if(c&&G[c])s.push(`vuoi vedere quanto è grande davvero ${nameOf(c)}? Chiedimi «dimensione reale di ${nameOf(c)}»`);
+  if(c&&CL[c]&&c!==origin)s.push(`posso misurarti la distanza da Roma: «distanza tra Roma e ${capName(c)}»`);
+  if(!globeOn)s.push('prova il mappamondo: «mostrami il globo», e poi fallo girare');
+  if(!phys)s.push('passa alla mappa fisica per vedere rilievo, vette e vulcani: «mappa fisica»');
+  if(!TMY)s.push('fai un giro nella macchina del tempo: «com\'era il mondo nel 1950?»');
+  if(!theme)s.push('colora la mappa per un tema, per esempio «colora la mappa per aspettativa di vita»');
+  if(!filt.size)s.push('cerca le bandiere che si somigliano: «bandiere rosse e bianche con una croce»');
+  s.push('mettiti alla prova: «facciamo un quiz»');
+  const p=shuffle(s.slice()).slice(0,2);return`Ti consiglio due cose: ${p[0]}; oppure ${p[1]}.`}
+// paesi citati per nome o per capitale, nell'ordine in cui compaiono nella frase
+function gaPlaces(t,cs){const hits=[];if(G2&&G2.capList)for(const c of G2.capList){const k=' '+tnorm(c.n).join(' ')+' ',i=t.indexOf(k);if(i>=0)hits.push([i,c.c])}
+  for(const c of cs){const k=' '+tnorm(nameOf(c)).join(' ')+' ',i=t.indexOf(k);hits.push([i<0?999:i,c])}
+  return[...new Set(hits.sort((a,b)=>a[0]-b[0]).map(h=>h[1]))]}
+function gaFiltCount(){return new Set(F.filter(f=>f.s&&f.c&&inReg(f)&&match(f.c)).map(f=>f.c)).size}
+function globyAct(q){const raw=q.toLowerCase(),t=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>t.includes(x)),R=(html,act,codes=[])=>({html,act,codes});
+  const show=has(' mostra',' mostrami',' fammi vedere',' fai vedere',' accendi',' attiva',' metti',' voglio vedere',' apri',' passa',' vai '),hide=has(' nascondi',' spegni',' togli',' disattiva',' leva',' senza ');
+  const ask=has(' quale',' quali',' qual ',' quant',' quando',' perche',' dove ',' chi ',' piu '),cs=findCountries(q);
+  // cosa sai fare / consigli
+  if(has(' cosa sai fare',' cosa puoi fare',' che sai fare',' che puoi fare',' come funzioni',' come ti uso',' aiuto ',' help ',' cosa fai ',' quali strumenti',' le tue funzioni',' cosa sai ',' cosa puoi '))return R(GA_HELP);
+  if(has(' consigli',' suggerisci',' suggerimento',' cosa posso fare',' cosa potrei',' sorprendimi',' mi annoio',' idea '))return R(gaSuggest());
+  // macchina del tempo
+  const ym=raw.match(/\b(1[89]\d\d|20[0-2]\d)\b/),y=ym?+ym[1]:null;
+  if(has('macchina del tempo')||(y&&!cs.length&&has(' mondo ',' bandiere',' paesi ',' cartina',' mappa',' esistev',' com era',' come era',' anno '))){
+    if(has(' oggi',' presente',' torna')&&!y)return R('Siamo tornati a oggi: tutte le bandiere sono di nuovo in uso.',()=>{setTM(2026);openTool('tm')});
+    if(has(' riproduc',' anima',' fai partire',' scorri'))return R('Ti faccio scorrere gli anni dal 1800 a oggi: guarda le bandiere che compaiono.',()=>{openTool('tm');setTM(1800);document.getElementById('tmp').click()});
+    if(y)return R(`Ecco il mondo nel <b>${y}</b>: restano solo le bandiere già in uso, gli altri paesi sono grigi. Puoi spostare il cursore per cambiare anno.`,()=>{setTM(Math.max(1800,Math.min(2026,y)));openTool('tm')});
+    return R('Ecco la macchina del tempo: sposta il cursore indietro e restano solo le bandiere già in uso in quell\'anno. Puoi anche chiedermi un anno preciso.',()=>openTool('tm'))}
+  // filtri sulle bandiere
+  if(has(' filtr',' azzera')||(has(' bandier')&&!cs.length&&(has(' con ',' che hanno',' solo ',' rosse',' bianch',' verdi',' gialle',' blu ')))){
+    if(has(' azzera',' togli i filtri',' togli il filtro',' nessun filtro',' rimuovi'))return R('Fatto: ho tolto i filtri, si vedono di nuovo tutte le bandiere.',()=>{filt.clear();syncChips();applyStyles()});
+    const ks=[];for(const[k,w]of Object.entries(GA_COL))if(w.some(x=>t.includes(' '+x)))ks.push(k);for(const[k,w]of Object.entries(GA_SYM))if(w.some(x=>t.includes(x)))ks.push(k);
+    if(!ks.length)return R('Ecco i filtri: scegli colori e simboli, e restano solo le bandiere che li hanno tutti. Puoi anche dirmeli tu, tipo «bandiere con una stella e il verde».',()=>openTool('filt'));
+    const nm=ks.map(k=>(FSYM.find(x=>x[0]===k)||[k,k])[1]);
+    filt.clear();ks.forEach(k=>filt.add(k));if(theme)setTheme('');syncChips();applyStyles();const n=gaFiltCount();
+    return R(n?`Ho tenuto solo le bandiere con <b>${esc(nm.join(', '))}</b>: ${n===1?'ce n\'è una':'sono '+n}${reg!=='all'?' in questa zona':''}. Le trovi nel pannello dei filtri, dove puoi aggiungere o togliere elementi.`:`Nessuna bandiera ha insieme <b>${esc(nm.join(', '))}</b>: prova a togliere un elemento dal pannello dei filtri.`,()=>openTool('filt'))}
+  // profilo, condividi, gioco
+  if(has(' profilo'))return R('Ti apro il profilo altimetrico: tocca sulla mappa il punto di partenza e poi quello di arrivo.',()=>{if(mobile())closeChat();startProfile()});
+  if(has(' condivid',' link ',' copia la vista',' manda la mappa'))return R('Ti ho preparato il link di questa vista: chi lo apre vede la mappa come la vedi tu adesso.',()=>shareView());
+  if(has(' quiz',' giochiamo',' gioco',' giocare',' sfida',' mettimi alla prova',' gioca '))return R('Andiamo! Scegli la zona e il gioco che preferisci.',()=>{closeChat();openGame()});
+  // nomi nascosti per allenarsi
+  if(has(' nomi')&&!has(' citta')&&(hide||show)&&!ask){const on=hide;return R(on?'Ho nascosto i nomi: allenati a riconoscere i paesi solo dalla bandiera.':'Ecco di nuovo i nomi sulla mappa.',()=>setHide(on))}
+  // forma e tipo di mappa
+  if(!ask&&(has(' globo',' mappamondo',' sfera',' tre d')||/\b3d\b/.test(raw))&&!has(' piatt'))return R(`Ecco il mappamondo: trascinalo per farlo girare${phys?'':' e chiedimi «mappa fisica» se vuoi vedere il rilievo'}.`,()=>{setGlobe(true);if(cs.length)setTimeout(()=>rotateTo(cs[0]),300)});
+  if((!ask&&has(' piatta',' planisfero'))||(hide&&has(' globo')))return R('Torniamo alla mappa piatta.',()=>setGlobe(false));
+  if(!ask&&has(' fisica',' rilievo')&&(show||has(' mappa',' cartina')))return R('Ecco la mappa fisica, con rilievo, catene, vette e vulcani.',()=>setPhys(true));
+  if(!ask&&has(' politica')&&(show||has(' mappa',' cartina')))return R('Ecco la mappa politica.',()=>setPhys(false));
+  // temi
+  if(has(' colora',' tema',' colori ')){if(hide||has(' nessun',' niente'))return R('Ho tolto i colori del tema: tornano le bandiere.',()=>setTheme(''));
+    const th=GA_TH.find(([,w])=>w.some(x=>t.includes(x)));if(th){const o=[...document.getElementById('th').options].find(o=>o.value===th[0]);return R(`Ho colorato la mappa per <b>${esc(o.textContent)}</b>: la legenda è in basso.`,()=>{if(phys)setPhys(false);setTheme(th[0])})}
+    return R('Posso colorare la mappa per abitanti, densità, superficie, PIL, aspettativa di vita, governo, religione, lingua, organizzazioni internazionali, euro, lato di guida e altro ancora. Dimmi quale preferisci.')}
+  // giorno e notte
+  if(has(' notte')&&(show||hide)){const on=!hide;return R(on?'Ecco giorno e notte: l\'ombra mostra dove adesso è notte.':'Ho spento giorno e notte.',()=>{if(night!==on)document.getElementById('bn').click()})}
+  // livelli
+  if((show||hide)&&!ask&&!cs.length&&!geoFind(q)){const ly=GA_LY.find(([,w])=>w.some(x=>t.includes(' '+x)));
+    if(ly){const k=ly[0],on=!hide,needP=k==='mt'||k==='vol';return R(`${on?'Ecco':'Ho nascosto'} ${GA_LYN[k]}${on&&needP&&!phys?' sulla mappa fisica':''}.`,async()=>{if(needP&&on&&!phys)await setPhys(true);if(!!L()[k]!==on){const b=document.querySelector(`#lys [data-ly="${k}"]`);if(b)b.click()}})}}
+  // misure e confronti tra paesi
+  if(has(' dimensione reale',' grande davvero',' davvero grande',' vera grandezza',' grandezza reale',' dimensioni reali')&&cs.length&&G[cs[0]])
+    return R(`Ecco la sagoma in dimensione reale di <b>${esc(nameOf(cs[0]))}</b>: trascinala sulla mappa per confrontarla con altri paesi.`,()=>{if(mobile())closeChat();startGhost(cs[0])},[cs[0]]);
+  if(has(' distanz',' dista',' lontan',' quanti km',' quanti chilometri')){const pl=gaPlaces(t,cs);if(pl.length){const a=pl.length>=2?pl[0]:origin,b=pl.length>=2?pl[1]:pl[0];
+    if(CL[a]&&CL[b]&&a!==b)return R(`Tra <b>${esc(capName(a))}</b> e <b>${esc(capName(b))}</b> ci sono circa <b>${fmtN(Math.round(km(CL[a],CL[b])))} km</b> in linea d'aria. Te li ho collegati sulla mappa.`,()=>drawLine(a,b),[a,b])}}
+  if(has(' confronta',' confronto',' paragona',' differenze tra')&&cs.length>=2&&I[cs[0]]&&I[cs[1]])return R(`Ecco il confronto tra <b>${esc(nameOf(cs[0]))}</b> e <b>${esc(nameOf(cs[1]))}</b>.`,()=>renderCompare(cs[0],cs[1]),cs.slice(0,2));
+  return null}
 document.getElementById('qx').onclick=endQuiz;
 
 if(mobile())document.getElementById('q').placeholder='Cerca…';
