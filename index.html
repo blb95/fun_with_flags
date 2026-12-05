@@ -66,7 +66,8 @@ body.phys #globe .ggrat{stroke-opacity:.3}
 .acts.trip{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 16px;border-radius:12px;font:600 14px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.on{opacity:1}
 .tmrow{display:flex;align-items:center;gap:10px}.tmrow input{flex:1;accent-color:var(--hi)}.tmrow b{min-width:44px;text-align:right}
-.c.tmo{fill:#ddd8cc}
+.c.tmo{fill:#dcdad6}
+.c.tmx{fill:#e6cf98}
 .mq{pointer-events:none}.mq line{stroke:#d7263d;stroke-width:2;stroke-dasharray:6 4}.mq circle.tap{fill:#d7263d;stroke:#fff;stroke-width:2}
 .mq path.ans{fill:#16804a;stroke:#fff;stroke-width:1.5}.mq text{font:700 13px Inter,sans-serif;fill:#14181d;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 body.mqon #map{cursor:crosshair}
@@ -195,6 +196,8 @@ dd small{color:var(--mute);display:block;font-size:13px}
 #tpan{left:auto;right:12px;top:78px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 100px)}
 @media (min-width:601px){body:has(#chat.on) #tpan{right:calc(24px + min(400px,calc(100vw - 24px)))}}
 #cmode,#cgear,#csug,#cset{display:none!important}
+#tmi .tmk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;font-size:12.5px}#tmi .tmk i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #c9bfa8;margin-right:4px;vertical-align:-2px}#tmi .tmk>span{white-space:nowrap}#tmi .k1{background:#f7f2e3}#tmi .k2{background:#e6cf98}#tmi .k3{background:#dcdad6}
+#tpan .insteps{margin:6px 0 8px;padding-left:20px;font-size:14.5px;line-height:1.5}#tpan .insteps li{margin:4px 0}
 #tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
 .title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
@@ -352,7 +355,10 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
     <div id="fres"></div></div>
   <div id="tpt" hidden><h3>Macchina del tempo delle bandiere</h3>
     <div class="tmrow"><input type="range" id="tmr" min="1800" max="2026" step="1" value="2026" aria-label="Anno"><b id="tmv" class="num">oggi</b><button type="button" class="pill" id="tmp">Riproduci</button></div>
-    <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno, gli altri paesi diventano grigi.</p></div>
+    <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno; gli Stati che esistevano con un'altra bandiera diventano color sabbia, gli altri grigi.</p></div>
+  <div id="tpi" hidden><h3>Installa l'app su iPhone o iPad</h3>
+    <ol class="insteps"><li>In Safari tocca <b>Condividi</b> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>, in basso o in alto.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b>: l'icona delle bandiere compare tra le tue app.</li></ol>
+    <p class="meta">Se usi un altro browser su iPhone, il passaggio è lo stesso dal suo menu di condivisione.</p></div>
   <div hidden><button type="button" id="bpro"></button><button type="button" id="bshare"></button><button type="button" id="bh" aria-pressed="false"></button></div>
 </div>
 <div id="tools" class="panel" role="dialog" aria-label="Strumenti">
@@ -373,6 +379,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   <p class="sub">Colora la mappa per</p>
   <select id="th" aria-label="Colora la mappa per"><option value="">Nessun tema: mostra le bandiere</option><option value="ora">Ora locale, adesso</option><option value="pop">Abitanti</option><option value="dens">Densità di popolazione</option><option value="area">Superficie</option><option value="pil">PIL per abitante</option><option value="vita">Aspettativa di vita</option><option value="gov">Forma di governo</option><option value="rel">Religione più diffusa</option><option value="viaggi">I miei viaggi</option><option value="euro">Chi usa l'euro</option><option value="guida">Lato di guida</option><option value="mare">Mare e confini</option><option value="o:ue">Organizzazione: Unione Europea</option><option value="o:nato">Organizzazione: NATO</option><option value="o:onu">Organizzazione: ONU</option><option value="o:cw">Organizzazione: Commonwealth</option><option value="o:ua">Organizzazione: Unione Africana</option><option value="o:asean">Organizzazione: ASEAN</option><option value="o:mercosur">Organizzazione: Mercosur</option><option value="l:inglese">Lingua ufficiale: inglese</option><option value="l:francese">Lingua ufficiale: francese</option><option value="l:spagnolo">Lingua ufficiale: spagnolo</option><option value="l:arabo">Lingua ufficiale: arabo</option><option value="l:portoghese">Lingua ufficiale: portoghese</option><option value="l:russo">Lingua ufficiale: russo</option></select>
   <div id="tleg"></div>
+  <div id="instw" hidden><h3 class="sep">App</h3><button type="button" class="pill" id="binst">Installa l'app</button><p class="meta" style="margin-top:6px">Si apre come un'app, a schermo intero, e funziona anche senza connessione.</p></div>
 </div>
 <div id="card" class="panel" role="dialog" aria-label="Scheda del paese"><button class="x" id="cx" aria-label="Chiudi">×</button><div id="cb"></div></div>
 <div id="quiz" class="panel" role="dialog" aria-label="Quiz dov'è"><button class="x" id="qx" aria-label="Esci dal quiz">×</button><div id="qb"></div></div>
@@ -384,6 +391,7 @@ const FL=c=>'flags/'+c+'.svg';
 const svg=d3.select('#map'),tip=document.getElementById('tip'),card=document.getElementById('card'),qp=document.getElementById('quiz');
 const MINW=15;
 let AL={},W,H,F,R,I,A,TZ,FC,FT,CL,G,PR,cur,base,showTerr=false,hideNames=false,reg='all',layoutTimer=null,prev=new Map(),Q=null,marks=[];
+const exists=(c,y)=>{const i=I[c];if(!i||!i.iv)return true;return i.iv.some(([a,b])=>y>=a&&(b==null||y<b))};
 let TMY=null,theme='',filt=new Set(),night=false,cmpA=null,ghost=null,line=null,origin='it',lastCard=null;
 try{origin=localStorage.getItem('mb-origin')||'it'}catch(e){}
 const openSec=new Set(['num']);
@@ -460,7 +468,7 @@ function active(f){return L().fl&&f.c&&(!TMY||!I[f.c]||!I[f.c].y||I[f.c].y<=TMY)
 function isOut(f){if(f.g)return false;if(reg!=='all'&&!f.rg.includes(reg))return true;if(filt.size&&!match(f.c))return true;return false}
 function applyStyles(){
   if(!F)return;
-  gC.selectAll('path').classed('tmo',f=>!!(TMY&&f.c&&I[f.c]&&I[f.c].y&&I[f.c].y>TMY&&!theme)).classed('out',isOut).style('display',f=>f.g&&reg!=='oc'?'none':null).style('fill',f=>theme&&!isOut(f)?themeColor(f):null);
+  gC.selectAll('path').classed('tmo',f=>!!(TMY&&f.c&&I[f.c]&&I[f.c].y&&I[f.c].y>TMY&&!theme&&!exists(f.c,TMY))).classed('tmx',f=>!!(TMY&&f.c&&I[f.c]&&I[f.c].y&&I[f.c].y>TMY&&!theme&&exists(f.c,TMY))).classed('out',isOut).style('display',f=>f.g&&reg!=='oc'?'none':null).style('fill',f=>theme&&!isOut(f)?themeColor(f):null);
   renderLegend();update();layout();
 }
 function inlineOk(f){return f.r>0&&f.fw*cur.k>=MINW}
@@ -623,7 +631,7 @@ function renderCard(f){
     <dt>Densità</dt><dd><span class="num">${fmtN(Math.round(i.de))} ab./km²</span>${c==='it'?'':`<small>in Italia: ${fmtN(Math.round(I.it.de))} ab./km²</small>`}</dd>
     ${i.pil?`<dt>PIL per abitante</dt><dd><span class="num">${fmtN(Math.round(i.pil/100)*100)} $</span><small>${i.pily}, Banca Mondiale</small></dd>`:''}
     ${i.ev?`<dt>Aspettativa di vita</dt><dd><span class="num">${String(i.ev).replace('.',',')} anni</span><small>${i.evy}</small></dd>`:''}
-    <dt>Governo</dt><dd>${esc(i.gov)}</dd>${i.kg&&KGD[i.kg]?`<dt>Clima</dt><dd>${esc(KGD[i.kg])}<small>Köppen ${esc(i.kg)}, nella capitale</small></dd>`:''}</dl>`);
+    <dt>Governo</dt><dd>${esc(i.gov)}</dd>${i.iv?`<dt>Stato indipendente</dt><dd>${i.iv.map(([a,b])=>b?`${a}–${b}`:a<=1800?'da prima del 1800':`dal ${a}`).join(', ')}</dd>`:''}${i.kg&&KGD[i.kg]?`<dt>Clima</dt><dd>${esc(KGD[i.kg])}<small>Köppen ${esc(i.kg)}, nella capitale</small></dd>`:''}</dl>`);
   h+=sec('vita','Lingue, moneta e altro',`<dl>
     <dt>Lingue</dt><dd>${esc(i.l.slice(0,5).join(', '))}${i.l.length>5?` <small>e altre ${i.l.length-5}</small>`:''}</dd>
     <dt>Moneta</dt><dd>${i.cu.map(([n,s])=>esc(n)+(s?` (${esc(s)})`:'')).join(', ')}</dd>
@@ -1592,8 +1600,8 @@ function geoQuick(q){const ql=' '+tnorm(q).join(' ')+' ',has=(...w)=>w.some(x=>q
 const tmr=document.getElementById('tmr');let tmAnim=null;
 function setTM(y){TMY=y>=2026?null:y;document.getElementById('tmv').textContent=TMY?TMY:'oggi';tmr.value=y;
   const all=Object.keys(I).filter(c=>I[c].y),n=all.filter(c=>!TMY||I[c].y<=TMY).length;
-  const next=TMY?all.filter(c=>I[c].y>TMY).sort((a,b)=>I[a].y-I[b].y).slice(0,3):[];
-  document.getElementById('tmi').innerHTML=TMY?`Nel <b>${TMY}</b> erano già in uso <b>${n}</b> delle ${all.length} bandiere di oggi.${next.length?` Le prossime ad arrivare: ${next.map(c=>`${esc(nameOf(c))} (${I[c].y})`).join(', ')}.`:''}`:"Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno, gli altri paesi diventano grigi.";
+  const next=TMY?all.filter(c=>I[c].y>TMY).sort((a,b)=>I[a].y-I[b].y).slice(0,3):[],ex=TMY?Object.keys(I).filter(c=>exists(c,TMY)).length:0;
+  document.getElementById('tmi').innerHTML=TMY?`Nel <b>${TMY}</b> esistevano già <b>${ex}</b> degli Stati di oggi e <b>${n}</b> avevano la bandiera attuale. <span class="tmk"><span><i class="k1"></i>bandiera di oggi</span><span><i class="k2"></i>un'altra bandiera</span><span><i class="k3"></i>non ancora indipendente</span></span>${next.length?` Le prossime bandiere ad arrivare: ${next.map(c=>`${esc(nameOf(c))} (${I[c].y})`).join(', ')}.`:''}`:"Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno; gli Stati che esistevano con un'altra bandiera diventano color sabbia, gli altri grigi.";
   if(TMY&&theme)setTheme('');applyStyles()}
 tmr.addEventListener('input',()=>setTM(+tmr.value));
 document.getElementById('tmp').onclick=()=>{if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci';return}
@@ -1775,7 +1783,7 @@ function drawRelief(cx,cy,r,cw,ch){
 function gColor(d){const f=d.f;if(GLB.hl.has(d.c))return phys?'rgba(255,215,106,.6)':'#ffd76a';if(GLB.sel===d.c)return phys?'rgba(255,241,201,.45)':'#fff1c9';
   if(phys)return'transparent';
   if(theme){const c=themeColor(f);return c||'#ece4cf'}
-  if(TMY&&I[d.c]&&I[d.c].y>TMY)return'#ddd8cc';return f.s?'#f7f2e3':'#ece4cf'}
+  if(TMY&&I[d.c]&&I[d.c].y>TMY)return exists(d.c,TMY)?'#e6cf98':'#dcdad6';return f.s?'#f7f2e3':'#ece4cf'}
 function globeDraw(){if(!globeOn||!GLB)return;cancelAnimationFrame(gRaf);gRaf=requestAnimationFrame(()=>{
   const[cw,ch]=[innerWidth,innerHeight],r0=Math.min(cw,ch)*(mobile()?.44:.42),r=r0*GLB.z,cy=ch/2+(mobile()?20:10),cx=cw/2;
   GLB.proj.scale(r).translate([cx,cy]).rotate(GLB.rot);const path=d3.geoPath(GLB.proj);
@@ -1941,7 +1949,7 @@ function cRun(name,a,ctx){a=a||{};const done=(o={})=>({ok:true,...o});
     case'filtra_bandiere':{const ks=[...(a.colori||[]),...(a.simboli||[]).map(s=>CSYM[s]||s)];filt.clear();ks.forEach(k=>filt.add(k));if(theme)setTheme('');syncChips();applyStyles();
       const n=ks.length?gaFiltCount():0;ctx.acts.push(()=>{if(ks.length)openTool('filt');else if(tpan.classList.contains('on'))closeTool()});return done({bandiere_trovate:n})}
     case'macchina_del_tempo':{const y=a.anno?Math.max(1800,Math.min(2026,a.anno|0)):null;ctx.acts.push(()=>{if(y)setTM(y);openTool('tm')});
-      const n=y?new Set(F.filter(f=>f.s&&f.c&&I[f.c]&&(!I[f.c].y||I[f.c].y<=y)).map(f=>f.c)).size:null;return done({anno:y,bandiere_in_uso:n})}
+      const n=y?new Set(F.filter(f=>f.s&&f.c&&I[f.c]&&(!I[f.c].y||I[f.c].y<=y)).map(f=>f.c)).size:null,ex=y?Object.keys(I).filter(c=>exists(c,y)).length:null;return done({anno:y,stati_esistenti:ex,con_la_bandiera_di_oggi:n})}
     case'distanza':{const b=cCountry(a.a),o=a.da?cCountry(a.da):origin;if(!b||!o||!CL[b]||!CL[o])return{errore:'Luogo non trovato'};const k=Math.round(km(CL[o],CL[b]));ctx.codes.push(o,b);ctx.acts.push(()=>drawLine(o,b));
       return{da:capName(o),a:capName(b),km:k}}
     case'confronta':{const x=cCountry(a.paese_a),y=cCountry(a.paese_b);if(!x||!y)return{errore:'Paese non trovato'};ctx.codes.push(x,y);ctx.acts.push(()=>renderCompare(x,y));return{a:facts(x),b:facts(y)}}
@@ -1972,10 +1980,21 @@ async function askCloud(q){
   CHIST.push({role:'user',content:q},{role:'assistant',content:text});while(CHIST.length>12)CHIST.shift();
   return{html:esc(text).replace(/\n/g,'<br>'),codes:[...new Set(ctx.codes)].filter(c=>I[c]).slice(0,12)}}
 
+
+// ---------- installazione dell'app ----------
+let instPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function syncInstall(){document.getElementById('instw').hidden=isStandalone()||!(instPrompt||(isIOS&&'serviceWorker' in navigator))}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;syncInstall()});
+addEventListener('appinstalled',()=>{instPrompt=null;syncInstall();toast('App installata: la trovi tra le tue app')});
+function installApp(){if(instPrompt){const p=instPrompt;instPrompt=null;p.prompt();p.userChoice.finally(syncInstall);return true}
+  if(isIOS&&!isStandalone()){openTool('inst');return true}return false}
+document.getElementById('binst').onclick=installApp;syncInstall();
 // ---------- strumenti e azioni di Globy ----------
 const tpan=document.getElementById('tpan');
 function gaReset(k){if(k!=='filt'&&filt.size){filt.clear();syncChips();applyStyles()}if(k!=='tm'&&TMY){if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci'}setTM(2026)}}
-function openTool(k){gaReset(k);document.getElementById('tpf').hidden=k!=='filt';document.getElementById('tpt').hidden=k!=='tm';
+function openTool(k){gaReset(k);document.getElementById('tpi').hidden=k!=='inst';document.getElementById('tpf').hidden=k!=='filt';document.getElementById('tpt').hidden=k!=='tm';
   tools.classList.remove('on');toggle('bx',false);tpan.classList.add('on');
   if(mobile()){if(chatEl.classList.contains('on'))closeChat();closeCard();document.body.classList.add('sheet')}renderLegend()}
 function closeTool(){tpan.classList.remove('on');gaReset('')
@@ -2002,6 +2021,7 @@ const GA_HELP=`Ecco cosa so fare:<br>
 • <b>Macchina del tempo</b>: «com'era il mondo nel 1960?».<br>
 • <b>Misurare e confrontare</b>: «distanza tra Roma e Tokyo», «confronta Italia e Spagna», «quanto è grande davvero la Groenlandia?».<br>
 • <b>Profilo altimetrico</b> tra due punti, <b>condividere</b> questa vista e <b>giocare</b>: «fammi un profilo altimetrico», «dammi il link», «facciamo un quiz».<br>
+• <b>Installare l'app</b> sul telefono o sul computer: «come installo l'app?».<br>
 Sono solo esempi: chiedimelo come ti viene. Se non sai da dove partire, chiedimi un consiglio.`;
 function gaSuggest(){const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null,s=[];
   if(c&&G[c])s.push(`vuoi vedere quanto è grande davvero ${nameOf(c)}? Chiedimi «dimensione reale di ${nameOf(c)}»`);
@@ -2029,7 +2049,7 @@ function globyAct(q){const raw=q.toLowerCase(),t=' '+tnorm(q).join(' ')+' ',has=
   if(has('macchina del tempo')||(y&&!cs.length&&has(' mondo ',' bandiere',' paesi ',' cartina',' mappa',' esistev',' com era',' come era',' anno '))){
     if(has(' oggi',' presente',' torna')&&!y)return R('Siamo tornati a oggi: tutte le bandiere sono di nuovo in uso.',()=>{setTM(2026);openTool('tm')});
     if(has(' riproduc',' anima',' fai partire',' scorri'))return R('Ti faccio scorrere gli anni dal 1800 a oggi: guarda le bandiere che compaiono.',()=>{openTool('tm');setTM(1800);document.getElementById('tmp').click()});
-    if(y)return R(`Ecco il mondo nel <b>${y}</b>: restano solo le bandiere già in uso, gli altri paesi sono grigi. Puoi spostare il cursore per cambiare anno.`,()=>{setTM(Math.max(1800,Math.min(2026,y)));openTool('tm')});
+    if(y)return R(`Ecco il mondo nel <b>${y}</b>: restano solo le bandiere già in uso. In color sabbia gli Stati che esistevano con un'altra bandiera, in grigio quelli non ancora indipendenti. Puoi spostare il cursore per cambiare anno.`,()=>{setTM(Math.max(1800,Math.min(2026,y)));openTool('tm')});
     return R('Ecco la macchina del tempo: sposta il cursore indietro e restano solo le bandiere già in uso in quell\'anno. Puoi anche chiedermi un anno preciso.',()=>openTool('tm'))}
   // filtri sulle bandiere
   if(has(' filtr',' azzera')||(has(' bandier')&&!cs.length&&(has(' con ',' che hanno',' solo ',' rosse',' bianch',' verdi',' gialle',' blu ')))){
@@ -2040,6 +2060,7 @@ function globyAct(q){const raw=q.toLowerCase(),t=' '+tnorm(q).join(' ')+' ',has=
     filt.clear();ks.forEach(k=>filt.add(k));if(theme)setTheme('');syncChips();applyStyles();const n=gaFiltCount();
     return R(n?`Ho tenuto solo le bandiere con <b>${esc(nm.join(', '))}</b>: ${n===1?'ce n\'è una':'sono '+n}${reg!=='all'?' in questa zona':''}. Le trovi nel pannello dei filtri, dove puoi aggiungere o togliere elementi.`:`Nessuna bandiera ha insieme <b>${esc(nm.join(', '))}</b>: prova a togliere un elemento dal pannello dei filtri.`,()=>openTool('filt'))}
   // profilo, condividi, gioco
+  if(has(' installa',' installare',' scaricare l app',' scarica l app',' schermata home',' metterla sul telefono'))return R(isStandalone()?'Stai già usando l\'app installata!':instPrompt?'Ti apro la finestra per installare l\'app.':isIOS?'Ecco come aggiungerla alla schermata Home.':'Dal menu del browser scegli «Installa app» oppure «Aggiungi alla schermata Home».',()=>{if(!isStandalone())installApp()});
   if(has(' profilo'))return R('Ti apro il profilo altimetrico: tocca sulla mappa il punto di partenza e poi quello di arrivo.',()=>{if(mobile())closeChat();startProfile()});
   if(has(' condivid',' link ',' copia la vista',' manda la mappa'))return R('Ti ho preparato il link di questa vista: chi lo apre vede la mappa come la vedi tu adesso.',()=>shareView());
   if(has(' quiz',' giochiamo',' gioco',' giocare',' sfida',' mettimi alla prova',' gioca '))return R('Andiamo! Scegli la zona e il gioco che preferisci.',()=>{closeChat();openGame()});
