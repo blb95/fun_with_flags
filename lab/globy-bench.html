@@ -104,13 +104,13 @@ const TOOLS=[
  fn('colora_mappa','Colora i paesi secondo un tema, oppure toglie il tema.',{tema:S('Tema',['nessuno','ora_locale','abitanti','densita','superficie','pil','aspettativa_vita','governo','religione','viaggi','euro','lato_guida','mare_e_confini','ue','nato','onu','commonwealth','unione_africana','asean','mercosur','lingua_inglese','lingua_francese','lingua_spagnola','lingua_araba','lingua_portoghese','lingua_russa'])},['tema']),
  fn('livello','Accende o spegne un livello della mappa.',{livello:S('Livello',['bandiere','capitali','altre_citta','nomi_citta','mari_e_laghi','fiumi','deserti','montagne','vulcani','regioni','confini_contesi','record','clima','giorno_e_notte','territori']),acceso:{type:'boolean'}},['livello','acceso']),
  fn('filtra_bandiere','Lascia visibili solo le bandiere con tutti gli elementi indicati. Liste vuote = togli i filtri.',{colori:{type:'array',items:S('',['rosso','arancione','giallo','verde','blu','bianco','nero'])},simboli:{type:'array',items:S('',['stella','mezzaluna','croce','sole','animale','union_jack','triangolo','bande_orizzontali','bande_verticali','diagonale'])}}),
- fn('macchina_del_tempo','Mostra solo le bandiere già in uso in un anno (1800-oggi). Senza anno apre lo strumento.',{anno:{type:'integer'}}),
+ fn('macchina_del_tempo','Macchina del tempo: mostra sulla mappa il mondo in un anno tra il 1800 e oggi, lasciando solo le bandiere già in uso. Usala per domande come «com\'era il mondo nel 1960?» o «quali bandiere c\'erano nel 1900». Senza anno apre lo strumento.',{anno:{type:'integer'}}),
  fn('distanza','Distanza in linea d\'aria tra due capitali o paesi, disegnata sulla mappa.',{da:S('Paese o capitale di partenza (se manca: Roma)'),a:S('Paese o capitale di arrivo')},['a']),
  fn('confronta','Confronta due paesi fianco a fianco.',{paese_a:S('Primo paese'),paese_b:S('Secondo paese')},['paese_a','paese_b']),
- fn('dimensione_reale','Mostra la sagoma di un paese nella sua dimensione reale, da trascinare sulla mappa.',{paese:S('Paese')},['paese']),
+ fn('dimensione_reale','Mostra la sagoma di un paese nella sua dimensione reale, da trascinare sulla mappa per confrontarla: le carte deformano le dimensioni. Usala per «quanto è grande davvero…», «dimensione reale di…».',{paese:S('Paese')},['paese']),
  fn('profilo_altimetrico','Avvia il profilo altimetrico tra due punti da toccare sulla mappa.',{}),
  fn('condividi_vista','Crea il link della vista attuale.',{}),
- fn('apri_giochi','Apre il pannello dei giochi.',{}),
+ fn('apri_giochi','Apre i giochi dell\'app: quiz sulle bandiere, «Dov\'è?» sulla mappa, «Dov\'è questa montagna?». Usalo quando l\'utente vuole giocare o fare un quiz: non inventare tu le domande.',{}),
 ];
 const SYS=`Sei Globy, il mappamondo simpatico che fa da guida nell'app Fun with Flags, una mappa del mondo con le bandiere. Parli sempre in italiano, in modo amichevole e breve (al massimo 3 frasi).
 Hai degli strumenti: usali per prendere i dati dell'app (non inventare numeri, date o nomi) e per agire sulla mappa quando l'utente lo chiede. Usa solo gli strumenti necessari.
@@ -182,7 +182,7 @@ async function call(P,model,messages,withTools=true){const body={model,messages,
     if(r.status===429&&tries<3){tries++;const w=+(r.headers.get('retry-after')||0)||10*tries;log(`  limite raggiunto, aspetto ${w}s…`);await sleep(w*1000);continue}break}
   const ms=performance.now()-t0;if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,240));const j=await r.json(),m=j.choices?.[0]?.message||{};
   const calls=(m.tool_calls||[]).map(t=>{let a={};try{a=JSON.parse(t.function.arguments||'{}')}catch(e){a={_bad:t.function.arguments}}return{id:t.id,name:t.function.name,args:a}});
-  return{ms,calls,text:(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),usage:j.usage||null}}
+  return{ms,calls,raw:m,text:(m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),usage:j.usage||null}}
 function italianish(t){const w=norm(t).split(/[^a-z]+/),it=['il','la','di','che','e','un','una','per','non','sono','in','con','del','della','ci','mi','ti'],en=['the','and','is','of','to','you','are','with'];
   return w.filter(x=>it.includes(x)).length>=w.filter(x=>en.includes(x)).length}
 async function runAll(){const jobs=[];for(const P of PROVS){if(!ST.keys[P.id])continue;for(const m of ST.sel[P.id]||[])jobs.push([P,m])}
@@ -197,7 +197,9 @@ async function runAll(){const jobs=[];for(const P of PROVS){if(!ST.keys[P.id])co
         if(doAns&&c.must&&(c.res||!c.e)){
           let txt=r.text,ms2=0;
           if(c.res&&r.calls.length){await sleep(gap);const tc=r.calls[0];
-            const m2=[...msgs,{role:'assistant',content:null,tool_calls:[{id:tc.id||'c1',type:'function',function:{name:tc.name,arguments:JSON.stringify(tc.args)}}]},{role:'tool',tool_call_id:tc.id||'c1',content:JSON.stringify(c.res)}];
+            // il messaggio del modello torna indietro così com'è (Gemini vuole la sua thought_signature); a ogni chiamata il suo risultato
+            const am={...r.raw,role:'assistant'};if(!am.content)am.content=null;
+            const m2=[...msgs,am,...r.raw.tool_calls.map((t,i)=>({role:'tool',tool_call_id:t.id||'c'+i,content:JSON.stringify(i===0?c.res:{ok:true})}))];
             const r2=await call(P,model,m2,true);txt=r2.text;ms2=Math.round(r2.ms)}
           row.final=txt;row.ms2=ms2;row.ansOk=!!txt&&c.must.every(k=>norm(txt).includes(norm(k)))&&italianish(txt)&&txt.length<700}
         log(`  ${row.args?'✓':row.tool?'~':'✗'} ${c.q}  (${row.ms} ms)`)}
