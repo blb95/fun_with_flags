@@ -194,6 +194,7 @@ dd small{color:var(--mute);display:block;font-size:13px}
 #tools{left:auto;right:12px;top:78px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 100px)}
 #tpan{left:auto;right:12px;top:78px;bottom:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 100px)}
 @media (min-width:601px){body:has(#chat.on) #tpan{right:calc(24px + min(400px,calc(100vw - 24px)))}}
+#cmode,#cgear,#csug,#cset{display:none!important}
 #tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
 .title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
@@ -952,7 +953,7 @@ setInterval(()=>{document.querySelectorAll('svg.globy').forEach(g=>{const p=g.qu
   if(g.classList.contains('talk')){p.style.transform='translate(0,2px)';return}
   const r=Math.random();p.style.transform=r<.12?'translate(-6px,0)':r<.24?'translate(6px,0)':'translate(0,0)'})},700);
 
-const GL={model:'Qwen3-0.6B',on:false};try{Object.assign(GL,JSON.parse(localStorage.getItem('fwf-globy'))||{})}catch(e){}
+const GL={model:'Qwen3-0.6B',on:false};try{Object.assign(GL,JSON.parse(localStorage.getItem('fwf-globy'))||{})}catch(e){}GL.on=false;// per ora il modello nel browser è spento: Globy usa il modello in cloud
 const glSave=()=>{try{localStorage.setItem('fwf-globy',JSON.stringify(GL))}catch(e){}};
 const MODELS=[{id:'Qwen3-0.6B',label:'Qwen3 0.6B',note:'circa 0,5 GB da scaricare · più veloce, consigliato sui telefoni'},{id:'Qwen3-1.7B',label:'Qwen3 1.7B',note:'circa 1 GB da scaricare · più preciso, per computer e telefoni recenti'}];
 const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
@@ -1105,15 +1106,19 @@ async function askLLM(q,bubble){
 // --- interfaccia della chat ---
 function addMsg(who,html){const d=document.createElement('div');d.className='cmsgi '+who;d.innerHTML=html;cmsg.appendChild(d);cmsg.scrollTop=cmsg.scrollHeight;return d}
 function finishMsg(d,res){let h=res.html||'';if(res.codes&&res.codes.length)h+=`<div class="ccodes">${res.codes.slice(0,12).map(c=>`<button class="chip" data-go="${esc(c)}">${imgF(c,16)}${esc(nameOf(c))}</button>`).join('')}${res.codes.length>12?`<span class="cm">e altri ${res.codes.length-12}</span>`:''}</div>`;
-  if(res.src)h+=`<div class="cm">${esc(res.src)}</div>`;d.innerHTML=h;cmsg.scrollTop=cmsg.scrollHeight}
+  d.innerHTML=h;cmsg.scrollTop=cmsg.scrollHeight}
 async function send(q){q=q.trim();if(!q||busy)return;busy=true;cin.value='';addMsg('me',esc(q));
   const d=addMsg('bot','<span class="typing"><i></i><i></i><i></i></span>');gState('think');
   try{
     try{await loadPhys()}catch(e){}
-    const r=globyAct(q)||geoQuick(q)||quick(q);
-    if(r){await new Promise(x=>setTimeout(x,350));gState('talk');if(r.act)try{r.act()}catch(e){}finishMsg(d,{html:r.html,codes:r.codes,src:'Dai dati di Fun with Flags'});if(r.codes.length)lastCodes=r.codes.slice(0,2)}
-    else if(engine){const res=await askLLM(q,d);finishMsg(d,res);if(res.codes.length)lastCodes=res.codes.slice(0,2)}
-    else{finishMsg(d,{html:GL.on&&engLoading?`Sto ancora preparando il modello (${Math.round(engPct*100)}%). Intanto posso rispondere a domande semplici, tipo "capitale del Perù" o "i paesi più grandi dell'Africa".`:`Questa domanda è un po' troppo complicata per le risposte rapide. Prova con "capitale del Perù", "abitanti del Giappone", "confronta Italia e Spagna", oppure attiva l'assistente completo dalle impostazioni (pulsante Modello).`})}
+    // 1) regole per le azioni sicure  2) modello in cloud  3) senza rete: risposte rapide
+    let r=globyAct(q),res=null;
+    if(!r&&CLOUD_ON()){try{res=await askCloud(q)}catch(e){res=null}}
+    if(!r&&!res)r=geoQuick(q)||quick(q);
+    if(r){await new Promise(x=>setTimeout(x,300));gState('talk');if(r.act)try{await r.act()}catch(e){}res={html:r.html,codes:r.codes||[]};
+      const tmp=document.createElement('div');tmp.innerHTML=r.html;CHIST.push({role:'user',content:q},{role:'assistant',content:tmp.textContent});while(CHIST.length>12)CHIST.shift()}
+    if(res){gState('talk');finishMsg(d,res);if(res.codes.length)lastCodes=res.codes.slice(0,2)}
+    else finishMsg(d,{html:CLOUD_ON()?'Non sono riuscito a rispondere: riprova tra poco, oppure chiedimi «cosa sai fare?».':'Senza connessione posso rispondere solo a domande semplici, come «capitale del Perù» o «confronta Italia e Spagna».'})
   }catch(e){finishMsg(d,{html:'Ops, qualcosa è andato storto mentre ragionavo. Riprova con una domanda più semplice.'})}
   busy=false;setTimeout(()=>gState('idle'),600)}
 function suggestions(){const s=[];const c=lastCard&&lastCard.c&&I[lastCard.c]?lastCard.c:null;
@@ -1122,8 +1127,8 @@ function suggestions(){const s=[];const c=lastCard&&lastCard.c&&I[lastCard.c]?la
   document.getElementById('csug').innerHTML=s.slice(0,3).concat('Cosa sai fare?').map(t=>`<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join('')}
 function modeLabel(){document.getElementById('cmode').textContent=engine?`${MODELS.find(m=>m.id===GL.model).label} · nel tuo browser`:engLoading?`Preparo ${MODELS.find(m=>m.id===GL.model).label}… ${Math.round(engPct*100)}%`:'Risposte rapide'}
 function openChat(){if(window.__GLOBY_TEST__&&!engine)engine=window.__GLOBY_TEST__;chatEl.classList.add('on');tools.classList.remove('on');toggle('bx',false);if(mobile()){closeCard();document.body.classList.add('sheet')}
-  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi di paesi, capitali, bandiere, montagne, fiumi e città: ti rispondo e ti mostro tutto sulla mappa. Posso anche cambiare la mappa, filtrare le bandiere o portarti indietro nel tempo: chiedimi «cosa sai fare?» o un consiglio.`);
-  suggestions();modeLabel();if(GL.on&&!engine&&!engLoading)loadEngine();if(!mobile())cin.focus()}
+  if(!cmsg.children.length)addMsg('bot',`Ciao, sono <b>Globy</b>! Chiedimi quello che vuoi su paesi, bandiere e geografia, oppure cosa so fare.`);
+  if(!mobile())cin.focus()}
 function closeChat(){chatEl.classList.remove('on');document.getElementById('cset').hidden=true;gC.selectAll('path').classed('hl',false);document.body.classList.toggle('sheet',card.classList.contains('on')||qp.classList.contains('on'))}
 document.getElementById('bglo').onclick=()=>chatEl.classList.contains('on')?closeChat():openChat();
 document.getElementById('chx').onclick=closeChat;
@@ -1863,6 +1868,110 @@ const _ah=applyHash;applyHash=async function(){const h=new URLSearchParams(locat
 const _vl=viewLink;viewLink=function(){const u=_vl();if(!globeOn)return u;return u+`&vista=globo&g=${GLB.rot[0].toFixed(1)},${GLB.rot[1].toFixed(1)},${GLB.z.toFixed(2)}`};
 addEventListener('resize',globeDraw);setInterval(()=>{if(globeOn&&night)globeDraw()},60000);
 const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){rotateToLL([-GLB.rot[0],-GLB.rot[1]],1,900);return}rotateToBox(b)}};
+// ---------- Globy con il modello in cloud (Qwen3.8 27B su Groq, tramite il nostro intermediario) ----------
+// L'indirizzo dell'intermediario (Cloudflare Worker, cartella worker/ del repository). Vuoto = solo regole e risposte rapide.
+const GLOBY_API='__GLOBY_API__';
+const CLOUD_ON=()=>!!GLOBY_API&&!GLOBY_API.startsWith('__')&&navigator.onLine!==false;
+const CHIST=[];// ultimi scambi, per le domande che continuano ("e la sua capitale?")
+const CF=(name,description,properties,required=[])=>({type:'function',function:{name,description,parameters:{type:'object',properties,required}}});
+const CS=(d,e)=>e?{type:'string',description:d,enum:e}:{type:'string',description:d};
+const CCONT=['nessuno','europa','asia','africa','nord_america','sud_america','oceania'];
+const CTOOLS=[
+ CF('info_paese','Dati di un paese dall\'archivio dell\'app: capitale, abitanti, superficie, lingue, moneta, confini, bandiera, ora locale.',{paese:CS('Nome del paese in italiano'),argomento:CS('Cosa serve',['capitale','abitanti','superficie','lingue','moneta','confini','bandiera','ora','tutto'])},['paese','argomento']),
+ CF('classifica','Classifica dei paesi per una misura, nel mondo o in un continente.',{misura:CS('Misura',['abitanti','superficie','densita','pil','aspettativa_vita']),continente:CS('Continente',CCONT),ordine:CS('Ordine',['decrescente','crescente']),quanti:{type:'integer',description:'Quanti paesi'}},['misura']),
+ CF('elenco_paesi','Paesi con una caratteristica.',{filtro:CS('Caratteristica',['lingua','euro','guida_a_sinistra','senza_sbocco_sul_mare','isola','organizzazione']),valore:CS('Per lingua od organizzazione: quale (es. portoghese, NATO)'),continente:CS('Continente',CCONT)},['filtro']),
+ CF('luogo_fisico','Dati su un luogo della geografia fisica o una città: montagna, vulcano, catena, fiume, lago, deserto, mare, città. Anche superlativi come la montagna più alta di un continente.',{tipo:CS('Tipo',['montagna','vulcano','catena','fiume','lago','deserto','mare','citta']),nome:CS('Nome, se indicato'),superlativo:CS('Se si chiede il più alto/lungo/profondo/grande',['nessuno','piu_alto','piu_lungo','piu_profondo','piu_grande']),dove:CS('Paese o continente, se indicato')},['tipo']),
+ CF('mostra_paese','Centra la mappa su un paese e apre la sua scheda.',{paese:CS('Nome del paese')},['paese']),
+ CF('cambia_mappa','Cambia il tipo di mappa (politica o fisica) e/o la vista (piatta o globo 3D).',{tipo:CS('Tipo di mappa',['politica','fisica','invariato']),vista:CS('Vista',['piatta','globo','invariata'])}),
+ CF('colora_mappa','Colora i paesi secondo un tema, oppure toglie il tema.',{tema:CS('Tema',['nessuno','ora_locale','abitanti','densita','superficie','pil','aspettativa_vita','governo','religione','viaggi','euro','lato_guida','mare_e_confini','ue','nato','onu','commonwealth','unione_africana','asean','mercosur','lingua_inglese','lingua_francese','lingua_spagnola','lingua_araba','lingua_portoghese','lingua_russa'])},['tema']),
+ CF('livello','Accende o spegne un livello della mappa.',{livello:CS('Livello',['bandiere','capitali','altre_citta','nomi_citta','mari_e_laghi','fiumi','deserti','montagne','vulcani','regioni','confini_contesi','record','clima','giorno_e_notte','territori']),acceso:{type:'boolean'}},['livello','acceso']),
+ CF('filtra_bandiere','Lascia visibili solo le bandiere con tutti gli elementi indicati. Liste vuote = togli i filtri.',{colori:{type:'array',items:CS('',['rosso','arancione','giallo','verde','blu','bianco','nero'])},simboli:{type:'array',items:CS('',['stella','mezzaluna','croce','sole','animale','union_jack','triangolo','bande_orizzontali','bande_verticali','diagonale'])}}),
+ CF('macchina_del_tempo','Macchina del tempo: mostra sulla mappa il mondo in un anno tra il 1800 e oggi, lasciando solo le bandiere già in uso. Usala per domande come «com\'era il mondo nel 1960?» o «quali bandiere c\'erano nel 1900». Senza anno apre lo strumento.',{anno:{type:'integer'}}),
+ CF('distanza','Distanza in linea d\'aria tra due capitali o paesi, disegnata sulla mappa.',{da:CS('Paese o capitale di partenza (se manca: Roma)'),a:CS('Paese o capitale di arrivo')},['a']),
+ CF('confronta','Confronta due paesi fianco a fianco.',{paese_a:CS('Primo paese'),paese_b:CS('Secondo paese')},['paese_a','paese_b']),
+ CF('dimensione_reale','Mostra la sagoma di un paese nella sua dimensione reale, da trascinare sulla mappa per confrontarla: le carte deformano le dimensioni. Usala per «quanto è grande davvero…», «dimensione reale di…».',{paese:CS('Paese')},['paese']),
+ CF('profilo_altimetrico','Avvia il profilo altimetrico tra due punti da toccare sulla mappa.',{}),
+ CF('condividi_vista','Crea il link della vista attuale.',{}),
+ CF('apri_giochi','Apre i giochi dell\'app: quiz sulle bandiere, «Dov\'è?» sulla mappa, «Dov\'è questa montagna?». Usalo quando l\'utente vuole giocare o fare un quiz: non inventare tu le domande.',{}),
+];
+const CSYS=`Sei Globy, il mappamondo simpatico che fa da guida nell'app Fun with Flags, una mappa del mondo con le bandiere. Parli sempre in italiano, in modo amichevole e breve (al massimo 3 frasi), senza elenchi lunghi e senza markdown.
+Hai degli strumenti: usali per prendere i dati dell'app (non inventare numeri, date o nomi) e per agire sulla mappa quando l'utente lo chiede. Usa solo gli strumenti necessari. Quando agisci sulla mappa, scrivi anche una frase breve che dica cosa hai fatto.
+Se l'utente chiede cosa sai fare o un consiglio, rispondi tu a parole, senza strumenti. Se la domanda non riguarda la geografia o l'app, di' con gentilezza che puoi aiutare solo su geografia e bandiere.`;
+const CZ={europa:'eu',asia:'as',africa:'af',nord_america:'na',sud_america:'sa',oceania:'oc'};
+const CTH={nessuno:'',ora_locale:'ora',abitanti:'pop',densita:'dens',superficie:'area',pil:'pil',aspettativa_vita:'vita',governo:'gov',religione:'rel',viaggi:'viaggi',euro:'euro',lato_guida:'guida',mare_e_confini:'mare',ue:'o:ue',nato:'o:nato',onu:'o:onu',commonwealth:'o:cw',unione_africana:'o:ua',asean:'o:asean',mercosur:'o:mercosur',lingua_inglese:'l:inglese',lingua_francese:'l:francese',lingua_spagnola:'l:spagnolo',lingua_araba:'l:arabo',lingua_portoghese:'l:portoghese',lingua_russa:'l:russo'};
+const CLY={bandiere:'fl',capitali:'cap',altre_citta:'city',nomi_citta:'cn',mari_e_laghi:'wat',fiumi:'riv',deserti:'des',montagne:'mt',vulcani:'vol',regioni:'adm',confini_contesi:'dsp',record:'rec',clima:'cli'};
+const CSYM={union_jack:'unionjack',bande_orizzontali:'orizzontali',bande_verticali:'verticali'};
+const CORG={nato:'nato',ue:'ue','unione europea':'ue',onu:'onu','nazioni unite':'onu',commonwealth:'cw','unione africana':'ua',asean:'asean',mercosur:'mercosur'};
+function cCountry(n){if(!n)return null;const c=findCountries(String(n))[0];if(c)return c;const p=gaPlaces(' '+tnorm(String(n)).join(' ')+' ',[]);return p[0]||null}
+// ogni strumento fa la sua azione sulla mappa e restituisce i dati da raccontare
+function cRun(name,a,ctx){a=a||{};const done=(o={})=>({ok:true,...o});
+  switch(name){
+    case'info_paese':{const c=cCountry(a.paese);if(!c)return{errore:'Paese non trovato: '+a.paese};ctx.codes.push(c);ctx.acts.push(()=>{highlight([c]);const f=featOf(c);if(f)zoomTo(f,true)});
+      return{paese:nameOf(c),dati:facts(c,a.argomento==='bandiera'?'tutto':a.argomento||'tutto')}}
+    case'classifica':{const z=CZ[a.continente]||null,n=Math.max(1,Math.min(15,a.quanti||5)),asc=a.ordine==='crescente';
+      const get={abitanti:i=>i.p,superficie:i=>i.a,densita:i=>i.de,pil:i=>i.pil,aspettativa_vita:i=>i.ev}[a.misura]||(i=>i.p);
+      const un={abitanti:'abitanti',superficie:'km²',densita:'ab./km²',pil:'$ di PIL per abitante',aspettativa_vita:'anni di aspettativa di vita'}[a.misura]||'';
+      const cs=listBy(i=>get(i)>0,z).sort((x,y)=>asc?get(I[x])-get(I[y]):get(I[y])-get(I[x])).slice(0,n);ctx.codes.push(...cs);ctx.acts.push(()=>highlight(cs));
+      return{misura:a.misura,zona:z?zname(z):'mondo',classifica:cs.map((c,k)=>`${k+1}. ${nameOf(c)}: ${fmtN(Math.round(get(I[c])*10)/10)} ${un}`)}}
+    case'elenco_paesi':{const z=CZ[a.continente]||null,v=String(a.valore||'').toLowerCase().trim();let pred=null,label='';
+      if(a.filtro==='lingua'&&v){pred=i=>i.l.includes(v);label='lingua ufficiale '+v}
+      else if(a.filtro==='euro'){pred=i=>i.cu.some(x=>/euro/.test(x[0]));label="usano l'euro"}
+      else if(a.filtro==='guida_a_sinistra'){pred=i=>i.dr==='sinistra';label='si guida a sinistra'}
+      else if(a.filtro==='senza_sbocco_sul_mare'){pred=i=>i.ll;label='senza sbocco sul mare'}
+      else if(a.filtro==='isola'){pred=i=>i.isl;label='senza confini terrestri'}
+      else if(a.filtro==='organizzazione'){const k=CORG[v]||Object.keys(ORG).find(k=>tnorm(ORG[k].n).join(' ')===tnorm(v).join(' '));if(k){pred=(i,c)=>orgOf(k,c)==='m';label='membri di '+ORG[k].n;ctx.note=ORG[k].note}}
+      if(!pred)return{errore:'Caratteristica non disponibile'};const l=listBy(pred,z);ctx.codes.push(...l);ctx.acts.push(()=>highlight(l));
+      return{caratteristica:label,zona:z?zname(z):'mondo',quanti:l.length,paesi:l.map(nameOf),nota:ctx.note||undefined}}
+    case'luogo_fisico':{const t=a.tipo==='citta'?'città':a.tipo||'',fem=['montagna','catena','città'].includes(t);
+      const sup={piu_alto:fem?'più alta':'più alto',piu_lungo:fem?'più lunga':'più lungo',piu_profondo:fem?'più profonda':'più profondo',piu_grande:'più grande'}[a.superlativo];
+      const q=sup?`${t} ${sup}${a.dove?' di '+a.dove:''}`:`${t} ${a.nome||''}`;
+      const r=geoQuick(q.trim())||(a.nome?geoQuick(a.nome):null);if(!r)return{errore:'Luogo non trovato nei dati dell\'app'};if(r.act)ctx.acts.push(r.act);ctx.codes.push(...(r.codes||[]));
+      const tmp=document.createElement('div');tmp.innerHTML=r.html;return{dati:tmp.textContent}}
+    case'mostra_paese':{const c=cCountry(a.paese);if(!c)return{errore:'Paese non trovato'};ctx.acts.push(()=>goTo(c));ctx.say=`Ecco ${nameOf(c)}!`;return done({paese:nameOf(c)})}
+    case'cambia_mappa':ctx.acts.push(async()=>{if(a.tipo==='fisica'||a.tipo==='politica')await setPhys(a.tipo==='fisica');if(a.vista==='globo'||a.vista==='piatta')setGlobe(a.vista==='globo')});
+      ctx.say=a.vista==='globo'?'Ecco il mappamondo: trascinalo per farlo girare.':a.vista==='piatta'?'Torniamo alla mappa piatta.':a.tipo==='fisica'?'Ecco la mappa fisica.':'Ecco la mappa politica.';return done()
+    case'colora_mappa':{const v=CTH[a.tema];if(v==null)return{errore:'Tema non disponibile'};ctx.acts.push(async()=>{if(v&&phys)await setPhys(false);setTheme(v)});
+      ctx.say=v?'Ho colorato la mappa: la legenda è in basso.':'Ho tolto i colori del tema.';return done()}
+    case'livello':{const on=a.acceso!==false;
+      if(a.livello==='giorno_e_notte'){ctx.acts.push(()=>{if(night!==on)document.getElementById('bn').click()});ctx.say=on?'Ecco giorno e notte.':'Ho spento giorno e notte.';return done()}
+      if(a.livello==='territori'){ctx.acts.push(()=>{const b=document.getElementById('bt');if((b.getAttribute('aria-pressed')==='true')!==on)b.click()});return done()}
+      const k=CLY[a.livello];if(!k)return{errore:'Livello non disponibile'};
+      ctx.acts.push(async()=>{if((k==='mt'||k==='vol')&&on&&!phys)await setPhys(true);if(!!L()[k]!==on){const b=document.querySelector(`#lys [data-ly="${k}"]`);if(b)b.click()}});
+      ctx.say=`${on?'Ecco':'Ho nascosto'} ${GA_LYN[k]}.`;return done()}
+    case'filtra_bandiere':{const ks=[...(a.colori||[]),...(a.simboli||[]).map(s=>CSYM[s]||s)];filt.clear();ks.forEach(k=>filt.add(k));if(theme)setTheme('');syncChips();applyStyles();
+      const n=ks.length?gaFiltCount():0;ctx.acts.push(()=>{if(ks.length)openTool('filt');else if(tpan.classList.contains('on'))closeTool()});return done({bandiere_trovate:n})}
+    case'macchina_del_tempo':{const y=a.anno?Math.max(1800,Math.min(2026,a.anno|0)):null;ctx.acts.push(()=>{if(y)setTM(y);openTool('tm')});
+      const n=y?new Set(F.filter(f=>f.s&&f.c&&I[f.c]&&(!I[f.c].y||I[f.c].y<=y)).map(f=>f.c)).size:null;return done({anno:y,bandiere_in_uso:n})}
+    case'distanza':{const b=cCountry(a.a),o=a.da?cCountry(a.da):origin;if(!b||!o||!CL[b]||!CL[o])return{errore:'Luogo non trovato'};const k=Math.round(km(CL[o],CL[b]));ctx.codes.push(o,b);ctx.acts.push(()=>drawLine(o,b));
+      return{da:capName(o),a:capName(b),km:k}}
+    case'confronta':{const x=cCountry(a.paese_a),y=cCountry(a.paese_b);if(!x||!y)return{errore:'Paese non trovato'};ctx.codes.push(x,y);ctx.acts.push(()=>renderCompare(x,y));return{a:facts(x),b:facts(y)}}
+    case'dimensione_reale':{const c=cCountry(a.paese);if(!c||!G[c])return{errore:'Sagoma non disponibile'};ctx.acts.push(()=>{if(mobile())closeChat();startGhost(c)});ctx.say=`Ecco ${nameOf(c)} nella sua dimensione reale: trascina la sagoma sulla mappa.`;return done({superficie_km2:I[c]&&I[c].a})}
+    case'profilo_altimetrico':ctx.acts.push(()=>{if(mobile())closeChat();startProfile()});ctx.say='Tocca sulla mappa il punto di partenza e poi quello di arrivo.';return done()
+    case'condividi_vista':ctx.acts.push(()=>shareView());ctx.say='Ti ho preparato il link di questa vista.';return done()
+    case'apri_giochi':ctx.acts.push(()=>{closeChat();openGame()});ctx.say='Andiamo! Scegli il gioco che preferisci.';return done()
+  }return{errore:'Strumento sconosciuto'}}
+const DATA_TOOLS=new Set(['info_paese','classifica','elenco_paesi','luogo_fisico','distanza','confronta']);
+async function cPost(messages,tools=true){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(GLOBY_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tools?{messages,tools:CTOOLS}:{messages}),signal:ctl.signal});
+    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return j.choices[0].message}finally{clearTimeout(to)}}
+function cState(){const s=[`Mappa ${phys?'fisica':'politica'}, vista ${globeOn?'globo':'piatta'}`];if(theme)s.push('tema '+theme);if(reg!=='all')s.push('zona '+zname(reg));
+  if(lastCard&&lastCard.c&&card.classList.contains('on'))s.push('scheda aperta: '+nameOf(lastCard.c));if(lastCodes.length)s.push('si parlava di '+lastCodes.map(nameOf).join(', '));return s.join('; ')}
+const cClean=t=>String(t||'').replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/\*\*(.+?)\*\*/g,'$1').trim();
+async function askCloud(q){
+  const msgs=[{role:'system',content:CSYS+'\nStato attuale dell\'app: '+cState()+'.'},...CHIST.slice(-6),{role:'user',content:q}];
+  const m=await cPost(msgs);const calls=m.tool_calls||[],ctx={codes:[],acts:[],say:''};let text=cClean(m.content);
+  if(calls.length){const results=calls.map(t=>{let a={};try{a=JSON.parse(t.function.arguments||'{}')}catch(e){}return cRun(t.function.name,a,ctx)});
+    const needData=calls.some(t=>DATA_TOOLS.has(t.function.name))||!text;
+    if(needData&&calls.some(t=>DATA_TOOLS.has(t.function.name))){
+      // seconda chiamata leggera, senza strumenti: la domanda con i dati trovati
+      const dati=calls.map((t,i)=>`${t.function.name}: ${JSON.stringify(results[i])}`).join('\n');
+      const m2=await cPost([msgs[0],...CHIST.slice(-4),{role:'user',content:`${q}\n\nDati dell'app da usare per rispondere (non aggiungere numeri o nomi che non ci sono; azioni già fatte sulla mappa):\n${dati}`}],false);text=cClean(m2.content)||text}
+    if(!text)text=ctx.say||'Fatto!';
+    for(const f of ctx.acts)try{await f()}catch(e){}}
+  if(!text)throw new Error('vuota');
+  CHIST.push({role:'user',content:q},{role:'assistant',content:text});while(CHIST.length>12)CHIST.shift();
+  return{html:esc(text).replace(/\n/g,'<br>'),codes:[...new Set(ctx.codes)].filter(c=>I[c]).slice(0,12)}}
+
 // ---------- strumenti e azioni di Globy ----------
 const tpan=document.getElementById('tpan');
 function gaReset(k){if(k!=='filt'&&filt.size){filt.clear();syncChips();applyStyles()}if(k!=='tm'&&TMY){if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci'}setTM(2026)}}
