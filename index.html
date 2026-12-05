@@ -1870,8 +1870,8 @@ addEventListener('resize',globeDraw);setInterval(()=>{if(globeOn&&night)globeDra
 const _sr2=setReg;setReg=function(r,q){_sr2(r,q);if(globeOn&&GLB){const b=R[r==='all'?'':r];if(!b){rotateToLL([-GLB.rot[0],-GLB.rot[1]],1,900);return}rotateToBox(b)}};
 // ---------- Globy con il modello in cloud (Qwen3.8 27B su Groq, tramite il nostro intermediario) ----------
 // L'indirizzo dell'intermediario (Cloudflare Worker, cartella worker/ del repository). Vuoto = solo regole e risposte rapide.
-const GLOBY_API='__GLOBY_API__';
-const CLOUD_ON=()=>!!GLOBY_API&&!GLOBY_API.startsWith('__')&&navigator.onLine!==false;
+const GLOBY_API='https://globy.beniaminolobello.workers.dev';
+const CLOUD_ON=()=>!!GLOBY_API&&navigator.onLine!==false;
 const CHIST=[];// ultimi scambi, per le domande che continuano ("e la sua capitale?")
 const CF=(name,description,properties,required=[])=>({type:'function',function:{name,description,parameters:{type:'object',properties,required}}});
 const CS=(d,e)=>e?{type:'string',description:d,enum:e}:{type:'string',description:d};
