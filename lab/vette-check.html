@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Controllo quote vette</title>
+<style>body{font:13px/1.4 ui-monospace,Menlo,monospace;margin:16px}pre{white-space:pre-wrap}</style></head>
+<body><h1 style="font:700 18px system-ui">Controllo delle quote delle vette con Wikidata</h1><pre id="o">Avvio…</pre>
+<script>
+// Per ogni vetta dell'app cerca su Wikidata gli elementi con altitudine entro 6 km e prova a riconoscere la stessa vetta dal nome.
+const o=document.getElementById('o'),log=t=>o.textContent+=t+'\n';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\b(mount|mt|monte|mont|pico|pic|cerro|gora|mountain|peak|volcan|volcano|vulcano|nevado|jabal|jebel|gebel|djebel|gunung|kuh-e|kuh|shan|san|dake|yama|pik|pizzo|punta|piz|mount\.)\b/g,'').replace(/[^a-z0-9]/g,'');
+const sim=(a,b)=>{a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return .8;let m=0;for(let i=0;i<a.length-2;i++)if(b.includes(a.slice(i,i+3)))m++;return m/Math.max(1,Math.max(a.length,b.length)-2)};
+(async()=>{
+  o.textContent='';const P=await (await fetch('../phys/phys.json')).json();const pk=P.peaks.filter(p=>!p.hp);log(`Vette da controllare: ${pk.length} (i punti più alti dei paesi sono già allineati)`);
+  const res={};
+  for(let i=0;i<pk.length;i+=40){const b=pk.slice(i,i+40);
+    const vals=b.map(p=>`("${p.id}" "Point(${p.ll[0]} ${p.ll[1]})"^^geo:wktLiteral)`).join(' ');
+    const q=`SELECT ?id ?it ?e ?d ?l WHERE { VALUES (?id ?pt) { ${vals} } SERVICE wikibase:around { ?it wdt:P625 ?c . bd:serviceParam wikibase:center ?pt ; wikibase:radius "6" ; wikibase:distance ?d . } ?it wdt:P2044 ?e . OPTIONAL{?it rdfs:label ?l FILTER(lang(?l) in ("en","it"))} }`;
+    let j=null;for(let t=0;t<3&&!j;t++){try{const r=await fetch('https://query.wikidata.org/sparql',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/sparql-results+json'},body:'query='+encodeURIComponent(q)});if(r.ok)j=await r.json();else await new Promise(x=>setTimeout(x,3000))}catch(e){await new Promise(x=>setTimeout(x,3000))}}
+    if(!j){log(`gruppo ${i}: errore`);continue}
+    for(const x of j.results.bindings){const id=x.id.value;(res[id]=res[id]||[]).push({it:x.it.value.split('/').pop(),e:+x.e.value,d:+x.d.value,l:x.l?x.l.value:''})}
+    log(`gruppo ${i/40+1}/${Math.ceil(pk.length/40)} fatto`)}
+  let ok=0,none=0,flag=[],unk=[];
+  for(const p of pk){const c=res[p.id]||[];if(!c.length){none++;unk.push(p);continue}
+    // stessa vetta: nome simile; altrimenti l'elemento più vicino con quota entro il 25%
+    const by={};for(const x of c){const k=x.it;by[k]=by[k]||{...x,ls:[]};by[k].ls.push(x.l)}
+    const items=Object.values(by).map(x=>({...x,s:Math.max(...x.ls.map(l=>Math.max(sim(l,p.n),sim(l,p.en),sim(l,p.ne||''))))}));
+    let best=items.filter(x=>x.s>=.6).sort((a,b)=>b.s-a.s||a.d-b.d)[0];let how='nome';
+    if(!best){best=items.filter(x=>Math.abs(x.e-p.e)<p.e*.25).sort((a,b)=>a.d-b.d)[0];how='vicino'}
+    if(!best){unk.push(p);none++;continue}
+    const df=best.e-p.e;if(Math.abs(df)<30){ok++;continue}
+    flag.push([Math.abs(df),`${p.id}|${p.n}|${p.e}|${best.ls.filter(Boolean)[0]||'?'}|${best.e}|${best.d.toFixed(1)}km|${how}|${best.it}`])}
+  log(`\nConfermate (entro 30 m): ${ok}\nDa rivedere: ${flag.length}\nSenza riscontro su Wikidata: ${none}\n`);
+  log('id|nome app|quota app|nome Wikidata|quota Wikidata|distanza|abbinata per|elemento');
+  flag.sort((a,b)=>b[0]-a[0]).forEach(f=>log(f[1]));
+  log('\nSenza riscontro: '+unk.map(p=>`${p.id}:${p.n}`).join(', '));
+  log('\nFINE');
+})();
+</script></body></html>
