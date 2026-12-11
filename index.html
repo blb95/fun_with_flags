@@ -203,6 +203,9 @@ dd small{color:var(--mute);display:block;font-size:13px}
 .usl .uss{fill:rgba(255,255,255,.04);stroke:#4a5a6a;stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
 .usl .uss:hover{fill:rgba(31,111,235,.16)}.usl .uss.ok{fill:rgba(45,164,78,.55)}.usl .uss.bad{fill:rgba(214,40,57,.5)}.usl .uss.dim{fill:rgba(255,255,255,.02)}
 .usl .ush{fill:none;stroke:transparent;stroke-width:18px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+.gtime{display:inline-flex;align-items:center;gap:4px;font:600 13px Inter,sans-serif;color:#475467;background:#f2f4f7;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game h2+.gtime{position:absolute;right:56px;top:22px}
+.gtdone{color:#475467;margin:6px 0}
 #tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
 .title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
@@ -874,6 +877,14 @@ const ZONES=[['all','Mondo'],['eu','Europa'],['as','Asia'],['af','Africa'],['na'
 let GS;try{GS=JSON.parse(localStorage.getItem('fwf-gioco'))}catch(e){}
 if(!GS||!GS.rev)GS={zone:'all',run:null,rev:{}};
 if(GS.terr==null)GS.terr=false; // territori esclusi di base
+// ---------- cronometro dei giochi: conta solo mentre la domanda è sullo schermo ----------
+const fmtDur=ms=>{const s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const tObj=k=>k==='g'?GS.run:k==='us'?USQ.run:k==='q'?Q:k==='mq'?MQ:k==='usw'?USW:null;
+const tChip=k=>{const o=tObj(k);return`<span class="gtime" title="Tempo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b data-timer="${k}">${fmtDur(o&&o.ms)}</b></span>`};
+const tDone=o=>`<p class="gtdone">Tempo: <b>${fmtDur(o&&o.ms)}</b>${o&&o.order?` · ${fmtDur((o.ms||0)/Math.max(1,o.order.length))} a bandiera`:o&&o.pool?` · ${fmtDur((o.ms||0)/Math.max(1,o.pool.length))} a domanda`:''}</p>`;
+let tLast=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min(n-tLast,2000);tLast=n;if(document.hidden)return;const seen=new Set();
+  document.querySelectorAll('[data-timer]').forEach(e=>{const k=e.dataset.timer,o=tObj(k);if(!o||!e.offsetParent)return;if(!seen.has(k)){seen.add(k);o.ms=(o.ms||0)+dt}e.textContent=fmtDur(o.ms)})},250);
 const gsave=()=>{try{localStorage.setItem('fwf-gioco',JSON.stringify(GS))}catch(e){}};
 // risposte scritte: si ignorano accenti, articoli e piccoli errori di battitura
 const STOPW=new Set(['repubblica','di','del','della','dello','dei','degli','delle','de','la','il','lo','le','l','e','ed','d','st','saint','san','santa']);
@@ -910,10 +921,10 @@ function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.ru
 let gDone=false;
 function gRun(){
   const R_=GS.run,n=R_.order.length;gDone=false;
-  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2><div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2>${R_.i<n?tChip('g'):''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutte'} · ${esc(zname(R_.zone))}${R_.terr?' con territori':''} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
   if(R_.i>=n){const nr=revIn(R_.zone).length;
-    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>
+    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}
     <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const c=R_.order[R_.i],st=GS.rev[c];
   gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera da indovinare" style="aspect-ratio:${ratio(c)}"></div>
@@ -1192,13 +1203,13 @@ function askQ(){
   clearHl();Q.done=false;
   if(Q.i>=Q.pool.length){
     const n=Q.pool.length;
-    document.getElementById('qb').innerHTML=`<h2>Giro finito</h2><div class="big">${Q.ok}/${n}</div><p class="st">${Q.wrong.length?`Da ripassare: ${Q.wrong.map(c=>esc(nameOf(c))).join(', ')}`:'Nessun errore, complimenti!'}</p><div class="row">${Q.wrong.length?'<button class="btn" id="qr">Ripeti le sbagliate</button>':''}<button class="btn ghost" id="qn">Nuovo giro</button></div>`;
+    document.getElementById('qb').innerHTML=`<h2>Giro finito</h2><div class="big">${Q.ok}/${n}</div>${tDone(Q)}<p class="st">${Q.wrong.length?`Da ripassare: ${Q.wrong.map(c=>esc(nameOf(c))).join(', ')}`:'Nessun errore, complimenti!'}</p><div class="row">${Q.wrong.length?'<button class="btn" id="qr">Ripeti le sbagliate</button>':''}<button class="btn ghost" id="qn">Nuovo giro</button></div>`;
     qp.classList.add('on');document.body.classList.add('sheet');
     const r=document.getElementById('qr');if(r)r.onclick=()=>startQuiz(Q.wrong.slice());
     document.getElementById('qn').onclick=()=>startQuiz();return;
   }
   const c=Q.pool[Q.i];
-  document.getElementById('qb').innerHTML=`<div class="q">${imgF(c,64)}<div><h2>Dov'è questa bandiera?</h2><p class="st">${Q.i+1} di ${Q.pool.length} · giuste ${Q.ok} · sbagliate ${Q.bad}</p></div></div><p class="fb" id="qf">Tocca il paese sulla mappa. Per i paesi minuscoli c'è un punto.</p><div class="row"><button class="btn ghost" id="qs">Non lo so</button></div>`;
+  document.getElementById('qb').innerHTML=`<div class="q">${imgF(c,64)}<div><h2>Dov'è questa bandiera?</h2><p class="st">${Q.i+1} di ${Q.pool.length} · giuste ${Q.ok} · sbagliate ${Q.bad} ${tChip('q')}</p></div></div><p class="fb" id="qf">Tocca il paese sulla mappa. Per i paesi minuscoli c'è un punto.</p><div class="row"><button class="btn ghost" id="qs">Non lo so</button></div>`;
   qp.classList.add('on');document.body.classList.add('sheet');
   document.getElementById('qs').onclick=()=>answer(null);
   svg.transition().duration(500).call(zoom.transform,fit());
@@ -1498,14 +1509,14 @@ async function startMQ(set){
 function endMQ(){MQ=null;document.body.classList.remove('mqon');gMq.selectAll('*').remove();qp.classList.remove('on');document.body.classList.remove('sheet');layout()}
 function askMQ(){gMq.selectAll('*').remove();MQ.done=false;MQ.tap=null;
   if(MQ.i>=MQ.pool.length){const n=MQ.pool.length,max=n*100;
-    document.getElementById('qb').innerHTML=`<h2>Giro finito</h2><div class="big">${MQ.pts}/${max}</div><p class="st">${MQ.pts>=max*.8?'Sei un vero alpinista!':MQ.pts>=max*.5?'Niente male, le montagne cominci a conoscerle.':'Le montagne sono tante: riprova e andrà meglio.'}</p>
+    document.getElementById('qb').innerHTML=`<h2>Giro finito</h2><div class="big">${MQ.pts}/${max}</div>${tDone(MQ)}<p class="st">${MQ.pts>=max*.8?'Sei un vero alpinista!':MQ.pts>=max*.5?'Niente male, le montagne cominci a conoscerle.':'Le montagne sono tante: riprova e andrà meglio.'}</p>
     <div class="mqres">${MQ.res.map(r=>`<button data-pk="${esc(r.p.id)}"><b>${esc(r.p.n)}</b><span class="num">${r.d==null?'—':fmtN(r.d)+' km'} · ${r.s} punti</span></button>`).join('')}</div>
     <div class="row"><button class="btn" id="mqn">Nuovo giro</button><button class="btn ghost" id="mqx">Esci</button></div>`;
     qp.classList.add('on');document.body.classList.add('sheet');
     document.getElementById('mqn').onclick=()=>startMQ(MQ.set);document.getElementById('mqx').onclick=endMQ;
     document.querySelector('#qb .mqres').onclick=e=>{const b=e.target.closest('[data-pk]');if(b){const p=PH.byId[b.dataset.pk];endMQ();openPeak(p)}};return}
   const p=MQ.pool[MQ.i],r=p.r&&PH.rById[p.r];
-  document.getElementById('qb').innerHTML=`<div class="q">${MTN}<div><h2>Dov'è ${esc(p.n)}?</h2><p class="st">${fmtN(p.e)} m · ${MQ.i+1} di ${MQ.pool.length} · ${MQ.pts} punti</p></div></div>
+  document.getElementById('qb').innerHTML=`<div class="q">${MTN}<div><h2>Dov'è ${esc(p.n)}?</h2><p class="st">${fmtN(p.e)} m · ${MQ.i+1} di ${MQ.pool.length} · ${MQ.pts} punti ${tChip('mq')}</p></div></div>
   <p class="fb" id="mqf">Tocca il punto della mappa dove pensi che sia. Più ci vai vicino, più punti fai (massimo 100).</p>
   <div class="row"><button class="btn ghost" id="mqh">Un aiuto</button><button class="btn ghost" id="mqs">Non lo so</button></div>`;
   qp.classList.add('on');document.body.classList.add('sheet');
@@ -2024,9 +2035,9 @@ const _gmU=gMenu;gMenu=function(){_gmU();const w=gb.querySelector('#bq');const c
 let usDone=false;
 function usStart(mode){const order=mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a);USQ.run={mode,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
 function usRun(){const R_=USQ.run,n=R_.order.length;usDone=false;
-  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2><div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2>${R_.i<n?tChip('us'):''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutti e 50'} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
-  if(R_.i>=n){const nr=usRevN();gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>Giro finito. ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>
+  if(R_.i>=n){const nr=usRevN();gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>Giro finito. ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}
     <div class="row" style="justify-content:center">${nr?'<button class="btn" data-u="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-u="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const a=R_.order[R_.i],s=US.by[a],st=USQ.rev[a];
   gb.innerHTML=head+`<div class="gflag"><img src="${usFL(a)}" alt="Bandiera da indovinare" style="aspect-ratio:${s.r}"></div>
@@ -2063,9 +2074,9 @@ function usWhere(){closeGame();usLoad().then(()=>{usLayer();USW={order:shuffle(U
   .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))}
 function usAsk(){const W_=USW,n=W_.order.length;usG.selectAll('path.uss').classed('ok',false).classed('bad',false).classed('dim',false);
   const el=document.getElementById('tpu');
-  if(W_.i>=n){el.innerHTML=`<h3>Trova lo Stato</h3><div style="text-align:center;padding:8px 0"><div style="font:800 44px/1 Archivo,sans-serif">${W_.ok}/${n}</div><p>${W_.ok===n?'Perfetto!':W_.ok>=7?'Molto bene!':'Riprova, migliorerai!'}</p></div><div class="row"><button class="btn" data-u="where">Altro giro</button><button class="btn ghost" data-u="stop">Fine</button></div>`;return}
+  if(W_.i>=n){el.innerHTML=`<h3>Trova lo Stato</h3><div style="text-align:center;padding:8px 0"><div style="font:800 44px/1 Archivo,sans-serif">${W_.ok}/${n}</div><p>${W_.ok===n?'Perfetto!':W_.ok>=7?'Molto bene!':'Riprova, migliorerai!'}</p>${tDone(W_)}</div><div class="row"><button class="btn" data-u="where">Altro giro</button><button class="btn ghost" data-u="stop">Fine</button></div>`;return}
   const a=W_.order[W_.i];W_.lock=false;
-  el.innerHTML=`<h3>Trova lo Stato</h3><div class="usflag"><img src="${usFL(a)}" alt="Bandiera dello Stato da trovare" style="aspect-ratio:${US.by[a].r}"></div>
+  el.innerHTML=`<h3>Trova lo Stato ${tChip('usw')}</h3><div class="usflag"><img src="${usFL(a)}" alt="Bandiera dello Stato da trovare" style="aspect-ratio:${US.by[a].r}"></div>
   <p class="meta" id="usm">Tocca sulla mappa lo Stato di questa bandiera${mobile()?' (Alaska e Hawaii sono più in là: allontana per vederle)':''}. ${W_.i+1} di ${n} · giuste ${W_.ok}</p><div class="row"><button class="btn ghost" data-u="skip">Non lo so</button><button class="btn ghost" data-u="stop">Fine</button></div>`}
 function usPick(a){const W_=USW;if(!W_||W_.show||W_.lock||W_.i>=W_.order.length)return;const t=W_.order[W_.i],ok=a===t;W_.lock=true;if(ok)W_.ok++;
   else{USQ.rev[t]={s:0,m:((USQ.rev[t]&&USQ.rev[t].m)||0)+1};usSave()}
