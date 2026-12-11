@@ -2068,21 +2068,21 @@ function usClear(){if(usG){usG.remove();usG=null}gF.style('display',null);gCo.st
 function usShow(a){closeGame();usLoad().then(()=>{usLayer();usG.selectAll('path.uss').classed('ok',f=>f.properties.a===a).classed('dim',f=>f.properties.a!==a);
   const b=usBox([a]),pad=Math.max(b[2]-b[0],b[3]-b[1])*.8;USW={show:true};
   document.getElementById('tpu').innerHTML=`<h3>${esc(US.by[a].n)}</h3><div class="usflag"><img src="${usFL(a)}" alt="" style="aspect-ratio:${US.by[a].r}"></div><p class="meta">Capitale: ${esc(US.by[a].cap)}</p><div class="row"><button class="btn ghost" data-u="back">Torna al gioco</button></div>`;openTool('us');setTimeout(()=>zoomToBox([b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad]),60)})}
-function usWhere(){closeGame();usLoad().then(()=>{usLayer();USW={order:shuffle(US.s.map(s=>s.a)).slice(0,10),i:0,ok:0,lock:false};usAsk();openTool('us');
+function usWhere(){closeGame();usLoad().then(()=>{usLayer();USW={order:shuffle(US.s.map(s=>s.a)),i:0,ok:0,lock:false};usAsk();openTool('us');
     // tutta l'America del Nord dagli Stati Uniti all'Alaska e alle Hawaii (le Aleutine oltre il 180° allargherebbero troppo)
     const c=(mobile()?[[-125,49.5],[-67,49.5],[-125,24.5],[-67,24.5],[-96,50]]:[[-168,71],[-66,71],[-168,18],[-66,18],[-100,72],[-100,18]]).map(x=>PR(x));setTimeout(()=>zoomToBox([d3.min(c,p=>p[0]),d3.min(c,p=>p[1]),d3.max(c,p=>p[0]),d3.max(c,p=>p[1])]),60)})
   .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))}
 function usAsk(){const W_=USW,n=W_.order.length;usG.selectAll('path.uss').classed('ok',false).classed('bad',false).classed('dim',false);
   const el=document.getElementById('tpu');
-  if(W_.i>=n){el.innerHTML=`<h3>Trova lo Stato</h3><div style="text-align:center;padding:8px 0"><div style="font:800 44px/1 Archivo,sans-serif">${W_.ok}/${n}</div><p>${W_.ok===n?'Perfetto!':W_.ok>=7?'Molto bene!':'Riprova, migliorerai!'}</p>${tDone(W_)}</div><div class="row"><button class="btn" data-u="where">Altro giro</button><button class="btn ghost" data-u="stop">Fine</button></div>`;return}
+  if(W_.i>=n){el.innerHTML=`<h3>Trova lo Stato</h3><div style="text-align:center;padding:8px 0"><div style="font:800 44px/1 Archivo,sans-serif">${W_.ok}/${n}</div><p>${W_.ok===n?'Perfetto!':W_.ok>=n*.7?'Molto bene!':'Riprova, migliorerai!'}</p>${tDone(W_)}</div><div class="row"><button class="btn" data-u="where">Altro giro</button><button class="btn ghost" data-u="stop">Fine</button></div>`;return}
   const a=W_.order[W_.i];W_.lock=false;
   el.innerHTML=`<h3>Trova lo Stato ${tChip('usw')}</h3><div class="usflag"><img src="${usFL(a)}" alt="Bandiera dello Stato da trovare" style="aspect-ratio:${US.by[a].r}"></div>
   <p class="meta" id="usm">Tocca sulla mappa lo Stato di questa bandiera${mobile()?' (Alaska e Hawaii sono più in là: allontana per vederle)':''}. ${W_.i+1} di ${n} · giuste ${W_.ok}</p><div class="row"><button class="btn ghost" data-u="skip">Non lo so</button><button class="btn ghost" data-u="stop">Fine</button></div>`}
 function usPick(a){const W_=USW;if(!W_||W_.show||W_.lock||W_.i>=W_.order.length)return;const t=W_.order[W_.i],ok=a===t;W_.lock=true;if(ok)W_.ok++;
   else{USQ.rev[t]={s:0,m:((USQ.rev[t]&&USQ.rev[t].m)||0)+1};usSave()}
   usG.selectAll('path.uss').classed('ok',f=>f.properties.a===t).classed('bad',f=>!ok&&f.properties.a===a);
-  document.getElementById('usm').innerHTML=ok?`<b style="color:#1a7f37">Giusto! ${esc(US.by[t].n)}</b>`:`<b style="color:#c0392b">No${a?`, quello è ${esc(US.by[a].n)}`:''}</b>: è <b>${esc(US.by[t].n)}</b>, in verde.`;
-  setTimeout(()=>{if(USW===W_){W_.i++;usAsk()}},ok?1100:2200)}
+  document.getElementById('usm').innerHTML=(ok?`<b style="color:#1a7f37">Giusto! ${esc(US.by[t].n)}</b>`:`<b style="color:#c0392b">No${a?`, quello è ${esc(US.by[a].n)}`:''}</b>: è <b>${esc(US.by[t].n)}</b>, in verde.`)+`<br>Capitale: <b>${esc(US.by[t].cap)}</b>`;
+  setTimeout(()=>{if(USW===W_){W_.i++;usAsk()}},ok?1600:2600)}
 function usStop(){USW=null;usClear();backToGlobe()}
 const _ctU=closeTool;closeTool=function(){_ctU();if(USW||usG)usStop()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;
