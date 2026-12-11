@@ -265,7 +265,7 @@ dd small{color:var(--mute);display:block;font-size:13px}
 .gstat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:13.5px}
 .gflag{display:flex;align-items:center;justify-content:center;height:min(34vh,230px);margin:14px 0}
 .gflag img{max-height:100%;max-width:100%;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 6px 16px -8px rgba(0,0,0,.5);border-radius:4px}
-.gform{display:flex;gap:8px;flex-wrap:wrap}
+.gform{display:flex;gap:8px;flex-wrap:wrap}.gform2 input{flex:1 1 180px}
 .gform input{flex:1 1 200px;font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:11px;border:1.5px solid var(--edge);background:transparent;color:var(--ink)}
 .gfb{margin-top:12px;padding:10px 12px;border-radius:11px;font-size:15px;display:none}
 .gfb.ok{display:block;background:var(--okf)}.gfb.bad{display:block;background:var(--badf)}.gfb.warn{display:block;background:var(--soft)}
@@ -909,6 +909,12 @@ function ed(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];
 function judge(t,code){const x=gnorm(t);if(!x)return{r:'empty'};if(GAMB[x])return{r:'ambig',msg:GAMB[x]};
   let best=99,bc=null,mine=99;for(const k of gkeys()){let d=99;for(const y of k.k)d=Math.min(d,ed(x,y));if(k.c===code)mine=d;if(d<best){best=d;bc=k.c}}
   const L=Math.max(x.length,3),th=L<=4?1:L<=8?2:3;if(mine===0)return{r:'ok',exact:1};if(mine<=th&&mine<=best)return{r:'ok'};return{r:'bad',guess:best<=th?bc:null}}
+// modalità «anche la capitale»: valgono il nome italiano, quello inglese e le altre capitali ufficiali (sede del governo ecc.)
+const CAPIT={};
+function capNames(c){const C=CAP[c];if(!C||!C[0])return[];const l=[C[0],CAPIT[c],typeof EN_CAP!=='undefined'&&EN_CAP[c]];
+  const x=C[1]||'';if(/^(sede del governo|tre capitali)/.test(x))x.replace(/^[^:]*:/,'').replace(/\([^)]*\)/g,'').split(/,| e /).forEach(s=>l.push(s.trim()));return[...new Set(l.filter(Boolean))]}
+function judgeCap(t,names){const x=gnorm(t);if(!x)return{r:'empty'};let d=99;for(const n of names){const y=gnorm(n);if(y===x)return{r:'ok',exact:1};d=Math.min(d,ed(x,y))}
+  const L=Math.max(x.length,3),th=L<=4?1:L<=8?2:3;return d<=th?{r:'ok'}:{r:'bad'}}
 const gpool=(z,t=GS.terr)=>[...new Set(F.filter(f=>f.c&&!f.g&&(t?true:f.s&&f.c!=='xk')&&(z==='all'||f.rg.includes(z))).map(f=>f.c))];
 const zname=z=>ZONES.find(x=>x[0]===z)[1];
 const revIn=z=>Object.keys(GS.rev).filter(c=>z==='all'||gpool(z).includes(c));
@@ -917,10 +923,11 @@ function closeGame(){gameEl.classList.remove('on')}
 document.getElementById('bg').onclick=openGame;document.getElementById('gx').onclick=closeGame;
 gameEl.addEventListener('click',e=>{if(e.target===gameEl)closeGame()});
 function gMenu(){
-  const z=GS.zone,run=GS.run&&GS.run.mode==='all'&&GS.run.zone===z&&!!GS.run.terr===GS.terr&&GS.run.i<GS.run.order.length?GS.run:null,nr=revIn(z).length,nt=gpool(z,true).length-gpool(z,false).length;
+  const z=GS.zone,run=GS.run&&GS.run.mode==='all'&&GS.run.zone===z&&!!GS.run.terr===GS.terr&&!!GS.run.cap===!!GS.cap&&GS.run.i<GS.run.order.length?GS.run:null,nr=revIn(z).length,nt=gpool(z,true).length-gpool(z,false).length;
   gb.innerHTML=`<h2>Gioca</h2><p class="meta">Scegli la zona e un gioco.</p>
   <select id="gz" aria-label="Zona">${ZONES.map(([k,t])=>`<option value="${k}"${k===z?' selected':''}>${t}</option>`).join('')}</select>
   <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14.5px;cursor:pointer;min-height:36px"><input type="checkbox" id="gt"${GS.terr?' checked':''} style="width:18px;height:18px">Includi i territori${nt?` (+${nt} bandiere, come Groenlandia o Porto Rico)`:''}</label>
+  <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:2px;font-size:14.5px;cursor:pointer;min-height:36px"><input type="checkbox" id="gcap"${GS.cap?' checked':''} style="width:18px;height:18px">Anche la capitale: dopo il nome scrivi pure la capitale</label>
   <div class="gcard"><h3>Indovina la bandiera</h3><p>Ti mostro una bandiera e scrivi di che paese è. Gli errori di battitura valgono. Quelle che sbagli finiscono in "Da ripassare".</p>
   <div class="row" style="margin-top:0">${run?`<button class="btn" data-g="cont">Continua (${run.i}/${run.order.length})</button><button class="btn ghost" data-g="new">Nuovo giro</button>`:`<button class="btn" data-g="new">Inizia (${gpool(z).length} bandiere)</button>`}
   <button class="btn ghost" data-g="rev"${nr?'':' disabled'}>Da ripassare (${nr})</button>${nr?'<button class="btn ghost" data-g="list">Vedi la lista</button>':''}</div></div>
@@ -930,31 +937,36 @@ function gMenu(){
   <div class="chips">${MQSETS.map(([k,t])=>`<button class="chip${k===mqSet?' on':''}" data-g="mqs" data-s="${k}">${t}</button>`).join('')}</div>
   <div class="row" style="margin-top:0"><button class="btn" data-g="mq">Gioca sulla mappa fisica</button></div></div>`;
 }
-function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.run={mode,zone:z,terr:GS.terr,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
+function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.run={mode,zone:z,terr:GS.terr,cap:!!GS.cap,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
 let gDone=false;
 function gRun(){
   const R_=GS.run,n=R_.order.length;gDone=false;
-  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2>${R_.i<n?tChip('g'):''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2>${R_.i<n?tChip('g'):''}${R_.cap?'<p class="meta" style="margin:-4px 0 6px">Con la capitale: valgono solo le risposte con paese e capitale giusti.</p>':''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':R_.mode==='sfida'?(R_.sf.from?'Sfida'+(R_.sf.from.n?' di '+esc(R_.sf.from.n):''):'Sfida'):'Tutte'} · ${esc(zname(R_.zone))}${R_.terr?' con territori':''} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
   if(R_.i>=n){const nr=revIn(R_.zone).length;
     gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}${R_.sf?sfEndBlock(R_):''}
     <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
-  const c=R_.order[R_.i],st=GS.rev[c];
+  const c=R_.order[R_.i],st=GS.rev[c],cn=R_.cap?capNames(c):[];
   gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera da indovinare" style="aspect-ratio:${ratio(c)}"></div>
-  <form class="gform" id="gf" autocomplete="off"><input id="ga" placeholder="Di che paese è?" aria-label="Nome del paese" autocapitalize="off" spellcheck="false"><button class="btn" id="gok">Conferma</button><button type="button" class="btn ghost" id="gskip">Non la so</button></form>
+  <form class="gform${cn.length?' gform2':''}" id="gf" autocomplete="off"><input id="ga" placeholder="Di che paese è?" aria-label="Nome del paese" autocapitalize="off" spellcheck="false">${cn.length?'<input id="gc" placeholder="E la capitale?" aria-label="Capitale" autocapitalize="off" spellcheck="false">':''}<button class="btn" id="gok">Conferma</button><button type="button" class="btn ghost" id="gskip">Non la so</button></form>
   <div class="gfb" id="gfb" aria-live="polite"></div>${R_.mode==='rev'&&st?`<p class="meta" style="margin-top:8px">Ripasso: ${st.s}/2 risposte giuste di fila per toglierla dalla lista</p>`:''}`;
   const inp=document.getElementById('ga');if(!mobile())inp.focus();
+  const ci=document.getElementById('gc');
   document.getElementById('gf').onsubmit=e=>{e.preventDefault();if(gDone){R_.i++;gsave();gRun();return}const j=judge(inp.value,c);
-    if(j.r==='empty')return;const fb=document.getElementById('gfb');if(j.r==='ambig'){fb.className='gfb warn';fb.textContent=j.msg;return}
+    if(j.r==='empty'){if(ci&&ci.value.trim())inp.focus();return}const fb=document.getElementById('gfb');if(j.r==='ambig'){fb.className='gfb warn';fb.textContent=j.msg;return}
+    if(ci){if(!ci.value.trim()){ci.focus();return}const k=judgeCap(ci.value,cn),cap0=esc(CAP[c][0]),pn=`<strong>${esc(nameOf(c))}</strong>`;
+      if(j.r==='ok'&&k.r==='ok')gEnd(true,`Giusto! ${pn} · <strong>${cap0}</strong>${j.exact&&k.exact?'':'<br><small>Si scrive '+esc(nameOf(c))+', '+cap0+'</small>'}`,1);
+      else if(j.r==='ok')gEnd(false,`Paese giusto (${pn}), ma la capitale è <strong>${cap0}</strong>`,1);
+      else gEnd(false,`No, è ${pn}${k.r==='ok'?'<br><small>La capitale però era giusta.</small>':''}${j.guess?`<br><small>${esc(nameOf(j.guess))} è un altro paese.</small>`:''}`);return}
     gEnd(j.r==='ok',j.r==='ok'?(j.exact?`Giusto! <strong>${esc(nameOf(c))}</strong>`:`Giusto! Si scrive <strong>${esc(nameOf(c))}</strong>`):`No, è <strong>${esc(nameOf(c))}</strong>${j.guess?`<br><small>${esc(nameOf(j.guess))} è un altro paese.</small>`:''}`)};
   document.getElementById('gskip').onclick=()=>gEnd(false,`È <strong>${esc(nameOf(c))}</strong>`);
 }
-function gEnd(ok,msg){
+function gEnd(ok,msg,noCap){
   const R_=GS.run,c=R_.order[R_.i];gDone=true;
   if(ok){R_.ok++;if(R_.mode==='rev'&&GS.rev[c]){GS.rev[c].s++;if(GS.rev[c].s>=2){delete GS.rev[c];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
   else{R_.bad++;GS.rev[c]={s:0,m:((GS.rev[c]&&GS.rev[c].m)||0)+1}}
-  gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+capLine(c);
-  document.getElementById('ga').disabled=true;document.getElementById('gskip').remove();
+  gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+(noCap?'':capLine(c));
+  document.getElementById('ga').disabled=true;{const ci=document.getElementById('gc');if(ci)ci.disabled=true}document.getElementById('gskip').remove();
   const b=document.getElementById('gok');b.textContent='Avanti';b.focus({preventScroll:true});
   b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-g="map" data-c="${esc(c)}">Vedi sulla mappa</button>`);
   const g=gb.querySelector('.gstat span:last-child');if(g)g.textContent=`giuste ${R_.ok} · sbagliate ${R_.bad}`;
@@ -963,7 +975,7 @@ function gList(){const z=GS.zone,l=revIn(z).sort((a,b)=>nameOf(a).localeCompare(
   gb.innerHTML=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Da ripassare</h2><p class="meta">${l.length} bandiere · ${esc(zname(z))}. Tocca una bandiera per vederla sulla mappa.</p>
   <div class="glist">${l.map(c=>`<button data-g="map" data-c="${esc(c)}">${imgF(c,44)}<b>${esc(nameOf(c))}</b><small>sbagliata ${GS.rev[c].m} ${GS.rev[c].m===1?'volta':'volte'} · ${GS.rev[c].s}/2</small></button>`).join('')}</div>
   <div class="row"><button class="btn" data-g="rev">Ripassale ora</button></div>`}
-gb.addEventListener('change',e=>{if(e.target.id==='gz'){GS.zone=e.target.value;gsave();gMenu()}if(e.target.id==='gt'){GS.terr=e.target.checked;gsave();gMenu()}});
+gb.addEventListener('change',e=>{if(e.target.id==='gz'){GS.zone=e.target.value;gsave();gMenu()}if(e.target.id==='gt'){GS.terr=e.target.checked;gsave();gMenu()}if(e.target.id==='gcap'){GS.cap=e.target.checked;gsave();gMenu()}});
 gb.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
   if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='list')gList();
   else if(a==='map'){closeGame();goTo(b.dataset.c)}
@@ -2046,25 +2058,30 @@ function usCard(){const nr=usRevN(),run=USQ.run&&USQ.run.i<USQ.run.order.length?
 const _gmU=gMenu;gMenu=function(){_gmU();const w=gb.querySelector('#bq');const c=w?w.closest('.gcard'):null;if(c)c.insertAdjacentHTML('afterend',usCard());else gb.insertAdjacentHTML('beforeend',usCard())};
 // --- indovina: scrivi il nome dello Stato ---
 let usDone=false;
-function usStart(mode){const order=mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a);USQ.run={mode,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
+function usStart(mode){const order=mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a);USQ.run={mode,cap:!!GS.cap,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
 function usRun(){const R_=USQ.run,n=R_.order.length;usDone=false;
-  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2>${R_.i<n?tChip('us'):''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2>${R_.i<n?tChip('us'):''}${R_.cap?'<p class="meta" style="margin:-4px 0 6px">Con la capitale: valgono solo le risposte con Stato e capitale giusti.</p>':''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutti e 50'} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
   if(R_.i>=n){const nr=usRevN();gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>Giro finito. ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}
     <div class="row" style="justify-content:center">${nr?'<button class="btn" data-u="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-u="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const a=R_.order[R_.i],s=US.by[a],st=USQ.rev[a];
   gb.innerHTML=head+`<div class="gflag"><img src="${usFL(a)}" alt="Bandiera da indovinare" style="aspect-ratio:${s.r}"></div>
-  <form class="gform" id="uf" autocomplete="off"><input id="ua" placeholder="Di che Stato è?" aria-label="Nome dello Stato" autocapitalize="off" spellcheck="false"><button class="btn" id="uok">Conferma</button><button type="button" class="btn ghost" id="uskip">Non la so</button></form>
+  <form class="gform${R_.cap?' gform2':''}" id="uf" autocomplete="off"><input id="ua" placeholder="Di che Stato è?" aria-label="Nome dello Stato" autocapitalize="off" spellcheck="false">${R_.cap?'<input id="uc" placeholder="E la capitale?" aria-label="Capitale" autocapitalize="off" spellcheck="false">':''}<button class="btn" id="uok">Conferma</button><button type="button" class="btn ghost" id="uskip">Non la so</button></form>
   <div class="gfb" id="ufb" aria-live="polite"></div>${R_.mode==='rev'&&st?`<p class="meta" style="margin-top:8px">Ripasso: ${st.s}/2 risposte giuste di fila per toglierla dalla lista</p>`:''}`;
   const inp=document.getElementById('ua');if(!mobile())inp.focus();
-  document.getElementById('uf').onsubmit=e=>{e.preventDefault();if(usDone){R_.i++;usSave();usRun();return}const j=usJudge(inp.value,a);if(j.r==='empty')return;
+  const ci=document.getElementById('uc');
+  document.getElementById('uf').onsubmit=e=>{e.preventDefault();if(usDone){R_.i++;usSave();usRun();return}const j=usJudge(inp.value,a);if(j.r==='empty'){if(ci&&ci.value.trim())inp.focus();return}
+    if(ci){if(!ci.value.trim()){ci.focus();return}const k=judgeCap(ci.value,[s.cap]),sn=`<strong>${esc(s.n)}</strong>`,cp=`<strong>${esc(s.cap)}</strong>`;
+      if(j.r==='ok'&&k.r==='ok')usEnd(true,`Giusto! ${sn} · ${cp}${j.exact&&k.exact?'':'<br><small>Si scrive '+esc(s.n)+', '+esc(s.cap)+'</small>'}`,1);
+      else if(j.r==='ok')usEnd(false,`Stato giusto (${sn}), ma la capitale è ${cp}`,1);
+      else usEnd(false,`No, è ${sn}${k.r==='ok'?'<br><small>La capitale però era giusta.</small>':''}${j.guess?`<br><small>${esc(US.by[j.guess].n)} ha un'altra bandiera.</small>`:''}`);return}
     usEnd(j.r==='ok',j.r==='ok'?(j.exact?`Giusto! <strong>${esc(s.n)}</strong>`:`Giusto! Si scrive <strong>${esc(s.n)}</strong>`):`No, è <strong>${esc(s.n)}</strong>${j.guess?`<br><small>${esc(US.by[j.guess].n)} ha un'altra bandiera.</small>`:''}`)};
   document.getElementById('uskip').onclick=()=>usEnd(false,`È <strong>${esc(s.n)}</strong>`)}
-function usEnd(ok,msg){const R_=USQ.run,a=R_.order[R_.i],s=US.by[a];usDone=true;
+function usEnd(ok,msg,noCap){const R_=USQ.run,a=R_.order[R_.i],s=US.by[a];usDone=true;
   if(ok){R_.ok++;if(R_.mode==='rev'&&USQ.rev[a]){USQ.rev[a].s++;if(USQ.rev[a].s>=2){delete USQ.rev[a];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
   else{R_.bad++;USQ.rev[a]={s:0,m:((USQ.rev[a]&&USQ.rev[a].m)||0)+1}}
-  usSave();const fb=document.getElementById('ufb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+`<br><small>Capitale: ${esc(s.cap)}</small>`;
-  document.getElementById('ua').disabled=true;document.getElementById('uskip').remove();const b=document.getElementById('uok');b.textContent='Avanti';b.focus({preventScroll:true});
+  usSave();const fb=document.getElementById('ufb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+(noCap?'':`<br><small>Capitale: ${esc(s.cap)}</small>`);
+  document.getElementById('ua').disabled=true;{const ci=document.getElementById('uc');if(ci)ci.disabled=true}document.getElementById('uskip').remove();const b=document.getElementById('uok');b.textContent='Avanti';b.focus({preventScroll:true});
   b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-u="show" data-a="${a}">Vedi sulla mappa</button>`);
   const g=gb.querySelector('.gstat span:last-child');if(g)g.textContent=`giuste ${R_.ok} · sbagliate ${R_.bad}`}
 // --- sulla mappa: gli Stati come forme da toccare ---
@@ -2180,7 +2197,8 @@ const TR={
 'La dimensione reale si vede sulla mappa piatta: il pulsante del globo ti riporta indietro.':'True size works on the flat map: the globe button takes you back.',
 'Non riesco a caricare la mappa.':'I can\'t load the map.','Non riesco a caricare la mappa fisica. Controlla la connessione e riprova.':'I can\'t load the physical map. Check your connection and try again.','Non riesco a caricare gli Stati USA: serve la connessione la prima volta':'I can\'t load the US states: a connection is needed the first time',
 'Annulla':'Cancel','Condividi':'Share','Un aiuto':'A hint',
-'Curiosità':'Fun facts','Cerca…':'Search…','Cerca':'Search','Ora locale:':'Local time:','Banca Mondiale':'World Bank','La bandiera':'The flag','della cartina fisica':'of the physical map','della cartina politica':'of the political map','vedi sulla mappa fisica':'see on the physical map','tra le capitali, in linea d\'aria ·':'between capitals, as the crow flies ·',
+'Curiosità':'Fun facts','Cerca…':'Search…','E la capitale?':'And the capital?','Capitale':'Capital','Anche la capitale: dopo il nome scrivi pure la capitale':'Capital too: after the name, also type the capital',
+'Con la capitale: valgono solo le risposte con paese e capitale giusti.':'With capitals: an answer counts only if country and capital are both right.','Con la capitale: valgono solo le risposte con Stato e capitale giusti.':'With capitals: an answer counts only if state and capital are both right.','La capitale però era giusta.':'The capital was right, though.','Cerca':'Search','Ora locale:':'Local time:','Banca Mondiale':'World Bank','La bandiera':'The flag','della cartina fisica':'of the physical map','della cartina politica':'of the political map','vedi sulla mappa fisica':'see on the physical map','tra le capitali, in linea d\'aria ·':'between capitals, as the crow flies ·',
 'da prima del 1800':'since before 1800','stessa ora che da te':'same time as you','Quiz dov\'è':'Where-is quiz','No, è':'No, it\'s','È':'It\'s','Era':'It was',
 'Ti dico il nome di una montagna e la trovi sulla mappa fisica. Più ci vai vicino, più punti fai: 10 montagne per giro.':'I tell you a mountain and you find it on the physical map. The closer you get, the more points: 10 mountains per round.',
 'Tocca il punto della mappa dove pensi che sia. Più ci vai vicino, più punti fai (massimo 100).':'Tap the spot on the map where you think it is. The closer you get, the more points (up to 100).',
@@ -2201,7 +2219,7 @@ const TRX=[
  [/^(.+) ti sfida!$/,(m,n)=>`${n} challenges you!`],[/^Da battere:$/,()=>'To beat:'],[/^Hai vinto la sfida(?: contro (.+))?!$/,(m,n)=>`You won the challenge${n?' against '+n:''}!`],[/^Ha vinto (.+)$/,(m,n)=>`${n==='chi ti ha sfidato'?'Your challenger':n} won`],
  [/^Tu (\d+)\/(\d+) in (.+) · (.+) (\d+)\/(\d+) in (.+)$/,(m,a,b,t,n,c,d,u)=>`You ${a}/${b} in ${t} · ${n==='Sfidante'?'Challenger':n} ${c}/${d} in ${u}`],
  [/^Sfida(?: di (.+))? · (.+) · (\d+) di (\d+)$/,(m,n,z,a,b)=>`Challenge${n?' from '+n:''} · ${tr(z)} · ${a} of ${b}`],[/^(Tutte|Da ripassare) · (.+) · (\d+) di (\d+)$/,(m,k,z,a,b)=>`${k==='Tutte'?'All':'To review'} · ${tr(z)} · ${a} of ${b}`],
- [/^Capitale: (.+)$/,(m,c)=>'Capital: '+c],[/^Lingua ufficiale: (.+)$/,(m,l)=>'Official language: '+l],
+ [/^Paese giusto \($/,()=>'Right country ('],[/^\), ma la capitale è$/,()=>'), but the capital is'],[/^Stato giusto \($/,()=>'Right state ('],[/^Si scrive (.+)$/,(m,x)=>'It\'s spelled '+x],[/^, con la capitale, le stesse e nello stesso ordine\. Da battere:$/,()=>', with capitals, the same ones in the same order. To beat:'],[/^Capitale: (.+)$/,(m,c)=>'Capital: '+c],[/^Lingua ufficiale: (.+)$/,(m,l)=>'Official language: '+l],
 ];
 const numEN=s=>s.replace(/\d[\d.,]*\d|\d/g,x=>x.replace(/[.,]/g,c=>c==='.'?',':'.'));
 const ITN={'l\'Italia':'Italy','la Sicilia':'Sicily','la Sardegna':'Sardinia','il Lazio':'Lazio','la Lombardia':'Lombardy'};
@@ -2232,7 +2250,7 @@ function i18nStart(){document.documentElement.lang=LANG;
   if(LANG!=='en')return;document.title='Fun with Flags · Flag Map';trNode(document.body);
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else trNode(m.target)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']})}
 // nomi dei paesi e capitali: l'inglese vale sempre come risposta nei giochi; in inglese diventa il nome mostrato
-function i18nData(){for(const c in EN_N){const l=AL[c]||(AL[c]=[]);if(!l.includes(EN_N[c]))l.push(EN_N[c])}
+function i18nData(){for(const c in CAP)if(CAP[c]&&CAP[c][0])CAPIT[c]=CAP[c][0];for(const c in EN_N){const l=AL[c]||(AL[c]=[]);if(!l.includes(EN_N[c]))l.push(EN_N[c])}
   if(LANG!=='en')return;
   for(const f of F){if(f.c&&EN_N[f.c]&&!f.g){const it=f.n;f.n=EN_N[f.c];if(!AL[f.c].includes(it))AL[f.c].push(it)}}
   for(const c in EN_CAP)if(CAP[c]){CAP[c]=CAP[c].slice();CAP[c][0]=EN_CAP[c]}}
@@ -2285,13 +2303,13 @@ function syncDailyDot(){const s=dState(),r=s.res[todayKey()];document.getElement
 const SFN=20;
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function sfStart(seed,z,from){const order=sshuffle(gpool(z,false).sort(),seed).slice(0,SFN);GS.run={mode:'sfida',zone:z,terr:false,order,i:0,ok:0,bad:0,ms:0,sf:{seed,from:from||null}};gsave();gRun()}
-function sfLink(R_){const nm=(LS('fwf-nome')||'').slice(0,30);return appURL()+'#sfida='+b64e({s:R_.sf.seed,z:R_.zone,ok:R_.ok,ms:Math.round(R_.ms||0),n:nm})}
+function sfStart(seed,z,from,cap){const order=sshuffle(gpool(z,false).sort(),seed).slice(0,SFN);GS.run={mode:'sfida',zone:z,terr:false,cap:cap===undefined?!!GS.cap:!!cap,order,i:0,ok:0,bad:0,ms:0,sf:{seed,from:from||null}};gsave();gRun()}
+function sfLink(R_){const nm=(LS('fwf-nome')||'').slice(0,30);return appURL()+'#sfida='+b64e({s:R_.sf.seed,z:R_.zone,ok:R_.ok,ms:Math.round(R_.ms||0),n:nm,c:R_.cap?1:0})}
 function sfIntro(d){const z=ZONES.find(x=>x[0]===d.z)?d.z:'all';openGame();
   gb.innerHTML=`<button class="gback" data-g="menu">‹ Giochi</button><h2>${d.n?esc(d.n)+' ti sfida!':'Hai ricevuto una sfida!'}</h2>
-  <p>${SFN} bandiere${z!=='all'?' di '+esc(zname(z)):' da tutto il mondo'}, le stesse e nello stesso ordine. Da battere: <b>${d.ok}/${SFN}</b> in <b>${fmtDur(d.ms)}</b>.</p>
+  <p>${SFN} bandiere${z!=='all'?' di '+esc(zname(z)):' da tutto il mondo'}${d.c?', con la capitale':''}, le stesse e nello stesso ordine. Da battere: <b>${d.ok}/${SFN}</b> in <b>${fmtDur(d.ms)}</b>.</p>
   <p class="meta">Vince chi ne indovina di più; a parità di punti, chi ci mette meno.</p><div class="row"><button class="btn" data-s="accept">Accetta la sfida</button><button class="btn ghost" data-g="menu">Più tardi</button></div>`;
-  gb.querySelector('[data-s=accept]').onclick=()=>sfStart(d.s,z,{n:d.n||'',ok:d.ok,ms:d.ms})}
+  gb.querySelector('[data-s=accept]').onclick=()=>sfStart(d.s,z,{n:d.n||'',ok:d.ok,ms:d.ms},!!d.c)}
 function sfVerdict(R_){const f=R_.sf.from;if(!f)return'';const me=R_.ok,them=f.ok,win=me>them||(me===them&&(R_.ms||0)<f.ms),tie=me===them&&Math.abs((R_.ms||0)-f.ms)<1000;
   return`<div class="gfb ${tie?'warn':win?'ok':'bad'}" style="text-align:center">${tie?'Pareggio perfetto!':win?`Hai vinto la sfida${f.n?' contro '+esc(f.n):''}!`:`Ha vinto ${f.n?esc(f.n):'chi ti ha sfidato'}`}<br><small>Tu ${me}/${SFN} in ${fmtDur(R_.ms)} · ${f.n?esc(f.n):'Sfidante'} ${them}/${SFN} in ${fmtDur(f.ms)}</small></div>`}
 function sfEndBlock(R_){const nm=LS('fwf-nome')||'';
