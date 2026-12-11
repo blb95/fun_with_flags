@@ -198,6 +198,11 @@ dd small{color:var(--mute);display:block;font-size:13px}
 #cmode,#cgear,#csug,#cset{display:none!important}
 #tmi .tmk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;font-size:12.5px}#tmi .tmk i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #c9bfa8;margin-right:4px;vertical-align:-2px}#tmi .tmk>span{white-space:nowrap}#tmi .k1{background:#f7f2e3}#tmi .k2{background:#e6cf98}#tmi .k3{background:#dcdad6}
 #tpan .insteps{margin:6px 0 8px;padding-left:20px;font-size:14.5px;line-height:1.5}#tpan .insteps li{margin:4px 0}
+@media (max-width:600px){#tpan .usflag img{max-height:96px}}
+#tpan .usflag{display:flex;justify-content:center;margin:6px 0 8px}#tpan .usflag img{max-width:100%;max-height:150px;width:auto;height:auto;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.usl .uss{fill:rgba(255,255,255,.04);stroke:#4a5a6a;stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+.usl .uss:hover{fill:rgba(31,111,235,.16)}.usl .uss.ok{fill:rgba(45,164,78,.55)}.usl .uss.bad{fill:rgba(214,40,57,.5)}.usl .uss.dim{fill:rgba(255,255,255,.02)}
+.usl .ush{fill:none;stroke:transparent;stroke-width:18px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
 #tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
 .title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
@@ -356,6 +361,7 @@ svg.globy .gflagp{animation:gyflag 1.6s ease-in-out infinite;transform-origin:13
   <div id="tpt" hidden><h3>Macchina del tempo delle bandiere</h3>
     <div class="tmrow"><input type="range" id="tmr" min="1800" max="2026" step="1" value="2026" aria-label="Anno"><b id="tmv" class="num">oggi</b><button type="button" class="pill" id="tmp">Riproduci</button></div>
     <p class="meta" id="tmi">Sposta il cursore indietro: restano solo le bandiere già in uso in quell'anno; gli Stati che esistevano con un'altra bandiera diventano color sabbia, gli altri grigi.</p></div>
+  <div id="tpu" hidden></div>
   <div id="tpi" hidden><h3>Installa l'app su iPhone o iPad</h3>
     <ol class="insteps"><li>In Safari tocca <b>Condividi</b> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>, in basso o in alto.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b>: l'icona delle bandiere compare tra le tue app.</li></ol>
     <p class="meta">Se usi un altro browser su iPhone, il passaggio è lo stesso dal suo menu di condivisione.</p></div>
@@ -563,16 +569,17 @@ function showTip(e,f){
 function hideTip(){tip.style.display='none'}
 
 function zoomToBox(b){
-  const[cw,ch]=size(),[x0,y0,x1,y1]=b,ph=mobile()?Math.min(ch*.56,(card.classList.contains('on')?card:qp).offsetHeight||0):0,top_=mobile()?100:70,vh=ch-ph-top_;
-  let k=Math.min(cw/(x1-x0||1),vh/(y1-y0||1))*.8;k=Math.max(base.k*.95,Math.min(k,base.k*60));
-  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(cw/2,top_+vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+  const[cw,ch]=size(),[x0,y0,x1,y1]=b,ph=mobile()?Math.min(ch*.56,(card.classList.contains('on')?card:document.getElementById('tpan')&&document.getElementById('tpan').classList.contains('on')?document.getElementById('tpan'):qp).offsetHeight||0):0,top_=mobile()?100:70,vh=ch-ph-top_;
+  const tp=document.getElementById('tpan'),pw=!mobile()&&tp&&tp.classList.contains('on')?tp.offsetWidth+24:0,vw=cw-pw;
+  let k=Math.min(vw/(x1-x0||1),vh/(y1-y0||1))*.8;k=Math.max(base.k*.95,Math.min(k,base.k*60));
+  svg.transition().duration(750).call(zoom.transform,d3.zoomIdentity.translate(vw/2,top_+vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
 }
 function zoomTo(f,keep,also){
   const[cw,ch]=size();let[x0,y0,x1,y1]=f.b;
   // nel quiz, se l'errore è vicino, inquadra sia il paese giusto sia quello toccato
   if(also){const[a0,b0,a1,b1]=also.b;if(Math.hypot((a0+a1-x0-x1)/2,(b0+b1-y0-y1)/2)<250){x0=Math.min(x0,a0);y0=Math.min(y0,b0);x1=Math.max(x1,a1);y1=Math.max(y1,b1)}}
   // su telefono il paese va centrato nella parte di mappa sopra il pannello
-  const ph=mobile()?Math.min(ch*.56,(card.classList.contains('on')?card:qp).offsetHeight||0):0,top=mobile()?100:70,vh=ch-ph-top;
+  const ph=mobile()?Math.min(ch*.56,(card.classList.contains('on')?card:document.getElementById('tpan')&&document.getElementById('tpan').classList.contains('on')?document.getElementById('tpan'):qp).offsetHeight||0):0,top=mobile()?100:70,vh=ch-ph-top;
   let k=Math.min(cw/(x1-x0||1),vh/(y1-y0||1))*.5;k=Math.max(base.k,Math.min(k,base.k*60));
   const t=d3.zoomIdentity.translate(cw/2,top+vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
   svg.transition().duration(750).call(zoom.transform,t);
@@ -1991,10 +1998,91 @@ addEventListener('appinstalled',()=>{instPrompt=null;syncInstall();toast('App in
 function installApp(){if(instPrompt){const p=instPrompt;instPrompt=null;p.prompt();p.userChoice.finally(syncInstall);return true}
   if(isIOS&&!isStandalone()){openTool('inst');return true}return false}
 document.getElementById('binst').onclick=installApp;syncInstall();
+// ---------- gioco: bandiere degli Stati USA ----------
+let US=null,USL=null,USW=null;const USQ={rev:{},run:null};
+try{Object.assign(USQ,JSON.parse(localStorage.getItem('fwf-usq')||'{}'))}catch(e){}
+const usSave=()=>{try{localStorage.setItem('fwf-usq',JSON.stringify({rev:USQ.rev,run:USQ.run}))}catch(e){}};
+function usLoad(){if(US)return Promise.resolve(US);if(USL)return USL;
+  USL=fetch('usa/usa.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{US=d;US.by=Object.fromEntries(d.s.map(s=>[s.a,s]));
+    US.f=Object.fromEntries(d.s.map(s=>[s.a,{type:'Feature',properties:{a:s.a},geometry:{type:'MultiPolygon',coordinates:d.g[s.a]}}]));return US}).catch(e=>{USL=null;throw e});return USL}
+const usFL=a=>`usa/flags/${a}.svg`;
+const unorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/^\s*(lo )?stato (di|del|dello) /,'').replace(/[^a-z]/g,'');
+function ulev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const usNames=s=>[s.n,s.en,...s.alt].map(unorm);
+function usJudge(v,a){const t=unorm(v);if(!t)return{r:'empty'};const s=US.by[a],ns=usNames(s);if(ns.includes(t))return{r:'ok',exact:true};
+  const other=US.s.find(x=>x.a!==a&&usNames(x).includes(t));if(other)return{r:'no',guess:other.a};
+  if(ns.some(n=>ulev(n,t)<=(n.length>8?2:1)))return{r:'ok'};return{r:'no'}}
+const usRevN=()=>Object.keys(USQ.rev).length;
+function usCard(){const nr=usRevN(),run=USQ.run&&USQ.run.i<USQ.run.order.length?USQ.run:null;
+  return`<div class="gcard" id="uscard"><h3>Bandiere degli Stati USA</h3><p>Le bandiere dei 50 Stati americani: scrivi di che Stato è, oppure trovalo sulla mappa.</p>
+  <div class="row" style="margin-top:0">${run?`<button class="btn" data-u="cont">Continua (${run.i}/${run.order.length})</button><button class="btn ghost" data-u="new">Nuovo giro</button>`:`<button class="btn" data-u="new">Indovina (50 bandiere)</button>`}
+  <button class="btn ghost" data-u="where">Trova sulla mappa</button>${nr?`<button class="btn ghost" data-u="rev">Da ripassare (${nr})</button>`:''}</div></div>`}
+const _gmU=gMenu;gMenu=function(){_gmU();const w=gb.querySelector('#bq');const c=w?w.closest('.gcard'):null;if(c)c.insertAdjacentHTML('afterend',usCard());else gb.insertAdjacentHTML('beforeend',usCard())};
+// --- indovina: scrivi il nome dello Stato ---
+let usDone=false;
+function usStart(mode){const order=mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a);USQ.run={mode,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
+function usRun(){const R_=USQ.run,n=R_.order.length;usDone=false;
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2><div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
+  <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutti e 50'} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
+  if(R_.i>=n){const nr=usRevN();gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>Giro finito. ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>
+    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-u="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-u="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
+  const a=R_.order[R_.i],s=US.by[a],st=USQ.rev[a];
+  gb.innerHTML=head+`<div class="gflag"><img src="${usFL(a)}" alt="Bandiera da indovinare" style="aspect-ratio:${s.r}"></div>
+  <form class="gform" id="uf" autocomplete="off"><input id="ua" placeholder="Di che Stato è?" aria-label="Nome dello Stato" autocapitalize="off" spellcheck="false"><button class="btn" id="uok">Conferma</button><button type="button" class="btn ghost" id="uskip">Non la so</button></form>
+  <div class="gfb" id="ufb" aria-live="polite"></div>${R_.mode==='rev'&&st?`<p class="meta" style="margin-top:8px">Ripasso: ${st.s}/2 risposte giuste di fila per toglierla dalla lista</p>`:''}`;
+  const inp=document.getElementById('ua');if(!mobile())inp.focus();
+  document.getElementById('uf').onsubmit=e=>{e.preventDefault();if(usDone){R_.i++;usSave();usRun();return}const j=usJudge(inp.value,a);if(j.r==='empty')return;
+    usEnd(j.r==='ok',j.r==='ok'?(j.exact?`Giusto! <strong>${esc(s.n)}</strong>`:`Giusto! Si scrive <strong>${esc(s.n)}</strong>`):`No, è <strong>${esc(s.n)}</strong>${j.guess?`<br><small>${esc(US.by[j.guess].n)} ha un'altra bandiera.</small>`:''}`)};
+  document.getElementById('uskip').onclick=()=>usEnd(false,`È <strong>${esc(s.n)}</strong>`)}
+function usEnd(ok,msg){const R_=USQ.run,a=R_.order[R_.i],s=US.by[a];usDone=true;
+  if(ok){R_.ok++;if(R_.mode==='rev'&&USQ.rev[a]){USQ.rev[a].s++;if(USQ.rev[a].s>=2){delete USQ.rev[a];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
+  else{R_.bad++;USQ.rev[a]={s:0,m:((USQ.rev[a]&&USQ.rev[a].m)||0)+1}}
+  usSave();const fb=document.getElementById('ufb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+`<br><small>Capitale: ${esc(s.cap)}</small>`;
+  document.getElementById('ua').disabled=true;document.getElementById('uskip').remove();const b=document.getElementById('uok');b.textContent='Avanti';b.focus({preventScroll:true});
+  b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-u="show" data-a="${a}">Vedi sulla mappa</button>`);
+  const g=gb.querySelector('.gstat span:last-child');if(g)g.textContent=`giuste ${R_.ok} · sbagliate ${R_.bad}`}
+// --- sulla mappa: gli Stati come forme da toccare ---
+let usG=null;const usPath=()=>d3.geoPath(PR);
+function usBox(as){let b=[1e9,1e9,-1e9,-1e9];const p=usPath();for(const a of as){const[[x0,y0],[x1,y1]]=p.bounds(US.f[a]);b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)]}return b}
+function usLayer(){if(usG)return usG;if(globeOn){globeBack=true;setGlobe(false,true)}if(phys)setPhys(false);if(theme)setTheme('');
+  document.body.classList.add('usq');const p=usPath(),fs=US.s.map(s=>US.f[s.a]).sort((x,y)=>d3.geoArea(y)-d3.geoArea(x));
+  gF.style('display','none');gCo.style('display','none');
+  usG=top.append('g').attr('class','usl');usG.selectAll('path.uss').data(fs).join('path').attr('class','uss').attr('d',p).on('click',(e,f)=>{e.stopPropagation();usPick(f.properties.a)});
+  // gli Stati piccoli hanno un bordo invisibile più largo, così si toccano anche col dito
+  usG.selectAll('path.ush').data(fs.filter(f=>d3.geoArea(f)<7e-4)).join('path').attr('class','ush').attr('d',p).on('click',(e,f)=>{e.stopPropagation();usPick(f.properties.a)});
+  return usG}
+function usClear(){if(usG){usG.remove();usG=null}gF.style('display',null);gCo.style('display',null);document.body.classList.remove('usq')}
+function usShow(a){closeGame();usLoad().then(()=>{usLayer();usG.selectAll('path.uss').classed('ok',f=>f.properties.a===a).classed('dim',f=>f.properties.a!==a);
+  const b=usBox([a]),pad=Math.max(b[2]-b[0],b[3]-b[1])*.8;USW={show:true};
+  document.getElementById('tpu').innerHTML=`<h3>${esc(US.by[a].n)}</h3><div class="usflag"><img src="${usFL(a)}" alt="" style="aspect-ratio:${US.by[a].r}"></div><p class="meta">Capitale: ${esc(US.by[a].cap)}</p><div class="row"><button class="btn ghost" data-u="back">Torna al gioco</button></div>`;openTool('us');setTimeout(()=>zoomToBox([b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad]),60)})}
+function usWhere(){closeGame();usLoad().then(()=>{usLayer();USW={order:shuffle(US.s.map(s=>s.a)).slice(0,10),i:0,ok:0,lock:false};usAsk();openTool('us');
+    // tutta l'America del Nord dagli Stati Uniti all'Alaska e alle Hawaii (le Aleutine oltre il 180° allargherebbero troppo)
+    const c=(mobile()?[[-125,49.5],[-67,49.5],[-125,24.5],[-67,24.5],[-96,50]]:[[-168,71],[-66,71],[-168,18],[-66,18],[-100,72],[-100,18]]).map(x=>PR(x));setTimeout(()=>zoomToBox([d3.min(c,p=>p[0]),d3.min(c,p=>p[1]),d3.max(c,p=>p[0]),d3.max(c,p=>p[1])]),60)})
+  .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))}
+function usAsk(){const W_=USW,n=W_.order.length;usG.selectAll('path.uss').classed('ok',false).classed('bad',false).classed('dim',false);
+  const el=document.getElementById('tpu');
+  if(W_.i>=n){el.innerHTML=`<h3>Trova lo Stato</h3><div style="text-align:center;padding:8px 0"><div style="font:800 44px/1 Archivo,sans-serif">${W_.ok}/${n}</div><p>${W_.ok===n?'Perfetto!':W_.ok>=7?'Molto bene!':'Riprova, migliorerai!'}</p></div><div class="row"><button class="btn" data-u="where">Altro giro</button><button class="btn ghost" data-u="stop">Fine</button></div>`;return}
+  const a=W_.order[W_.i];W_.lock=false;
+  el.innerHTML=`<h3>Trova lo Stato</h3><div class="usflag"><img src="${usFL(a)}" alt="Bandiera dello Stato da trovare" style="aspect-ratio:${US.by[a].r}"></div>
+  <p class="meta" id="usm">Tocca sulla mappa lo Stato di questa bandiera${mobile()?' (Alaska e Hawaii sono più in là: allontana per vederle)':''}. ${W_.i+1} di ${n} · giuste ${W_.ok}</p><div class="row"><button class="btn ghost" data-u="skip">Non lo so</button><button class="btn ghost" data-u="stop">Fine</button></div>`}
+function usPick(a){const W_=USW;if(!W_||W_.show||W_.lock||W_.i>=W_.order.length)return;const t=W_.order[W_.i],ok=a===t;W_.lock=true;if(ok)W_.ok++;
+  else{USQ.rev[t]={s:0,m:((USQ.rev[t]&&USQ.rev[t].m)||0)+1};usSave()}
+  usG.selectAll('path.uss').classed('ok',f=>f.properties.a===t).classed('bad',f=>!ok&&f.properties.a===a);
+  document.getElementById('usm').innerHTML=ok?`<b style="color:#1a7f37">Giusto! ${esc(US.by[t].n)}</b>`:`<b style="color:#c0392b">No${a?`, quello è ${esc(US.by[a].n)}`:''}</b>: è <b>${esc(US.by[t].n)}</b>, in verde.`;
+  setTimeout(()=>{if(USW===W_){W_.i++;usAsk()}},ok?1100:2200)}
+function usStop(){USW=null;usClear();backToGlobe()}
+const _ctU=closeTool;closeTool=function(){_ctU();if(USW||usG)usStop()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;
+  if(u==='where'){usWhere();return}if(u==='stop'){closeTool();return}if(u==='skip'){usPick(null);return}
+  if(u==='back'){closeTool();openGame();return}
+  usLoad().then(()=>{if(u==='new')usStart('all');else if(u==='cont')usRun();else if(u==='rev')usStart('rev');else if(u==='show')usShow(b.dataset.a)})
+    .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))});
+
 // ---------- strumenti e azioni di Globy ----------
 const tpan=document.getElementById('tpan');
 function gaReset(k){if(k!=='filt'&&filt.size){filt.clear();syncChips();applyStyles()}if(k!=='tm'&&TMY){if(tmAnim){clearInterval(tmAnim);tmAnim=null;document.getElementById('tmp').textContent='Riproduci'}setTM(2026)}}
-function openTool(k){gaReset(k);document.getElementById('tpi').hidden=k!=='inst';document.getElementById('tpf').hidden=k!=='filt';document.getElementById('tpt').hidden=k!=='tm';
+function openTool(k){gaReset(k);document.getElementById('tpu').hidden=k!=='us';document.getElementById('tpi').hidden=k!=='inst';document.getElementById('tpf').hidden=k!=='filt';document.getElementById('tpt').hidden=k!=='tm';
   tools.classList.remove('on');toggle('bx',false);tpan.classList.add('on');
   if(mobile()){if(chatEl.classList.contains('on'))closeChat();closeCard();document.body.classList.add('sheet')}renderLegend()}
 function closeTool(){tpan.classList.remove('on');gaReset('')
@@ -2063,6 +2151,7 @@ function globyAct(q){const raw=q.toLowerCase(),t=' '+tnorm(q).join(' ')+' ',has=
   if(has(' installa',' installare',' scaricare l app',' scarica l app',' schermata home',' metterla sul telefono'))return R(isStandalone()?'Stai già usando l\'app installata!':instPrompt?'Ti apro la finestra per installare l\'app.':isIOS?'Ecco come aggiungerla alla schermata Home.':'Dal menu del browser scegli «Installa app» oppure «Aggiungi alla schermata Home».',()=>{if(!isStandalone())installApp()});
   if(has(' profilo'))return R('Ti apro il profilo altimetrico: tocca sulla mappa il punto di partenza e poi quello di arrivo.',()=>{if(mobile())closeChat();startProfile()});
   if(has(' condivid',' link ',' copia la vista',' manda la mappa'))return R('Ti ho preparato il link di questa vista: chi lo apre vede la mappa come la vedi tu adesso.',()=>shareView());
+  if(has(' stati usa',' stati americani',' stati degli stati uniti',' stati uniti d america')&&has(' quiz',' gioc',' bandiere',' bandiera',' sfida'))return R('Ecco il gioco delle bandiere dei 50 Stati americani: puoi scrivere il nome o trovarli sulla mappa.',()=>{closeChat();openGame();const c=document.getElementById('uscard');if(c)c.scrollIntoView({block:'center'})});
   if(has(' quiz',' giochiamo',' gioco',' giocare',' sfida',' mettimi alla prova',' gioca '))return R('Andiamo! Scegli la zona e il gioco che preferisci.',()=>{closeChat();openGame()});
   // nomi nascosti per allenarsi
   if(has(' nomi')&&!has(' citta')&&(hide||show)&&!ask){const on=hide;return R(on?'Ho nascosto i nomi: allenati a riconoscere i paesi solo dalla bandiera.':'Ecco di nuovo i nomi sulla mappa.',()=>setHide(on))}
