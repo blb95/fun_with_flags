@@ -738,6 +738,7 @@ document.getElementById('bn').onclick=()=>{night=!night;toggle('bn',night);drawN
 
 // ---------- distanze ----------
 const km=(a,b)=>d3.geoDistance(a,b)*6371;
+const capLine=c=>CAP[c]&&CAP[c][0]?`<br><small>Capitale: ${esc(CAP[c][0])}</small>`:'';
 const capName=c=>CAP[c]?CAP[c][0].replace(/ \(.*\)/,''):nameOf(c);
 function drawLine(a,b){if(!CL[a]||!CL[b])return;line={a:CL[a],b:CL[b],km:km(CL[a],CL[b]),ca:a,cb:b};
   gLine.attr('d',d3.geoPath(PR)({type:'LineString',coordinates:[line.a,line.b]}));renderChips();drawMarks();
@@ -928,7 +929,7 @@ function gEnd(ok,msg){
   const R_=GS.run,c=R_.order[R_.i];gDone=true;
   if(ok){R_.ok++;if(R_.mode==='rev'&&GS.rev[c]){GS.rev[c].s++;if(GS.rev[c].s>=2){delete GS.rev[c];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
   else{R_.bad++;GS.rev[c]={s:0,m:((GS.rev[c]&&GS.rev[c].m)||0)+1}}
-  gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg;
+  gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+capLine(c);
   document.getElementById('ga').disabled=true;document.getElementById('gskip').remove();
   const b=document.getElementById('gok');b.textContent='Avanti';b.focus({preventScroll:true});
   b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-g="map" data-c="${esc(c)}">Vedi sulla mappa</button>`);
@@ -1209,7 +1210,7 @@ function answer(f){
   else{Q.bad++;Q.wrong.push(c);marks=[{f:target,cls:'ok'}].concat(f?[{f,cls:'bad'}]:[]);gC.selectAll('path').classed('ok',d=>d.c===c&&!d.out).classed('bad',d=>f&&d===f&&d.c!==c);zoomTo(target,true,f)}
   drawMarks();
   const fb=document.getElementById('qf');fb.className='fb '+(ok?'ok':'bad');
-  fb.innerHTML=ok?`Giusto! È ${esc(nameOf(c))}.`:(f?`No, hai toccato ${esc(f.n)}. È ${esc(nameOf(c))}, cerchiato in verde${f.d?', in rosso il paese toccato':''}.`:`È ${esc(nameOf(c))}, cerchiato in verde.`);
+  fb.innerHTML=(ok?`Giusto! È ${esc(nameOf(c))}.`:(f?`No, hai toccato ${esc(f.n)}. È ${esc(nameOf(c))}, cerchiato in verde${f.d?', in rosso il paese toccato':''}.`:`È ${esc(nameOf(c))}, cerchiato in verde.`))+capLine(c);
   const row=fb.nextElementSibling;row.innerHTML='<button class="btn" id="qa">Avanti</button>';
   document.getElementById('qa').onclick=()=>{Q.i++;askQ()};document.getElementById('qa').focus({preventScroll:true});
 }
