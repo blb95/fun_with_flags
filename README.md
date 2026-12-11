@@ -33,6 +33,8 @@ Mappa interattiva del mondo con le bandiere di 196 paesi: schede con capitale, o
 - **Bandiere gemelle**: le bandiere che tutti confondono (Ciad e Romania, Indonesia, Monaco e Polonia, Australia e Nuova Zelanda...), messe una accanto all'altra: si sceglie quella giusta e poi compare come distinguerle. 15 domande.
 - **Bandiere degli Stati USA** (in Gioca): le bandiere dei 50 Stati americani, aggiornate ai nuovi disegni di Minnesota, Utah e Mississippi. Si può scrivere il nome dello Stato (in italiano o in inglese, con gli errori di battitura che valgono e la lista "Da ripassare") oppure trovarlo sulla mappa, dove compaiono i confini degli Stati: si gioca con tutti e 50, e dopo ogni risposta compare la capitale. Bandiere da [nibsbin/us-state-flags-svg](https://github.com/nibsbin/us-state-flags-svg) (pubblico dominio, da Wikipedia), confini da [us-atlas](https://github.com/topojson/us-atlas).
 
+- **Italiano e inglese**: in alto a destra ci sono le bandierine 🇮🇹 e 🇬🇧 per cambiare lingua; la prima volta l'app sceglie quella del telefono o del browser. In inglese sono tradotti i comandi, i pannelli, i giochi, le schede (nomi dei paesi, capitali, numeri) e Globy risponde in inglese; nei giochi i nomi dei paesi valgono in entrambe le lingue. Le descrizioni più lunghe (curiosità, montagne, record) e le risposte rapide di Globy per ora restano in italiano.
+
 ## Installarla sul telefono
 
 Apri il sito: se il browser lo permette, in fondo al pannello *Esplora* c'è il pulsante **Installa l'app** (su Android e sui computer apre direttamente l'installazione, su iPhone mostra i passaggi); puoi anche chiederlo a Globy. Altrimenti usa:
