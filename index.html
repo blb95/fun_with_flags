@@ -206,6 +206,15 @@ dd small{color:var(--mute);display:block;font-size:13px}
 .gtime{display:inline-flex;align-items:center;gap:4px;font:600 13px Inter,sans-serif;color:#475467;background:#f2f4f7;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #game h2+.gtime{position:absolute;right:56px;top:22px}
 .gtdone{color:#475467;margin:6px 0}
+#bg.dot{position:relative}#bg.dot::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#ffd76a;box-shadow:0 0 0 2px #d62839}
+.dcard{border-color:#f0c94a;background:light-dark(#fffaf0,#221d10)}.dcard h3 .dok,.dcard h3 .dko{font:600 12px Inter,sans-serif;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}.dok{background:#e5f4e4;color:#1a7f37}.dko{background:#fbebeb;color:#c0392b}
+.dtries{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.dtries span{font-size:13.5px;padding:3px 10px;border-radius:999px;background:#fbebeb;color:#9b2c2c}.dtries span.ok{background:#e5f4e4;color:#1a7f37}
+.dhints{margin:6px 0 10px;padding-left:20px;font-size:14.5px}.dhints li{margin:3px 0}
+.dstats{display:flex;justify-content:center;gap:24px;margin:12px 0 4px;text-align:center}.dstats b{display:block;font:800 30px/1.1 Archivo,sans-serif}.dstats small{color:#667085}
+.twq{font-size:17px;text-align:center;margin:12px 0}.twins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:8px 0}
+.twf{border:2px solid transparent;background:light-dark(#f6f7f9,#1d232b);border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px Inter,sans-serif;color:inherit;min-height:44px}
+.twf img{width:100%;max-height:120px;object-fit:contain;box-shadow:0 1px 4px rgba(0,0,0,.25)}.twf:hover:not(:disabled){border-color:#98a2b3}.twf.ok{border-color:#1a7f37;background:#e5f4e4}.twf.bad{border-color:#c0392b;background:#fbebeb}.twf:disabled{cursor:default}
+.sfend{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}.sfend input{padding:8px 12px;border:1px solid #d0d5dd;border-radius:10px;font:inherit;width:min(260px,100%);text-align:center}
 #tpan h3{font:700 15px Archivo,sans-serif;margin:2px 30px 6px 0}
 .title{position:relative}.title .shr{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.title .shr:hover{background:rgba(0,0,0,.06)}.title h1,.title p{padding-right:34px}
 #tools h3{font:700 15px Archivo,sans-serif;margin:12px 0 6px}#tools h3:first-of-type{margin-top:2px}
@@ -879,7 +888,7 @@ if(!GS||!GS.rev)GS={zone:'all',run:null,rev:{}};
 if(GS.terr==null)GS.terr=false; // territori esclusi di base
 // ---------- cronometro dei giochi: conta solo mentre la domanda è sullo schermo ----------
 const fmtDur=ms=>{const s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
-const tObj=k=>k==='g'?GS.run:k==='us'?USQ.run:k==='q'?Q:k==='mq'?MQ:k==='usw'?USW:null;
+const tObj=k=>k==='tw'?TW:k==='g'?GS.run:k==='us'?USQ.run:k==='q'?Q:k==='mq'?MQ:k==='usw'?USW:null;
 const tChip=k=>{const o=tObj(k);return`<span class="gtime" title="Tempo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b data-timer="${k}">${fmtDur(o&&o.ms)}</b></span>`};
 const tDone=o=>`<p class="gtdone">Tempo: <b>${fmtDur(o&&o.ms)}</b>${o&&o.order?` · ${fmtDur((o.ms||0)/Math.max(1,o.order.length))} a bandiera`:o&&o.pool?` · ${fmtDur((o.ms||0)/Math.max(1,o.pool.length))} a domanda`:''}</p>`;
 let tLast=performance.now();
@@ -922,9 +931,9 @@ let gDone=false;
 function gRun(){
   const R_=GS.run,n=R_.order.length;gDone=false;
   const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2>${R_.i<n?tChip('g'):''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
-  <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutte'} · ${esc(zname(R_.zone))}${R_.terr?' con territori':''} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
+  <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':R_.mode==='sfida'?(R_.sf.from?'Sfida'+(R_.sf.from.n?' di '+esc(R_.sf.from.n):''):'Sfida'):'Tutte'} · ${esc(zname(R_.zone))}${R_.terr?' con territori':''} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
   if(R_.i>=n){const nr=revIn(R_.zone).length;
-    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}
+    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}${R_.sf?sfEndBlock(R_):''}
     <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const c=R_.order[R_.i],st=GS.rev[c];
   gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera da indovinare" style="aspect-ratio:${ratio(c)}"></div>
@@ -2090,6 +2099,135 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b
   if(u==='back'){closeTool();openGame();return}
   usLoad().then(()=>{if(u==='new')usStart('all');else if(u==='cont')usRun();else if(u==='rev')usStart('rev');else if(u==='show')usShow(b.dataset.a)})
     .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))});
+
+// ---------- giochi: bandiera del giorno, sfida un amico, bandiere gemelle ----------
+// numeri casuali ripetibili: stessa "semente", stessa sequenza (serve per la bandiera del giorno e per le sfide)
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function sshuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+async function shareText(text,url){try{if(navigator.share&&mobile()){await navigator.share({text,url});return}await navigator.clipboard.writeText(url?text+'\n'+url:text);toast('Copiato: incollalo dove vuoi')}catch(e){if(e&&e.name!=='AbortError')toast('Non sono riuscito a copiarlo')}}
+const appURL=()=>location.origin+location.pathname;
+
+// --- Bandiera del giorno ---
+const DAY0=Date.UTC(2026,11,11);
+const todayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayNum=k=>Math.round((Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-DAY0)/864e5);
+function dailyCode(k){const pool=gpool('all',false).sort(),n=dayNum(k),round=Math.floor(n/pool.length),i=((n%pool.length)+pool.length)%pool.length;return sshuffle(pool,9173+round)[i]}
+const DMAX=5;
+function dState(){const s=LS('fwf-giorno')||{res:{},streak:0,best:0};s.res=s.res||{};return s}
+function dHints(c){const i=I[c],nm=nameOf(c),cap=CAP[c],b=(i.b||[]).filter(x=>I[x]);
+  return[`Continente: <b>${esc(contName(c))}</b>`,`Inizia con <b>${esc(nm[0])}</b> e ha ${nm.replace(/[^A-Za-zÀ-ÿ]/g,'').length} lettere`,
+    cap?`La capitale è <b>${esc(cap[0])}</b>`:`Ha circa ${fmtN(Math.round(i.p/1e5)/10)} milioni di abitanti`,
+    b.length?`Confina con <b>${esc(nameOf(b[Math.floor(b.length/2)]))}</b>`:'È un paese senza confini di terra (isole)']}
+function dStreak(s){let n=0;const d=new Date();for(;;){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const r=s.res[k];if(r&&r.ok){n++;d.setDate(d.getDate()-1)}else if(!r&&n===0&&k===todayKey()){d.setDate(d.getDate()-1)}else break}return n}
+function dShareTxt(k,r){const sq=r.tries.map((_,j)=>j===r.tries.length-1&&r.ok?'🟩':'🟥').join('')+'⬜'.repeat(DMAX-r.tries.length);
+  return`Fun with Flags · Bandiera del giorno n. ${dayNum(k)+1}\n${sq} ${r.ok?r.tries.length+'/'+DMAX:'X/'+DMAX}${r.streak>1?` · serie di ${r.streak} giorni`:''}`}
+function dCountdown(){const d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d,h=Math.floor(t/36e5),m=Math.floor(t/6e4)%60;return`${h} h ${m} min`}
+function dailyRun(){const k=todayKey(),c=dailyCode(k),s=dState(),r=s.res[k]||{tries:[],ok:false,done:false};s.res[k]=r;
+  const hints=dHints(c),shown=Math.min(r.tries.length,hints.length);
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiera del giorno</h2><p class="meta">N. ${dayNum(k)+1} · la stessa per tutti, cambia a mezzanotte. Hai ${DMAX} tentativi: dopo ogni errore arriva un indizio.</p>`;
+  const tries=r.tries.length?`<div class="dtries">${r.tries.map((t,j)=>`<span class="${j===r.tries.length-1&&r.ok?'ok':'bad'}">${esc(t)}</span>`).join('')}</div>`:'';
+  const hl=shown?`<ul class="dhints">${hints.slice(0,shown).map(h=>`<li>${h}</li>`).join('')}</ul>`:'';
+  if(r.done){const st=dStreak(s);r.streak=st;s.best=Math.max(s.best||0,st);LS('fwf-giorno',s);
+    gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="" style="aspect-ratio:${ratio(c)}"></div>${tries}
+    <div class="gfb ${r.ok?'ok':'bad'}">${r.ok?`Bravo! Era <strong>${esc(nameOf(c))}</strong>, al ${r.tries.length}° tentativo.`:`Era <strong>${esc(nameOf(c))}</strong>.`}${capLine(c)}</div>
+    <div class="dstats"><div><b>${st}</b><small>serie di giorni</small></div><div><b>${s.best||st}</b><small>serie migliore</small></div><div><b>${Object.values(s.res).filter(x=>x.ok).length}</b><small>indovinate</small></div></div>
+    <p class="meta" style="text-align:center">Prossima bandiera tra ${dCountdown()}</p>
+    <div class="row" style="justify-content:center"><button class="btn" data-d="share">Condividi il risultato</button><button class="btn ghost" data-g="map" data-c="${esc(c)}">Vedi sulla mappa</button></div>`;return}
+  LS('fwf-giorno',s);
+  gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera del giorno" style="aspect-ratio:${ratio(c)}"></div>${tries}${hl}
+  <form class="gform" id="df" autocomplete="off"><input id="da" placeholder="Di che paese è? (${DMAX-r.tries.length} tentativi)" aria-label="Nome del paese" autocapitalize="off" spellcheck="false"><button class="btn">Prova</button><button type="button" class="btn ghost" id="dskip">Mi arrendo</button></form><div class="gfb" id="dfb" aria-live="polite"></div>`;
+  const inp=document.getElementById('da');if(!mobile())inp.focus();
+  document.getElementById('df').onsubmit=e=>{e.preventDefault();const j=judge(inp.value,c),fb=document.getElementById('dfb');if(j.r==='empty')return;if(j.r==='ambig'){fb.className='gfb warn';fb.textContent=j.msg;return}
+    r.tries.push(j.r==='ok'?nameOf(c):(j.guess?nameOf(j.guess):inp.value.trim()));if(j.r==='ok'){r.ok=true;r.done=true}else if(r.tries.length>=DMAX)r.done=true;LS('fwf-giorno',s);dailyRun();syncDailyDot()};
+  document.getElementById('dskip').onclick=()=>{r.done=true;if(!r.tries.length)r.tries.push('—');LS('fwf-giorno',s);dailyRun();syncDailyDot()}}
+function syncDailyDot(){const s=dState(),r=s.res[todayKey()];document.getElementById('bg').classList.toggle('dot',!(r&&r.done))}
+
+// --- Sfida un amico ---
+const SFN=20;
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function sfStart(seed,z,from){const order=sshuffle(gpool(z,false).sort(),seed).slice(0,SFN);GS.run={mode:'sfida',zone:z,terr:false,order,i:0,ok:0,bad:0,ms:0,sf:{seed,from:from||null}};gsave();gRun()}
+function sfLink(R_){const nm=(LS('fwf-nome')||'').slice(0,30);return appURL()+'#sfida='+b64e({s:R_.sf.seed,z:R_.zone,ok:R_.ok,ms:Math.round(R_.ms||0),n:nm})}
+function sfIntro(d){const z=ZONES.find(x=>x[0]===d.z)?d.z:'all';openGame();
+  gb.innerHTML=`<button class="gback" data-g="menu">‹ Giochi</button><h2>${d.n?esc(d.n)+' ti sfida!':'Hai ricevuto una sfida!'}</h2>
+  <p>${SFN} bandiere${z!=='all'?' di '+esc(zname(z)):' da tutto il mondo'}, le stesse e nello stesso ordine. Da battere: <b>${d.ok}/${SFN}</b> in <b>${fmtDur(d.ms)}</b>.</p>
+  <p class="meta">Vince chi ne indovina di più; a parità di punti, chi ci mette meno.</p><div class="row"><button class="btn" data-s="accept">Accetta la sfida</button><button class="btn ghost" data-g="menu">Più tardi</button></div>`;
+  gb.querySelector('[data-s=accept]').onclick=()=>sfStart(d.s,z,{n:d.n||'',ok:d.ok,ms:d.ms})}
+function sfVerdict(R_){const f=R_.sf.from;if(!f)return'';const me=R_.ok,them=f.ok,win=me>them||(me===them&&(R_.ms||0)<f.ms),tie=me===them&&Math.abs((R_.ms||0)-f.ms)<1000;
+  return`<div class="gfb ${tie?'warn':win?'ok':'bad'}" style="text-align:center">${tie?'Pareggio perfetto!':win?`Hai vinto la sfida${f.n?' contro '+esc(f.n):''}!`:`Ha vinto ${f.n?esc(f.n):'chi ti ha sfidato'}`}<br><small>Tu ${me}/${SFN} in ${fmtDur(R_.ms)} · ${f.n?esc(f.n):'Sfidante'} ${them}/${SFN} in ${fmtDur(f.ms)}</small></div>`}
+function sfEndBlock(R_){const nm=LS('fwf-nome')||'';
+  return`${sfVerdict(R_)}<div class="sfend"><label class="meta" for="sfn">Il tuo nome, per chi riceve la sfida</label><input id="sfn" value="${esc(nm)}" maxlength="30" placeholder="Per esempio Ben">
+  <div class="row" style="justify-content:center"><button class="btn" data-s="send">${R_.sf.from?'Rilancia la sfida':'Sfida un amico'}</button><button class="btn ghost" data-s="card">Immagine del risultato</button></div></div>`}
+// cartolina del risultato da condividere
+async function resultCard(title,big,sub){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfe0ec');g.addColorStop(1,'#a9cfe8');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(80,170,W-160,H-340,48);x.fill();
+  x.fillStyle='#14171c';x.textAlign='center';x.font='800 64px Archivo, system-ui, sans-serif';x.fillText('Fun with Flags',W/2,120);
+  x.font='600 44px Inter, system-ui, sans-serif';x.fillStyle='#475467';x.fillText(title,W/2,290);
+  x.font='800 230px Archivo, system-ui, sans-serif';x.fillStyle='#d62839';x.fillText(big,W/2,560);
+  x.font='600 48px Inter, system-ui, sans-serif';x.fillStyle='#14171c';sub.split('\n').forEach((l,i)=>x.fillText(l,W/2,680+i*64));
+  x.font='500 34px Inter, system-ui, sans-serif';x.fillStyle='#14171c';x.fillText(appURL().replace(/^https?:\/\//,''),W/2,H-90);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),file=new File([blob],'fun-with-flags.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Fun with Flags'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fun-with-flags.png';a.click();toast('Immagine scaricata')}
+
+// --- Bandiere gemelle ---
+const TWINS=[
+ [['td','ro'],'Quasi identiche: il blu del Ciad è più scuro, tendente all\'indaco; quello della Romania è più chiaro.'],
+ [['id','mc','pl'],'Indonesia e Monaco hanno il rosso sopra e il bianco sotto: cambia solo la forma, più allungata quella dell\'Indonesia. La Polonia è al contrario: bianco sopra e rosso sotto.'],
+ [['ie','ci'],'Stessi colori in ordine inverso: l\'Irlanda ha il verde vicino all\'asta, la Costa d\'Avorio l\'arancione.'],
+ [['au','nz'],'Tutte e due blu con la Union Jack e la Croce del Sud: l\'Australia ha stelle bianche (più la grande stella sotto la Union Jack), la Nuova Zelanda quattro stelle rosse bordate di bianco.'],
+ [['sn','ml','gn'],'Verde, giallo e rosso: il Senegal ha una stella verde al centro, il Mali no. La Guinea ha i colori al contrario: rosso, giallo, verde.'],
+ [['co','ec','ve'],'Giallo, blu e rosso: la Colombia ha il giallo largo metà bandiera, l\'Ecuador ha in più lo stemma al centro, il Venezuela ha bande uguali e un arco di otto stelle.'],
+ [['nl','lu'],'Rosso, bianco e blu: il Lussemburgo ha un azzurro più chiaro ed è più allungato.'],
+ [['ru','sk','si'],'Bianco, blu e rosso: la Russia è senza stemma; la Slovacchia ha lo stemma con la doppia croce bianca su tre monti; la Slovenia lo stemma con il monte Tricorno e tre stelle, in alto vicino all\'asta.'],
+ [['qa','bh'],'Bianco con un bordo seghettato: il Bahrein è rosso con cinque punte, il Qatar è color vinaccia con nove punte ed è più allungato.'],
+ [['at','lv'],'Rosso, bianco, rosso: l\'Austria ha un rosso acceso e bande uguali; la Lettonia un rosso scuro, quasi bordeaux, e la banda bianca più stretta.'],
+ [['tr','tn'],'Mezzaluna e stella bianche sul rosso: la Tunisia le ha dentro un disco bianco al centro, la Turchia no e le sposta verso l\'asta.'],
+ [['us','my','lr'],'Strisce rosse e bianche: gli Stati Uniti hanno 13 strisce e 50 stelle; la Malesia 14 strisce con mezzaluna e sole gialli; la Liberia 11 strisce e una sola stella.'],
+ [['ar','uy'],'Celeste e bianco con il sole: l\'Argentina ha tre bande con il sole al centro, l\'Uruguay nove strisce con il sole nel riquadro in alto.'],
+ [['no','is'],'Croce nordica bordata di bianco: la Norvegia è rossa con la croce blu, l\'Islanda è blu con la croce rossa.'],
+ [['jo','ps'],'Nero, bianco e verde con il triangolo rosso: la Giordania ha una stella bianca nel triangolo, la Palestina no.'],
+ [['be','de'],'Nero, giallo e rosso: il Belgio ha le bande verticali, la Germania orizzontali.'],
+ [['it','mx'],'Verde, bianco e rosso: il Messico ha al centro lo stemma con l\'aquila e un verde più scuro.'],
+ [['in','ne'],'Arancione, bianco e verde: l\'India ha la ruota blu al centro, il Niger un disco arancione ed è quasi quadrata.'],
+ [['fr','nl'],'Blu, bianco e rosso: la Francia ha le bande verticali, i Paesi Bassi orizzontali (rosso, bianco e blu dall\'alto).'],
+ [['hn','ni','sv'],'Blu, bianco e blu: l\'Honduras ha cinque stelle blu al centro; il Nicaragua e El Salvador hanno uno stemma con un triangolo, ma quello del Nicaragua contiene un arcobaleno.'],
+ [['eg','iq','ye'],'Rosso, bianco e nero: lo Yemen è senza simboli, l\'Egitto ha l\'aquila dorata al centro, l\'Iraq una scritta verde.'],
+ [['cd','cg'],'I due Congo: la Repubblica Democratica del Congo è azzurra con una stella gialla e una diagonale rossa; la Repubblica del Congo ha una diagonale gialla tra verde e rosso.'],
+];
+const TWN=15;let TW=null;
+function twStart(){const rounds=[];const groups=shuffle(TWINS.filter(([g])=>g.every(c=>I[c])));while(rounds.length<TWN){for(const g of groups){if(rounds.length>=TWN)break;rounds.push({g,t:g[0][Math.random()*g[0].length|0],opts:shuffle(g[0].slice())})}}
+  TW={rounds:shuffle(rounds),i:0,ok:0,ms:0,locked:false};twRun()}
+function twRun(){const n=TW.rounds.length;
+  const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere gemelle</h2>${TW.i<n?tChip('tw'):''}<div class="gbar"><i style="width:${TW.i/n*100}%"></i></div><div class="gstat"><span>${Math.min(TW.i+1,n)} di ${n}</span><span>giuste ${TW.ok}</span></div>`;
+  if(TW.i>=n){gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${TW.ok}/${n}</div><p>${TW.ok===n?'Occhio di falco!':TW.ok>=n*.7?'Ottimo occhio!':'Sono davvero simili: riprova e le distinguerai.'}</p>${tDone({ms:TW.ms,order:TW.rounds})}
+    <div class="row" style="justify-content:center"><button class="btn" data-t="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
+  const R_=TW.rounds[TW.i];TW.locked=false;
+  gb.innerHTML=head+`<p class="twq">Quale è la bandiera di <b>${esc(nameOf(R_.t))}</b>?</p><div class="twins">${R_.opts.map(c=>`<button class="twf" data-t="pick" data-c="${c}"><img src="${FL(c)}" alt="" style="aspect-ratio:${ratio(c)}"><span></span></button>`).join('')}</div><div class="gfb" id="twfb" aria-live="polite"></div><div class="row" id="twnext"></div>`}
+function twPick(c){if(TW.locked)return;TW.locked=true;const R_=TW.rounds[TW.i],ok=c===R_.t;if(ok)TW.ok++;
+  gb.querySelectorAll('.twf').forEach(b=>{const bc=b.dataset.c;b.classList.toggle('ok',bc===R_.t);b.classList.toggle('bad',bc===c&&!ok);b.querySelector('span').textContent=nameOf(bc);b.disabled=true});
+  const fb=document.getElementById('twfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=(ok?'Giusto! ':'No! ')+esc(R_.g[1]);
+  document.getElementById('twnext').innerHTML='<button class="btn" data-t="next">Avanti</button>';gb.querySelector('[data-t=next]').focus({preventScroll:true});
+  const g=gb.querySelector('.gstat span:last-child');if(g)g.textContent=`giuste ${TW.ok}`}
+gb.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){const a=t.dataset.t;if(a==='new')twStart();else if(a==='pick')twPick(t.dataset.c);else if(a==='next'){TW.i++;twRun()}return}
+  const d=e.target.closest('[data-d]');if(d&&d.dataset.d==='share'){const k=todayKey(),s=dState(),r=s.res[k];if(r)shareText(dShareTxt(k,r),appURL());return}
+  const s=e.target.closest('[data-s]');if(s&&GS.run&&GS.run.sf){const R_=GS.run,inp=document.getElementById('sfn');if(inp)LS('fwf-nome',inp.value.trim());
+    if(s.dataset.s==='send')shareText(`Ti sfido a Fun with Flags: ${R_.ok}/${SFN} bandiere in ${fmtDur(R_.ms)}. Riesci a battermi?`,sfLink(R_));
+    else if(s.dataset.s==='card')resultCard('Sfida: 20 bandiere',`${R_.ok}/${SFN}`,`in ${fmtDur(R_.ms)}\nRiesci a battermi?`)}});
+
+// --- nel menu dei giochi ---
+const _gm2=gMenu;gMenu=function(){_gm2();const k=todayKey(),s=dState(),r=s.res[k],st=dStreak(s);
+  gb.querySelector('h2').insertAdjacentHTML('afterend',`<div class="gcard dcard"><h3>Bandiera del giorno ${r&&r.done?(r.ok?'<span class="dok">fatta</span>':'<span class="dko">fatta</span>'):''}</h3><p>Una bandiera al giorno, uguale per tutti: 5 tentativi con gli indizi.${st?` Serie di <b>${st}</b> ${st===1?'giorno':'giorni'}.`:''}</p>
+  <div class="row" style="margin-top:0"><button class="btn" data-dd="go">${r&&r.done?'Vedi il risultato':'Gioca'}</button></div></div>`);
+  const ind=gb.querySelector('#bq')?gb.querySelector('#bq').closest('.gcard'):null;
+  const html=`<div class="gcard"><h3>Sfida un amico</h3><p>${SFN} bandiere a caso${GS.zone!=='all'?' di '+esc(zname(GS.zone)):''}: giochi tu, poi mandi il link e il tuo amico prova a battere punteggio e tempo con le stesse bandiere.</p><div class="row" style="margin-top:0"><button class="btn" data-dd="sfida">Inizia la sfida</button></div></div>
+  <div class="gcard"><h3>Bandiere gemelle</h3><p>Le bandiere che tutti confondono, una accanto all'altra: scegli quella giusta e scopri come distinguerle. ${TWN} domande.</p><div class="row" style="margin-top:0"><button class="btn" data-t="new">Gioca</button></div></div>`;
+  if(ind)ind.insertAdjacentHTML('beforebegin',html);else gb.insertAdjacentHTML('beforeend',html)};
+gb.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;if(b.dataset.dd==='go')dailyRun();else if(b.dataset.dd==='sfida')sfStart(Math.random()*2**31|0,GS.zone,null)});
+
+const _ah2=applyHash;applyHash=async function(){syncDailyDot();const m=location.hash.match(/sfida=([\w-]+)/);if(m){let d=null;try{d=b64d(m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search);await _ah2();if(d&&d.s!=null)sfIntro(d);return}return _ah2()};
 
 // ---------- strumenti e azioni di Globy ----------
 const tpan=document.getElementById('tpan');
