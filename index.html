@@ -417,7 +417,7 @@ const exists=(c,y)=>{const i=I[c];if(!i||!i.iv)return true;return i.iv.some(([a,
 let TMY=null,theme='',filt=new Set(),night=false,cmpA=null,ghost=null,line=null,origin='it',lastCard=null;
 try{origin=localStorage.getItem('mb-origin')||'it'}catch(e){}
 const openSec=new Set(['num']);
-const root=svg.append('g'),gC=root.append('g'),gN=root.append('path').attr('class','night'),gF=svg.append('g').attr('class','fl'),gCo=svg.append('g').attr('class','co'),top=svg.append('g'),gLine=top.append('path').attr('class','gc'),gGhost=top.append('path').attr('class','ghost'),gM=svg.append('g').attr('class','mk');
+const root=svg.append('g'),gC=root.append('g'),gN=root.append('path').attr('class','night'),gCoL=svg.append('g').attr('class','co col'),gF=svg.append('g').attr('class','fl'),gCo=svg.append('g').attr('class','co'),top=svg.append('g'),gLine=top.append('path').attr('class','gc'),gGhost=top.append('path').attr('class','ghost'),gM=svg.append('g').attr('class','mk');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const zoom=d3.zoom().on('zoom',e=>{cur=e.transform;root.attr('transform',cur);top.attr('transform',cur);update()}).on('end',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(layout,60)});
 const size=()=>{const r=svg.node().getBoundingClientRect();return[r.width,r.height]};
@@ -505,14 +505,14 @@ function update(){
     for(const el of this.children){el.setAttribute('x',x-w/2);el.setAttribute('y',y-h/2);el.setAttribute('width',w);el.setAttribute('height',h)}
   });
   gCo.selectAll('g.n').each(function(n){const[ax,ay]=cur.apply([n.f.x,n.f.y]);const hide=!Q&&inlineOk(n.f);
-    const g=d3.select(this);g.attr('display',hide?'none':null);if(hide)return;
+    const g=d3.select(this);g.attr('display',hide?'none':null);if(n.ln){n.ln.attr('display',hide?'none':null);n.an.attr('display',hide?'none':null)}if(hide)return;
     n.x=ax+n.dx;n.y=ay+n.dy;n.ax=ax;n.ay=ay;place(g,n)});
   drawMarks();
 }
 function place(g,n){
   if(n.dot){g.selectAll('circle').attr('cx',n.ax).attr('cy',n.ay);return}
-  g.select('line').attr('x1',n.ax).attr('y1',n.ay).attr('x2',n.x).attr('y2',n.y);
-  g.select('circle.a').attr('cx',n.ax).attr('cy',n.ay);
+  // le linee stanno in un livello sotto le bandiere disegnate nei paesi, così non le attraversano
+  if(n.ln){n.ln.attr('x1',n.ax).attr('y1',n.ay).attr('x2',n.x).attr('y2',n.y);n.an.attr('cx',n.ax).attr('cy',n.ay)}
   g.select('rect').attr('x',n.x-n.w/2-1.5).attr('y',n.y-n.h/2-1.5).attr('width',n.w+3).attr('height',n.h+3);
   g.select('image').attr('x',n.x-n.w/2).attr('y',n.y-n.h/2).attr('width',n.w).attr('height',n.h);
 }
@@ -521,7 +521,7 @@ function layout(){
   const[cw,ch]=size(),pad=60;
   const zk=cur.k/base.k,w0=Math.round(Math.max(20,Math.min(34,20+5*Math.log2(zk))));
   const inView=([x,y])=>x>-pad&&x<cw+pad&&y>-pad&&y<ch+pad;
-  gCo.selectAll('g.n').remove();
+  gCo.selectAll('g.n').remove();gCoL.selectAll('*').remove();
   if(Q){
     // nel quiz niente bandiere: i paesi minuscoli diventano punti da toccare
     const dots=[];
@@ -556,7 +556,7 @@ function layout(){
   prev=new Map();
   for(const n of small){const m=Math.max(n.w,n.h)/2+4;n.x=Math.max(m,Math.min(cw-m,n.x));n.y=Math.max(m,Math.min(ch-m,n.y));n.dx=n.x-n.ax;n.dy=n.y-n.ay;prev.set(n.f.c,{dx:n.dx,dy:n.dy})}
   const en=gCo.selectAll('g.n').data(small).enter().append('g').attr('class','n');
-  en.append('line');en.append('circle').attr('class','a').attr('r',2.6);en.append('rect').attr('rx',2);
+  en.each(n=>{n.ln=gCoL.append('line');n.an=gCoL.append('circle').attr('class','a').attr('r',2.6)});en.append('rect').attr('rx',2);
   en.append('image').attr('preserveAspectRatio','none').attr('href',n=>FL(n.f.c));
   en.on('pointermove',(e,n)=>showTip(e,n.f)).on('pointerleave',hideTip).on('click',(e,n)=>{e.stopPropagation();hideTip();pick(n.f)});
   en.each(function(n){place(d3.select(this),n)});
@@ -2089,12 +2089,12 @@ let usG=null;const usPath=()=>d3.geoPath(PR);
 function usBox(as){let b=[1e9,1e9,-1e9,-1e9];const p=usPath();for(const a of as){const[[x0,y0],[x1,y1]]=p.bounds(US.f[a]);b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)]}return b}
 function usLayer(){if(usG)return usG;if(globeOn){globeBack=true;setGlobe(false,true)}if(phys)setPhys(false);if(theme)setTheme('');
   document.body.classList.add('usq');const p=usPath(),fs=US.s.map(s=>US.f[s.a]).sort((x,y)=>d3.geoArea(y)-d3.geoArea(x));
-  gF.style('display','none');gCo.style('display','none');
+  gF.style('display','none');gCo.style('display','none');gCoL.style('display','none');
   usG=top.append('g').attr('class','usl');usG.selectAll('path.uss').data(fs).join('path').attr('class','uss').attr('d',p).on('click',(e,f)=>{e.stopPropagation();usPick(f.properties.a)});
   // gli Stati piccoli hanno un bordo invisibile più largo, così si toccano anche col dito
   usG.selectAll('path.ush').data(fs.filter(f=>d3.geoArea(f)<7e-4)).join('path').attr('class','ush').attr('d',p).on('click',(e,f)=>{e.stopPropagation();usPick(f.properties.a)});
   return usG}
-function usClear(){if(usG){usG.remove();usG=null}gF.style('display',null);gCo.style('display',null);document.body.classList.remove('usq')}
+function usClear(){if(usG){usG.remove();usG=null}gF.style('display',null);gCo.style('display',null);gCoL.style('display',null);document.body.classList.remove('usq')}
 function usShow(a){closeGame();usLoad().then(()=>{usLayer();usG.selectAll('path.uss').classed('ok',f=>f.properties.a===a).classed('dim',f=>f.properties.a!==a);
   const b=usBox([a]),pad=Math.max(b[2]-b[0],b[3]-b[1])*.8;USW={show:true};
   document.getElementById('tpu').innerHTML=`<h3>${esc(US.by[a].n)}</h3><div class="usflag"><img src="${usFL(a)}" alt="" style="aspect-ratio:${US.by[a].r}"></div><p class="meta">Capitale: ${esc(US.by[a].cap)}</p><div class="row"><button class="btn ghost" data-u="back">Torna al gioco</button></div>`;openTool('us');setTimeout(()=>zoomToBox([b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad]),60)})}
