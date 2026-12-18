@@ -937,15 +937,15 @@ function gMenu(){
   <div class="chips">${MQSETS.map(([k,t])=>`<button class="chip${k===mqSet?' on':''}" data-g="mqs" data-s="${k}">${t}</button>`).join('')}</div>
   <div class="row" style="margin-top:0"><button class="btn" data-g="mq">Gioca sulla mappa fisica</button></div></div>`;
 }
-function gStart(mode){const z=GS.zone,codes=mode==='rev'?revIn(z):gpool(z);GS.run={mode,zone:z,terr:GS.terr,cap:!!GS.cap,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
+function gStart(mode,only){const z=GS.zone,codes=only||(mode==='rev'?revIn(z):gpool(z));GS.run={mode,zone:z,terr:GS.terr,cap:!!GS.cap,order:shuffle(codes.slice()),i:0,ok:0,bad:0};gsave();gRun()}
 let gDone=false;
 function gRun(){
   const R_=GS.run,n=R_.order.length;gDone=false;
   const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Indovina la bandiera</h2>${R_.i<n?tChip('g'):''}${R_.cap?'<p class="meta" style="margin:-4px 0 6px">Con la capitale: valgono solo le risposte con paese e capitale giusti.</p>':''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':R_.mode==='sfida'?(R_.sf.from?'Sfida'+(R_.sf.from.n?' di '+esc(R_.sf.from.n):''):'Sfida'):'Tutte'} · ${esc(zname(R_.zone))}${R_.terr?' con territori':''} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
-  if(R_.i>=n){const nr=revIn(R_.zone).length;
-    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}${R_.sf?sfEndBlock(R_):''}
-    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
+  if(R_.i>=n){const nr=(R_.miss||[]).length;// si ripassano solo le sbagliate di questo giro; la lista completa resta in «Da ripassare» nel menu
+    gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`In questo giro ne hai sbagliate ${nr}.`:'Nessun errore, ottimo!'}</p>${tDone(R_)}${R_.sf?sfEndBlock(R_):''}
+    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-g="revrun">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-g="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const c=R_.order[R_.i],st=GS.rev[c],cn=R_.cap?capNames(c):[];
   gb.innerHTML=head+`<div class="gflag"><img src="${FL(esc(c))}" alt="Bandiera da indovinare" style="aspect-ratio:${ratio(c)}"></div>
   <form class="gform${cn.length?' gform2':''}" id="gf" autocomplete="off"><input id="ga" name="qga-${Date.now()}" autocomplete="off" autocorrect="off" data-1p-ignore data-lpignore="true" placeholder="Di che paese è?" aria-label="Nome del paese" autocapitalize="none" spellcheck="false">${cn.length?'<input id="gc" name="qgc-'+Date.now()+'" autocomplete="off" autocorrect="off" data-1p-ignore data-lpignore="true" placeholder="E la capitale?" aria-label="Capitale" autocapitalize="none" spellcheck="false">':''}<button class="btn" id="gok">Conferma</button><button type="button" class="btn ghost" id="gskip">Non la so</button></form>
@@ -964,7 +964,7 @@ function gRun(){
 function gEnd(ok,msg,noCap){
   const R_=GS.run,c=R_.order[R_.i];gDone=true;
   if(ok){R_.ok++;if(R_.mode==='rev'&&GS.rev[c]){GS.rev[c].s++;if(GS.rev[c].s>=2){delete GS.rev[c];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
-  else{R_.bad++;GS.rev[c]={s:0,m:((GS.rev[c]&&GS.rev[c].m)||0)+1}}
+  else{R_.bad++;GS.rev[c]={s:0,m:((GS.rev[c]&&GS.rev[c].m)||0)+1};(R_.miss=R_.miss||[]).includes(c)||R_.miss.push(c)}
   gsave();const fb=document.getElementById('gfb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+(noCap?'':capLine(c));
   document.getElementById('ga').disabled=true;{const ci=document.getElementById('gc');if(ci)ci.disabled=true}document.getElementById('gskip').remove();
   const b=document.getElementById('gok');b.textContent='Avanti';b.focus({preventScroll:true});
@@ -977,7 +977,7 @@ function gList(){const z=GS.zone,l=revIn(z).sort((a,b)=>nameOf(a).localeCompare(
   <div class="row"><button class="btn" data-g="rev">Ripassale ora</button></div>`}
 gb.addEventListener('change',e=>{if(e.target.id==='gz'){GS.zone=e.target.value;gsave();gMenu()}if(e.target.id==='gt'){GS.terr=e.target.checked;gsave();gMenu()}if(e.target.id==='gcap'){GS.cap=e.target.checked;gsave();gMenu()}});
 gb.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
-  if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='list')gList();
+  if(a==='menu')gMenu();else if(a==='new')gStart('all');else if(a==='cont')gRun();else if(a==='rev')gStart('rev');else if(a==='revrun'){const l=(GS.run&&GS.run.miss||[]).slice();if(l.length)gStart('rev',l)}else if(a==='list')gList();
   else if(a==='map'){closeGame();goTo(b.dataset.c)}
   else if(a==='mqs'){mqSet=b.dataset.s;try{localStorage.setItem('fwf-mq',mqSet)}catch(e){}gMenu()}
   else if(a==='mq')startMQ(mqSet);
@@ -2058,12 +2058,12 @@ function usCard(){const nr=usRevN(),run=USQ.run&&USQ.run.i<USQ.run.order.length?
 const _gmU=gMenu;gMenu=function(){_gmU();const w=gb.querySelector('#bq');const c=w?w.closest('.gcard'):null;if(c)c.insertAdjacentHTML('afterend',usCard());else gb.insertAdjacentHTML('beforeend',usCard())};
 // --- indovina: scrivi il nome dello Stato ---
 let usDone=false;
-function usStart(mode){const order=mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a);USQ.run={mode,cap:!!GS.cap,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
+function usStart(mode,only){const order=only||(mode==='rev'?Object.keys(USQ.rev):US.s.map(s=>s.a));USQ.run={mode,cap:!!GS.cap,order:shuffle(order.slice()),i:0,ok:0,bad:0};usSave();usRun()}
 function usRun(){const R_=USQ.run,n=R_.order.length;usDone=false;
   const head=`<button class="gback" data-g="menu">‹ Giochi</button><h2>Bandiere degli Stati USA</h2>${R_.i<n?tChip('us'):''}${R_.cap?'<p class="meta" style="margin:-4px 0 6px">Con la capitale: valgono solo le risposte con Stato e capitale giusti.</p>':''}<div class="gbar"><i style="width:${n?R_.i/n*100:0}%"></i></div>
   <div class="gstat"><span>${R_.mode==='rev'?'Da ripassare':'Tutti e 50'} · ${Math.min(R_.i+1,n)} di ${n}</span><span>giuste ${R_.ok} · sbagliate ${R_.bad}</span></div>`;
-  if(R_.i>=n){const nr=usRevN();gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>Giro finito. ${nr?`Hai ${nr} bandiere da ripassare.`:'Niente da ripassare, ottimo!'}</p>${tDone(R_)}
-    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-u="rev">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-u="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
+  if(R_.i>=n){const nr=(R_.miss||[]).length;gb.innerHTML=head+`<div style="text-align:center;padding:18px 0"><div style="font:800 52px/1 Archivo,sans-serif">${R_.ok}/${n}</div><p>${R_.mode==='rev'?'Giro di ripasso finito.':'Giro finito.'} ${nr?`In questo giro ne hai sbagliate ${nr}.`:'Nessun errore, ottimo!'}</p>${tDone(R_)}
+    <div class="row" style="justify-content:center">${nr?'<button class="btn" data-u="revrun">Ripassa le sbagliate</button>':''}<button class="btn ghost" data-u="new">Nuovo giro</button><button class="btn ghost" data-g="menu">Giochi</button></div></div>`;return}
   const a=R_.order[R_.i],s=US.by[a],st=USQ.rev[a];
   gb.innerHTML=head+`<div class="gflag"><img src="${usFL(a)}" alt="Bandiera da indovinare" style="aspect-ratio:${s.r}"></div>
   <form class="gform${R_.cap?' gform2':''}" id="uf" autocomplete="off"><input id="ua" name="qua-${Date.now()}" autocomplete="off" autocorrect="off" data-1p-ignore data-lpignore="true" placeholder="Di che Stato è?" aria-label="Nome dello Stato" autocapitalize="none" spellcheck="false">${R_.cap?'<input id="uc" name="quc-'+Date.now()+'" autocomplete="off" autocorrect="off" data-1p-ignore data-lpignore="true" placeholder="E la capitale?" aria-label="Capitale" autocapitalize="none" spellcheck="false">':''}<button class="btn" id="uok">Conferma</button><button type="button" class="btn ghost" id="uskip">Non la so</button></form>
@@ -2079,7 +2079,7 @@ function usRun(){const R_=USQ.run,n=R_.order.length;usDone=false;
   document.getElementById('uskip').onclick=()=>usEnd(false,`È <strong>${esc(s.n)}</strong>`)}
 function usEnd(ok,msg,noCap){const R_=USQ.run,a=R_.order[R_.i],s=US.by[a];usDone=true;
   if(ok){R_.ok++;if(R_.mode==='rev'&&USQ.rev[a]){USQ.rev[a].s++;if(USQ.rev[a].s>=2){delete USQ.rev[a];msg+=' <small>Imparata, tolta dalla lista.</small>'}}}
-  else{R_.bad++;USQ.rev[a]={s:0,m:((USQ.rev[a]&&USQ.rev[a].m)||0)+1}}
+  else{R_.bad++;USQ.rev[a]={s:0,m:((USQ.rev[a]&&USQ.rev[a].m)||0)+1};(R_.miss=R_.miss||[]).includes(a)||R_.miss.push(a)}
   usSave();const fb=document.getElementById('ufb');fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=msg+(noCap?'':`<br><small>Capitale: ${esc(s.cap)}</small>`);
   document.getElementById('ua').disabled=true;{const ci=document.getElementById('uc');if(ci)ci.disabled=true}document.getElementById('uskip').remove();const b=document.getElementById('uok');b.textContent='Avanti';b.focus({preventScroll:true});
   b.insertAdjacentHTML('afterend',`<button type="button" class="btn ghost" data-u="show" data-a="${a}">Vedi sulla mappa</button>`);
@@ -2118,7 +2118,7 @@ const _ctU=closeTool;closeTool=function(){_ctU();if(USW||usG)usStop()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;
   if(u==='where'){usWhere();return}if(u==='stop'){closeTool();return}if(u==='skip'){usPick(null);return}
   if(u==='back'){closeTool();openGame();return}
-  usLoad().then(()=>{if(u==='new')usStart('all');else if(u==='cont')usRun();else if(u==='rev')usStart('rev');else if(u==='show')usShow(b.dataset.a)})
+  usLoad().then(()=>{if(u==='new')usStart('all');else if(u==='cont')usRun();else if(u==='rev')usStart('rev');else if(u==='revrun'){const l=(USQ.run&&USQ.run.miss||[]).slice();if(l.length)usStart('rev',l)}else if(u==='show')usShow(b.dataset.a)})
     .catch(()=>toast('Non riesco a caricare gli Stati USA: serve la connessione la prima volta'))});
 
 // ---------- lingua: italiano / inglese ----------
@@ -2173,7 +2173,7 @@ const TR={
 'Bandiere degli Stati USA':'US state flags','Le bandiere dei 50 Stati americani: scrivi di che Stato è, oppure trovalo sulla mappa.':'The flags of the 50 US states: type which state it is, or find it on the map.','Trova sulla mappa':'Find on the map','Trova lo Stato':'Find the state','Tutti e 50':'All 50',
 'Di che paese è?':'Which country is it?','Di che Stato è?':'Which state is it?','Nome del paese':'Country name','Nome dello Stato':'State name','Conferma':'Confirm','Avanti':'Next','Non la so':'I don\'t know','Non lo so':'I don\'t know','Mostra la risposta':'Show the answer','Esci':'Exit','Esci dal quiz':'Exit the quiz','Fine':'End',
 'Da ripassare':'To review','Ripassa le sbagliate':'Review the missed ones','Ripeti le sbagliate':'Retry the missed ones','Ripassale ora':'Review them now','Nuovo giro':'New round','Altro giro':'Another round','Vedi la lista':'See the list','Torna al gioco':'Back to the game',
-'Giro finito.':'Round over.','Giro finito':'Round over','Giro di ripasso finito.':'Review round over.','Niente da ripassare, ottimo!':'Nothing to review, great!','Imparata, tolta dalla lista.':'Learned, removed from the list.','Molto bene!':'Very good!','Tempo:':'Time:','Tempo':'Time',
+'Giro finito.':'Round over.','Giro finito':'Round over','Giro di ripasso finito.':'Review round over.','Niente da ripassare, ottimo!':'Nothing to review, great!','Nessun errore, ottimo!':'No mistakes, great!','Imparata, tolta dalla lista.':'Learned, removed from the list.','Molto bene!':'Very good!','Tempo:':'Time:','Tempo':'Time',
 'Corea del Nord o Corea del Sud?':'North Korea or South Korea?','Quale Congo? Repubblica del Congo (Brazzaville) o Repubblica Democratica del Congo (Kinshasa)?':'Which Congo? Republic of the Congo (Brazzaville) or DR Congo (Kinshasa)?',
 'Tocca il paese sulla mappa. Per i paesi minuscoli c\'è un punto.':'Tap the country on the map. Tiny countries have a dot.','Le montagne sono tante: riprova e andrà meglio.':'There are many mountains: try again and you\'ll do better.',
 'Bandiera del giorno':'Flag of the day','Vedi il risultato':'See the result','Mi arrendo':'I give up','Prova':'Try','Condividi il risultato':'Share the result','serie di giorni':'day streak','serie migliore':'best streak','indovinate':'guessed','fatta':'done',
@@ -2209,7 +2209,7 @@ const TRX=[
  [/^(\d+) di (\d+)$/,(m,a,b)=>`${a} of ${b}`],[/^giuste (\d+)$/,(m,n)=>`right ${n}`],[/^giuste (\d+) · sbagliate (\d+)$/,(m,a,b)=>`right ${a} · wrong ${b}`],[/^sbagliate (\d+)$/,(m,n)=>`wrong ${n}`],
  [/^· (.+) a bandiera$/,(m,t)=>`· ${t} per flag`],[/^· (.+) a domanda$/,(m,t)=>`· ${t} per question`],
  [/^Giro finito\. Hai (\d+) bandiere da ripassare\.$/,(m,n)=>`Round over. You have ${n} flags to review.`],[/^Giro di ripasso finito\. Hai (\d+) bandiere da ripassare\.$/,(m,n)=>`Review round over. You have ${n} flags to review.`],
- [/^Giro finito\. Niente da ripassare, ottimo!$/,()=>'Round over. Nothing to review, great!'],
+ [/^Giro finito\. Niente da ripassare, ottimo!$/,()=>'Round over. Nothing to review, great!'],[/^(Giro finito|Giro di ripasso finito)\. (?:In questo giro ne hai sbagliate (\d+)\.|Nessun errore, ottimo!)$/,(m,k,n)=>`${k==='Giro finito'?'Round over':'Review round over'}. ${n?`You missed ${n} this round.`:'No mistakes, great!'}`],
  [/^Giusto! (.*)$/s,(m,x)=>'Right! '+tr(x)],[/^No! (.*)$/s,(m,x)=>'No! '+tr(x)],[/^Giusto!$/,()=>'Right!'],[/^Era$/,()=>'It was'],[/^No, era$/,()=>'No, it was'],
  [/^Quale è la bandiera di$/,()=>'Which is the flag of'],[/^N\. (\d+) · la stessa per tutti, cambia a mezzanotte\. Hai 5 tentativi: dopo ogni errore arriva un indizio\.$/,(m,n)=>`No. ${n} · the same for everyone, changes at midnight. You have 5 tries: after each miss you get a hint.`],
  [/^Prossima bandiera tra (\d+) h (\d+) min$/,(m,h,mi)=>`Next flag in ${h} h ${mi} min`],[/^Di che paese è\? \((\d+) tentativi\)$/,(m,n)=>`Which country is it? (${n} tries left)`],
